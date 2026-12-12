@@ -1,0 +1,4 @@
+{
+  "pass": true,
+  "description": "Teselas bloqueadas: aviso visible, geometría y tabla conservadas, sin errores JS ni desbordamiento a 360 px."
+}

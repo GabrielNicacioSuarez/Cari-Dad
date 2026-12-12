@@ -1,0 +1,560 @@
+{
+  "contexto": [
+    {
+      "id": "enfen-01-2025",
+      "title": "Comprender El Niño Costero",
+      "description": "El calentamiento del mar frente a la costa peruana puede favorecer lluvias intensas. Sus efectos varían según el territorio y las condiciones atmosféricas.",
+      "scope": "Región Niño 1+2: zona norte y centro del mar peruano.",
+      "historical": true,
+      "source": {
+        "entity": "ENFEN",
+        "title": "Comunicado Oficial N.° 01-2025",
+        "url": "https://repositorio.imarpe.gob.pe/items/182723dc-229e-48b9-bbfa-1098121c9eb1/full",
+        "period": "17 de enero de 2025 · referencia histórica",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "guias": [
+    {
+      "id": "antes",
+      "title": "Prepararnos antes de la lluvia",
+      "stage": "Antes",
+      "items": [
+        "Consulta los planos de tu sector y el plan de la autoridad local. Identifica zonas seguras y puntos de encuentro.",
+        "Revisa techos y desagües con anticipación y sin exponerte al peligro. Evita acumular residuos en cauces.",
+        "Prepara tu mochila y acuerda quién ayudará a niñas, niños, personas mayores y personas con discapacidad."
+      ],
+      "source": {
+        "entity": "INDECI",
+        "title": "Preparados ante lluvias intensas",
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/6555-preparados-ante-lluvias-intensas",
+        "period": "Campaña permanente · fecha editorial no consignada",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "durante",
+      "title": "Actuar con calma y a tiempo",
+      "stage": "Durante",
+      "items": [
+        "Sigue las indicaciones actuales de la autoridad y consulta los avisos oficiales de tu zona.",
+        "Aléjate de cauces y quebradas. No cruces zonas inundadas, ni a pie ni en un vehículo.",
+        "Ante un aumento repentino del agua o un ruido fuerte en la quebrada, dirígete a la zona segura siguiendo el plan local."
+      ],
+      "source": {
+        "entity": "INDECI",
+        "title": "Preparados ante lluvias intensas",
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/6555-preparados-ante-lluvias-intensas",
+        "period": "Campaña permanente · fecha editorial no consignada",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "despues",
+      "title": "Volver cuando sea seguro",
+      "stage": "Después",
+      "items": [
+        "Regresa únicamente cuando la autoridad indique que es seguro hacerlo.",
+        "Evita cables caídos y estructuras dañadas. Mantén a tu familia lejos del agua contaminada.",
+        "Elimina el agua acumulada en recipientes y consulta la orientación de salud si aparecen síntomas."
+      ],
+      "source": {
+        "entity": "PCM",
+        "title": "Recomendaciones ante inundaciones",
+        "url": "https://www.gob.pe/37568-recomendaciones-ante-inundaciones",
+        "period": "Guía permanente",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "plan",
+      "title": "Mi plan familiar",
+      "items": [
+        "Acordamos dónde reunirnos.",
+        "Definimos quién ayudará a quienes necesiten apoyo.",
+        "Revisamos cómo nos comunicaremos."
+      ],
+      "source": {
+        "entity": "INDECI",
+        "title": "Cómo elaborar tu Plan Familiar de Emergencia",
+        "url": "https://www.gob.pe/10165-plan-familiar-de-emergencia",
+        "period": "Guía permanente",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "dengue",
+      "title": "Corta el ciclo del dengue",
+      "items": [
+        "Tapa los recipientes donde guardas agua. Lava y escobilla sus paredes.",
+        "Elimina objetos que puedan acumular agua. Usa repelente según la etiqueta y protege puertas y ventanas.",
+        "Ante fiebre, busca orientación profesional y evita automedicarte. Dolor abdominal intenso, vómitos persistentes o sangrado requieren atención inmediata."
+      ],
+      "source": {
+        "entity": "MINSA",
+        "title": "Síntomas y signos de alarma del dengue",
+        "url": "https://www.gob.pe/41804-que-es-el-dengue-sintomas",
+        "period": "Orientación permanente",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "mochila": [
+    {
+      "id": "agua",
+      "category": "Agua y alimentos",
+      "title": "Agua envasada",
+      "use": "Para hidratarte cuando el suministro se interrumpe.",
+      "where": "Supermercados y bodegas",
+      "icon": "Droplets",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "alimentos",
+      "category": "Agua y alimentos",
+      "title": "Alimentos no perecibles",
+      "use": "Alimentos listos para consumir; revisa vencimientos y necesidades del hogar.",
+      "where": "Supermercados y bodegas",
+      "icon": "Utensils",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "botiquin",
+      "category": "Salud e higiene",
+      "title": "Botiquín y medicación indicada",
+      "use": "Material básico de primeros auxilios y medicamentos prescritos para la familia.",
+      "where": "Boticas y farmacias",
+      "icon": "Cross",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "higiene",
+      "category": "Salud e higiene",
+      "title": "Artículos de higiene",
+      "use": "Jabón, papel higiénico, toallas y productos de higiene personal.",
+      "where": "Supermercados y boticas",
+      "icon": "Bath",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "linterna",
+      "category": "Luz y comunicación",
+      "title": "Linterna y pilas",
+      "use": "Para iluminarte si se corta la electricidad. Comprueba las pilas.",
+      "where": "Ferreterías y tiendas",
+      "icon": "Flashlight",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "radio",
+      "category": "Luz y comunicación",
+      "title": "Radio portátil",
+      "use": "Para escuchar indicaciones de las autoridades; incluye pilas de repuesto.",
+      "where": "Tiendas de electrónica",
+      "icon": "Radio",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "silbato",
+      "category": "Luz y comunicación",
+      "title": "Silbato",
+      "use": "Para llamar la atención y pedir ayuda sin forzar la voz.",
+      "where": "Ferreterías y tiendas",
+      "icon": "Volume2",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "manta",
+      "category": "Abrigo y documentos",
+      "title": "Manta y abrigo",
+      "use": "Para conservar el calor, adaptando el contenido a tu familia.",
+      "where": "Tiendas de ropa y hogar",
+      "icon": "Shirt",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "documentos",
+      "category": "Abrigo y documentos",
+      "title": "Copias de documentos y dinero",
+      "use": "Para identificarte y cubrir compras esenciales. Protege las copias del agua.",
+      "where": "Preparar en casa",
+      "icon": "Files",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "necesidades",
+      "category": "Abrigo y documentos",
+      "title": "Artículos para necesidades específicas",
+      "use": "Incluye lo necesario para bebés, personas mayores y personas con discapacidad.",
+      "where": "Preparar según tu familia",
+      "icon": "Accessibility",
+      "source": {
+        "entity": "INDECI",
+        "title": "Combo de la Supervivencia",
+        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
+        "period": "Folleto · sin fecha visible",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "avisos": [
+    {
+      "id": "senamhi-2025-4",
+      "title": "Incremento de viento en la costa",
+      "issuer": "SENAMHI",
+      "number": 4,
+      "start": "2025-01-07T12:00:00-05:00",
+      "end": "2025-01-08T23:59:00-05:00",
+      "issued": "2025-01-06",
+      "scope": "Sectores de la costa de Áncash, Arequipa, Callao, Ica, La Libertad, Lambayeque, Lima, Piura y Tumbes; ver detalle oficial. No implica afectación de todo el distrito.",
+      "scopes": [
+        "0208",
+        "0211",
+        "0218",
+        "0403",
+        "0701",
+        "1101",
+        "1102",
+        "1103",
+        "1105",
+        "1301",
+        "1302",
+        "1304",
+        "1307",
+        "1312",
+        "1401",
+        "1403",
+        "1501",
+        "1502",
+        "1505",
+        "1506",
+        "1508",
+        "2001",
+        "2005",
+        "2006",
+        "2007",
+        "2008",
+        "2401",
+        "2402",
+        "2403"
+      ],
+      "historical": true,
+      "level": "Amarillo",
+      "source": {
+        "entity": "SENAMHI",
+        "title": "Aviso meteorológico 004-2025",
+        "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a=2025&b=19881&c=00&d=SENA",
+        "period": "6 de enero de 2025",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "mapas": [
+    {
+      "id": "trujillo-inundacion-2017",
+      "title": "Inundación pluvial en el área de influencia de Trujillo",
+      "type": "inundacion",
+      "scope": "Área de influencia de Trujillo definida en el plano. No representa toda la provincia.",
+      "scopes": [
+        "130101"
+      ],
+      "year": 2017,
+      "documentDate": "Julio de 2017",
+      "historical": true,
+      "format": "PDF",
+      "image": "/plano-trujillo-2017.png",
+      "legend": [
+        {
+          "label": "Riesgo medio",
+          "color": "#ffec00"
+        },
+        {
+          "label": "Riesgo alto",
+          "color": "#f3a000"
+        }
+      ],
+      "note": "Mapa 23 del plan provincial (página 69 del PDF); el plano insertado lleva número 09. Escenario histórico, no pronóstico actual. Sin vectorización oficial incorporada.",
+      "source": {
+        "entity": "CENEPRED / Municipalidad Provincial de Trujillo",
+        "title": "Plan de prevención y reducción del riesgo · mapa 23, p. 69",
+        "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/biblioteca/6188_plan-de-prevencion-y-reduccion-del-riesgo-de-desastres-de-la-provincia-de-trujillo.pdf#page=69",
+        "period": "Julio de 2017",
+        "reviewed": "2026-12-11"
+      }
+    },
+    {
+      "id": "san-idelfonso-2015",
+      "title": "Rutas de evacuación y zonas de refugio: San Idelfonso",
+      "type": "evacuacion",
+      "scope": "Quebrada San Idelfonso, sector El Porvenir. Consultar el perímetro del plano.",
+      "scopes": [
+        "130102"
+      ],
+      "year": 2015,
+      "documentDate": "Setiembre de 2015",
+      "historical": true,
+      "applicabilityConfirmed": false,
+      "format": "PDF",
+      "legend": [
+        {
+          "label": "Ruta de evacuación histórica",
+          "color": "#d53030"
+        },
+        {
+          "label": "Zona segura histórica",
+          "color": "#27814b"
+        },
+        {
+          "label": "Poblados vulnerables",
+          "color": "#7fa742"
+        },
+        {
+          "label": "Puntos críticos",
+          "color": "#d53030"
+        },
+        {
+          "label": "Capital distrital",
+          "color": "#37474f"
+        },
+        {
+          "label": "Centros poblados",
+          "color": "#37474f"
+        },
+        {
+          "label": "Límite distrital",
+          "color": "#d98529"
+        }
+      ],
+      "note": "Referencia histórica. Aplicabilidad actual sin confirmar. No se muestran rutas operativas; consulta las indicaciones de la autoridad local.",
+      "source": {
+        "entity": "ANA",
+        "title": "Mapa de rutas de evacuación y zonas seguras de refugio · mapa 08",
+        "url": "https://sigrid.cenepred.gob.pe/docs/PARA%20PUBLICAR/ANA/08_PV10SANIDELFONSO.pdf",
+        "period": "Setiembre de 2015",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "centros": [
+    {
+      "id": "hospital-belen",
+      "title": "Hospital Belén de Trujillo",
+      "address": "Jirón Bolívar 350, Trujillo, La Libertad",
+      "phone": "044-480200 · emergencia, anexo 242",
+      "hours": null,
+      "confirmedAt": null,
+      "scopes": [
+        "130101"
+      ],
+      "recordCode": null,
+      "source": {
+        "entity": "Hospital Belén de Trujillo",
+        "title": "Contacto y números de emergencia",
+        "url": "https://www.gob.pe/institucion/hbt/contacto-y-numeros-de-emergencias",
+        "period": "Ficha institucional · fecha de publicación no consignada",
+        "reviewed": "2026-12-11"
+      }
+    }
+  ],
+  "cortes": [
+    {
+      "id": "prueba-2025-01",
+      "title": "Escenario de prueba · semana 01 de 2025",
+      "year": 2025,
+      "week": 1,
+      "date": "2025-01-10",
+      "classification": "C · confirmados (simulados)",
+      "test": true,
+      "source": {
+        "entity": "M2 · datos sintéticos",
+        "title": "Escenario P01/P02: no son estadísticas oficiales",
+        "url": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue",
+        "period": "Ejemplo de prueba · no importado del CDC",
+        "reviewed": "2026-12-11"
+      },
+      "rows": [
+        {
+          "ubigeo": "130101",
+          "cases": 5
+        },
+        {
+          "ubigeo": "130102",
+          "cases": 8
+        },
+        {
+          "ubigeo": "130103",
+          "cases": 0
+        },
+        {
+          "ubigeo": "130104",
+          "cases": 2
+        },
+        {
+          "ubigeo": "130105",
+          "cases": 1
+        },
+        {
+          "ubigeo": "130106",
+          "cases": 1
+        },
+        {
+          "ubigeo": "130107",
+          "cases": 1
+        },
+        {
+          "ubigeo": "130108",
+          "cases": 1
+        },
+        {
+          "ubigeo": "130109",
+          "cases": 0
+        },
+        {
+          "ubigeo": "130110",
+          "cases": 1
+        },
+        {
+          "ubigeo": "130111",
+          "cases": 0
+        },
+        {
+          "ubigeo": "130112",
+          "cases": 0
+        }
+      ]
+    },
+    {
+      "id": "prueba-incompleta",
+      "title": "Escenario de prueba · cobertura incompleta",
+      "year": 2025,
+      "week": 1,
+      "date": "2025-01-10",
+      "classification": "C · confirmados (simulados)",
+      "test": true,
+      "source": {
+        "entity": "M2 · datos sintéticos",
+        "title": "Escenario P01/P02: no son estadísticas oficiales",
+        "url": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue",
+        "period": "Ejemplo de prueba · no importado del CDC",
+        "reviewed": "2026-12-11"
+      },
+      "rows": [
+        {
+          "ubigeo": "130101",
+          "cases": 5,
+          "reason": null
+        },
+        {
+          "ubigeo": "130102",
+          "cases": 8,
+          "reason": null
+        },
+        {
+          "ubigeo": "130103",
+          "cases": null,
+          "reason": "Cobertura no revisada"
+        },
+        {
+          "ubigeo": "130104",
+          "cases": 2,
+          "reason": null
+        },
+        {
+          "ubigeo": "130105",
+          "cases": 1,
+          "reason": null
+        },
+        {
+          "ubigeo": "130106",
+          "cases": 1,
+          "reason": null
+        },
+        {
+          "ubigeo": "130107",
+          "cases": 1,
+          "reason": null
+        },
+        {
+          "ubigeo": "130108",
+          "cases": 1,
+          "reason": null
+        },
+        {
+          "ubigeo": "130109",
+          "cases": 0,
+          "reason": null
+        },
+        {
+          "ubigeo": "130110",
+          "cases": 1,
+          "reason": null
+        },
+        {
+          "ubigeo": "130111",
+          "cases": 0,
+          "reason": null
+        },
+        {
+          "ubigeo": "130112",
+          "cases": 0,
+          "reason": null
+        }
+      ]
+    }
+  ]
+}

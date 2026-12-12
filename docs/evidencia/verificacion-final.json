@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-11T19:34:29.898Z",
+  "version": "1.0.0",
+  "checks": {
+    "domainAndDatabase": {
+      "passed": 13,
+      "failed": 0
+    },
+    "browser": {
+      "date": "2026-12-11T19:33:45.488Z",
+      "results": [
+        {
+          "name": "P10 · etapas y acuerdo persistente separado de mochila",
+          "pass": true
+        },
+        {
+          "name": "P04 · mochila recarga/desmarca y categorías",
+          "pass": true
+        },
+        {
+          "name": "P12 · selector nacional y limpieza de descendientes",
+          "pass": true
+        },
+        {
+          "name": "P07 · plano PDF histórico y leyenda",
+          "pass": true
+        },
+        {
+          "name": "P08 · evacuación histórica sin ruta operativa",
+          "pass": true
+        },
+        {
+          "name": "P14 · boticas por dos territorios y horario por confirmar",
+          "pass": true
+        },
+        {
+          "name": "P01/P02 · mapa y tabla, 5/20, cero y Sin dato",
+          "pass": true
+        },
+        {
+          "name": "P03 · avisos oficiales, estado de consulta y fuente",
+          "pass": true
+        },
+        {
+          "name": "P13 · pantallas a 360, 768, 1440 y resize continuo",
+          "pass": true
+        },
+        {
+          "name": "P05 · teclado y foco visible",
+          "pass": true
+        },
+        {
+          "name": "P05 · offline real: recarga y navegación a mochila/guías/avisos",
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    "edge": [
+      {
+        "name": "P04: reordenar artículos conserva identificadores y marcas",
+        "pass": true
+      },
+      {
+        "name": "P11: dos fuentes y enlace marcado como caído",
+        "pass": true
+      },
+      {
+        "name": "P03: consulta exitosa vacía se distingue del error",
+        "pass": true
+      },
+      {
+        "name": "P08: fixture de prueba confirmado dibuja ruta y punto",
+        "pass": true
+      },
+      {
+        "name": "P05: denegar almacenamiento conserva marcas en sesión y avisa",
+        "pass": true
+      }
+    ],
+    "reflow": [
+      {
+        "section": "preparacion",
+        "pass": true,
+        "cssWidth": 720,
+        "deviceScaleFactor": 2
+      },
+      {
+        "section": "avisos",
+        "pass": true,
+        "cssWidth": 720,
+        "deviceScaleFactor": 2
+      },
+      {
+        "section": "mapas",
+        "pass": true,
+        "cssWidth": 720,
+        "deviceScaleFactor": 2
+      },
+      {
+        "section": "mochila",
+        "pass": true,
+        "cssWidth": 720,
+        "deviceScaleFactor": 2
+      },
+      {
+        "section": "salud",
+        "pass": true,
+        "cssWidth": 720,
+        "deviceScaleFactor": 2
+      }
+    ]
+  },
+  "cleanBootstrap": {
+    "port": 3001,
+    "databasePort": 55434,
+    "health": {
+      "ok": true,
+      "mode": "postgres",
+      "module": "M2",
+      "version": "1.0.0"
+    },
+    "alerts": {
+      "sync": {
+        "state": "success",
+        "channel": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
+        "message": "Consulta oficial completa. Ámbito original conservado.",
+        "lastSuccess": "2026-12-11T19:34:03.243Z"
+      },
+      "ids": [
+        {
+          "id": "senamhi-2026-512",
+          "status": "Próximo"
+        },
+        {
+          "id": "senamhi-2026-510",
+          "status": "Próximo"
+        },
+        {
+          "id": "senamhi-2026-509",
+          "status": "Vigente"
+        },
+        {
+          "id": "senamhi-2026-508",
+          "status": "Vigente"
+        },
+        {
+          "id": "senamhi-2026-506",
+          "status": "Vigente"
+        },
+        {
+          "id": "senamhi-2025-4",
+          "status": "Vencido"
+        }
+      ]
+    }
+  },
+  "finalMapFallback": {
+    "pass": true,
+    "description": "Teselas bloqueadas: aviso visible, geometría y tabla conservadas, sin errores JS ni desbordamiento a 360 px."
+  },
+  "defaultBootstrap": "INICIAR-DEMO.ps1 verificado con PostgreSQL 55433 y web 3000"
+}

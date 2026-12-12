@@ -1,0 +1,27 @@
+node_modules/
+dist/
+target/
+.angular/
+.runtime/
+.env
+*.log
+test-results/
+playwright-report/
+backend-spring/.mvn/wrapper/maven-wrapper.jar
+
+# Configuración privada, archivos generados y paquetes de entrega
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.zip
+*.jar
+*.class
+*.local
+*.dump
+.idea/
+.DS_Store
+Thumbs.db
+meteoro-evidence/

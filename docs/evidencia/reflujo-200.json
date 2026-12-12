@@ -1,0 +1,32 @@
+[
+  {
+    "section": "preparacion",
+    "pass": true,
+    "cssWidth": 720,
+    "deviceScaleFactor": 2
+  },
+  {
+    "section": "avisos",
+    "pass": true,
+    "cssWidth": 720,
+    "deviceScaleFactor": 2
+  },
+  {
+    "section": "mapas",
+    "pass": true,
+    "cssWidth": 720,
+    "deviceScaleFactor": 2
+  },
+  {
+    "section": "mochila",
+    "pass": true,
+    "cssWidth": 720,
+    "deviceScaleFactor": 2
+  },
+  {
+    "section": "salud",
+    "pass": true,
+    "cssWidth": 720,
+    "deviceScaleFactor": 2
+  }
+]

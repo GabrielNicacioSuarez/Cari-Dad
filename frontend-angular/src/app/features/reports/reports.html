@@ -1,0 +1,133 @@
+<header class="cd-page-heading">
+  <p class="eyebrow">Reportes ciudadanos</p>
+  <h1>Una comunidad informada<br /><em>puede organizarse mejor.</em></h1>
+  <p class="lead">
+    Formulario básico sin mapa ni seguimiento por código de 12 caracteres.
+  </p>
+</header>
+<div class="cd-info">
+  @if(token()){El equipo recibe los reportes para revisión interna. No escribas
+  nombres, teléfonos ni direcciones exactas.}@else{Formulario de demostración.
+  Usa datos ficticios: no se envía, almacena ni atiende ningún reporte.} Si
+  necesitas auxilio, ve a
+  <a routerLink="/contactos">contactos de emergencia</a>.
+</div>
+<div class="cd-two">
+  <form
+    [hidden]="sent()"
+    class="panel cd-form"
+    #report="ngForm"
+    (ngSubmit)="prepare(report)"
+  >
+    <h2>Describe una incidencia</h2>
+    <label for="report-region">Departamento</label
+    ><select
+      id="report-region"
+      name="region"
+      [(ngModel)]="region"
+      required
+      (ngModelChange)="preview.set(false)"
+    >
+      <option value="">Selecciona un departamento</option>
+      @for(d of departments;track d){
+      <option [value]="d">{{d}}</option>
+      }</select
+    ><label for="report-district">Provincia o distrito de referencia</label
+    ><input
+      id="report-district"
+      name="district"
+      [(ngModel)]="district"
+      required
+      maxlength="100"
+      placeholder="Ejemplo: Catacaos"
+      (ngModelChange)="preview.set(false)"
+    /><label for="report-kind">Tipo de incidencia</label
+    ><select
+      id="report-kind"
+      name="kind"
+      [(ngModel)]="kind"
+      required
+      (ngModelChange)="preview.set(false)"
+    >
+      <option value="">Selecciona una categoría</option>
+      <option>Inundación</option>
+      <option>Huaico o quebrada</option>
+      <option>Servicio de agua</option>
+      <option>Servicio de electricidad</option>
+      <option>Otro</option></select
+    ><label for="report-description">¿Qué ha ocurrido?</label
+    ><textarea
+      id="report-description"
+      name="description"
+      [(ngModel)]="description"
+      required
+      minlength="20"
+      maxlength="1000"
+      rows="5"
+      placeholder="Escribe una situación, sin nombres, teléfonos ni domicilios."
+      (ngModelChange)="preview.set(false)"
+    ></textarea>
+    <p class="cd-meta">
+      Entre 20 y 1000 caracteres. {{description.length}} / 1000
+    </p>
+    <label class="cd-check"
+      ><input
+        type="checkbox"
+        name="acknowledged"
+        [(ngModel)]="acknowledged"
+        required
+      /><span
+        >{{token()?'Autorizo el almacenamiento para revisión y no incluyo datos
+        personales.':'Entiendo que es una demostración y usaré datos
+        ficticios.'}}</span
+      ></label
+    ><button
+      class="btn-primary"
+      type="submit"
+      [disabled]="report.invalid||!acknowledged"
+    >
+      Ver resumen
+    </button>
+  </form>
+  <aside>
+    <section class="panel">
+      <h2>Antes de continuar</h2>
+      <p>
+        La futura clasificación automática deberá ser revisada por una persona.
+        Este formulario no decide la urgencia ni sustituye a los servicios de
+        emergencia.
+      </p>
+      <a routerLink="/contactos">Consultar contactos oficiales</a>
+    </section>
+    <section
+      class="panel cd-report-preview"
+      [hidden]="!preview()"
+      role="status"
+    >
+      <span class="label-pill"
+        >{{sent()?'Enviado':'Vista previa · No enviado'}}</span
+      >
+      <h2>Resumen del reporte</h2>
+      <dl>
+        <dt>Ubicación</dt>
+        <dd>{{district}}, {{region}}</dd>
+        <dt>Categoría elegida por ti</dt>
+        <dd>{{kind}}</dd>
+        <dt>Descripción</dt>
+        <dd>{{description}}</dd>
+      </dl>
+      <p>
+        @if(token()){@if(!sent()){<button
+          type="button"
+          class="btn-primary"
+          [disabled]="sending()||!acknowledged"
+          (click)="submit()"
+        >
+          Enviar al equipo</button
+        >}<span role="status">{{result()}}</span>}@else{El envío está
+        desactivado en esta demostración.}
+      </p>
+    </section>
+  </aside>
+</div>
+

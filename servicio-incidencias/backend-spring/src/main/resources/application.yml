@@ -1,0 +1,70 @@
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: meteoro-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/meteoro_ia}
+    username: ${DB_USERNAME:postgres}
+    # Obligatoria: no usar contraseñas predeterminadas en el repositorio.
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  jackson:
+    time-zone: UTC
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+logging:
+  level:
+    pe.cibertec.meteoro: INFO
+
+app:
+  admin:
+    # Clave del panel de revisión. Vacía = panel deshabilitado. Nunca la subas al repositorio.
+    api-key: ${ADMIN_API_KEY:}
+
+  evidence:
+    # Directorio fuera del repositorio; por defecto ~/meteoro-evidence.
+    storage-dir: ${EVIDENCE_STORAGE_DIR:}
+
+  ai:
+    queue-poll-ms: ${AI_QUEUE_POLL_MS:2000}
+
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    chat-model: ${OLLAMA_CHAT_MODEL:qwen3:4b}
+    embedding-model: ${OLLAMA_EMBEDDING_MODEL:bge-m3}
+
+  # Sugerencias de reportes relacionados (BGE-M3 + PostGIS + tiempo).
+  # Valores iniciales para la demo; ajustarlos con reportes reales de prueba.
+  related-reports:
+    radius-meters: ${RELATED_RADIUS_METERS:1000}
+    time-window-hours: ${RELATED_TIME_WINDOW_HOURS:72}
+    min-semantic-similarity: ${RELATED_MIN_SEMANTIC:0.70}
+
+  # Protección básica en memoria para el endpoint público de creación de reportes.
+  public-report-rate-limit:
+    max-requests: ${PUBLIC_REPORT_RATE_LIMIT_MAX:10}
+    window-seconds: ${PUBLIC_REPORT_RATE_LIMIT_WINDOW_SECONDS:60}
+    min-score: ${RELATED_MIN_SCORE:0.60}
+    max-results: 5
+    max-candidates: 300
+    semantic-weight: 0.60
+    distance-weight: 0.25
+    time-weight: 0.15

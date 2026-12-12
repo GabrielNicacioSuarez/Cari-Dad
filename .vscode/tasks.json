@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Cari-Dad: iniciar demostración completa","type":"shell","command":"powershell","args":["-File","${workspaceFolder}/INICIAR-CARIDAD.ps1"],"problemMatcher":[]},
+    {"label":"Cari-Dad: frontend con recarga","type":"shell","command":"npm.cmd","args":["start","--prefix","frontend-angular"],"problemMatcher":[]},
+    {"label":"Cari-Dad: compilar frontend","type":"shell","command":"npm.cmd","args":["run","build","--prefix","frontend-angular"],"group":"build","problemMatcher":[]}
+  ]
+}

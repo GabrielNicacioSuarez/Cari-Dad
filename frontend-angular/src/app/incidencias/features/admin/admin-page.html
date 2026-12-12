@@ -1,0 +1,265 @@
+<section class="page admin-page" aria-labelledby="admin-title">
+  @if(api.loggedIn()){
+    @if(api.link.demo){<p class="cd-info">Prueba local con datos ficticios de esta pestaña. Los cambios no llegan a ninguna autoridad. <a href="/reportes">Crear ejemplo</a> · <a href="/seguimiento">Consultar código</a></p>}<div class="admin-head">
+      <div>
+        <h1 id="admin-title">Panel de revisión</h1>
+        <p class="lead">Confirma la información, revisa las sugerencias disponibles y actualiza el estado. El ciudadano verá tu mensaje en su seguimiento.</p>
+      </div>
+      <a class="btn-secondary" [href]="api.link.demo?'/gestion?demo=1':'/gestion'">← Volver a gestión</a>
+    </div>
+
+    <div class="admin-filters" role="tablist" aria-label="Filtrar por estado">
+      @for (f of filters; track f.label) {
+        <button type="button" role="tab" [class.active]="filter() === f.value" [attr.aria-selected]="filter() === f.value" (click)="setFilter(f.value)">
+          {{ f.label }} <span class="count">{{ count(f.value) }}</span>
+        </button>
+      }
+    </div>
+
+    <section class="admin-map-card" aria-labelledby="admin-map-title">
+      <div class="admin-map-head">
+        <div>
+          <h2 id="admin-map-title">Mapa de incidencias</h2>
+          <p class="help">Ubicaciones registradas. Selecciona un marcador para abrir la ficha del reporte.</p>
+        </div>
+        <div class="admin-map-controls">
+          <div>
+            <label for="map-status">Estado</label>
+            <select id="map-status" name="mapStatus" [(ngModel)]="mapStatus" (ngModelChange)="loadMap()">
+              <option value="">Todos los estados</option>
+              @for (f of filters; track f.label) {
+                @if (f.value) { <option [value]="f.value">{{ f.label }}</option> }
+              }
+            </select>
+          </div>
+          <div>
+            <label for="map-category">Categoría</label>
+            <select id="map-category" name="mapCategory" [(ngModel)]="mapCategory" (ngModelChange)="loadMap()">
+              <option value="">Todas las categorías</option>
+              @for (c of categories; track c[0]) {
+                <option [value]="c[0]">{{ c[1] }}</option>
+              }
+            </select>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" (click)="loadMap()" [disabled]="mapLoading()">
+            {{ mapLoading() ? 'Actualizando…' : 'Actualizar mapa' }}
+          </button>
+        </div>
+      </div>
+
+      @if (mapError()) {
+        <div class="form-error" role="alert"><p>{{ mapError() }}</p></div>
+      }
+
+      <div #overviewMap class="admin-map-overview" role="region" aria-label="Mapa interactivo de ubicaciones de reportes"></div>
+
+      <div class="admin-map-summary" aria-live="polite">
+        <p>
+          <strong>{{ mapItems().length }}</strong> ubicaciones mostradas de
+          <strong>{{ mapTotal() }}</strong> reportes encontrados.
+        </p>
+        @if (mapTruncated()) {
+          <p class="help">Se muestran los primeros 500 resultados. Filtra por estado o categoría para reducir el conjunto.</p>
+        }
+        @if (!mapLoading() && mapTotal() === 0 && !mapError()) {
+          <p class="help">No hay reportes para los filtros seleccionados.</p>
+        }
+      </div>
+
+      <div class="admin-map-legend" aria-label="Leyenda de estados">
+        <span><i class="legend-dot legend-pending"></i> Por revisar</span>
+        <span><i class="legend-dot legend-verified"></i> Verificado</span>
+        <span><i class="legend-dot legend-progress"></i> En atención</span>
+        <span><i class="legend-dot legend-resolved"></i> Resuelto</span>
+        <span><i class="legend-dot legend-rejected"></i> No procede</span>
+      </div>
+
+      @if (mapItems().length > 0) {
+        <div class="admin-map-report-list">
+          <h3>Reportes en el mapa</h3>
+          <ul>
+            @for (item of mapItems().slice(0, 8); track item.id) {
+              <li>
+                <button type="button" (click)="open(item.id)">
+                  <span class="recent-code">{{ group(item.trackingCode) }}</span>
+                  <span>{{ statusLabels[item.status].title }} · {{ categoryLabel(item.category) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (mapItems().length > 8) {
+            <p class="help">La lista muestra 8 reportes; todos los marcadores están disponibles en el mapa.</p>
+          }
+        </div>
+      }
+    </section>
+
+    @if (error()) {
+      <div class="form-error" role="alert"><p>{{ error() }}</p></div>
+    }
+
+    <div class="admin-layout" [class.has-detail]="selected()">
+      <div class="admin-list">
+        @if (loading() && !page()) {
+          <p class="help">Cargando reportes…</p>
+        } @else if (page()?.items?.length === 0) {
+          <div class="tracking-empty"><div><h2>No hay reportes en este estado</h2><p>Cuando lleguen nuevos reportes aparecerán aquí.</p></div></div>
+        }
+        <ul>
+          @for (r of page()?.items; track r.id) {
+            <li>
+              <button type="button" class="admin-row" [class.selected]="selected()?.id === r.id" (click)="open(r.id)">
+                <span class="admin-row-top">
+                  <span class="recent-code">{{ group(r.trackingCode) }}</span>
+                  <span [class]="'status-chip status-' + r.status.toLowerCase()">{{ statusLabels[r.status].title }}</span>
+                </span>
+                <span class="admin-row-meta">
+                  {{ categoryLabel(r.category) }}
+                  @if (r.priority) { · prioridad {{ priorityLabels[r.priority].toLowerCase() }} }
+                  · {{ r.createdAt | date: "d MMM, h:mm a" }}
+                </span>
+                <span class="admin-row-text">{{ r.descriptionPreview }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        @if (totalPages() > 1) {
+          <div class="admin-pager">
+            <button type="button" class="btn-ghost" [disabled]="pageIndex() === 0" (click)="goTo(pageIndex() - 1)">Anterior</button>
+            <span>Página {{ pageIndex() + 1 }} de {{ totalPages() }}</span>
+            <button type="button" class="btn-ghost" [disabled]="pageIndex() + 1 >= totalPages()" (click)="goTo(pageIndex() + 1)">Siguiente</button>
+          </div>
+        }
+      </div>
+
+      @if (selected(); as d) {
+        <article class="admin-detail" aria-label="Detalle del reporte">
+          <div class="admin-detail-head">
+            <div>
+              <h2>{{ group(d.trackingCode) }}</h2>
+              <span [class]="'status-chip status-' + d.status.toLowerCase()">{{ statusLabels[d.status].title }}</span>
+            </div>
+            <button type="button" class="btn-ghost" (click)="close()" aria-label="Cerrar detalle">Cerrar</button>
+          </div>
+
+          <p class="admin-description">{{ d.description }}</p>
+
+          @if (d.evidence.length > 0) {
+            <section class="admin-evidence" aria-labelledby="admin-evidence-title">
+              <div class="admin-evidence-heading">
+                <h3 id="admin-evidence-title">Fotografías de evidencia ({{ d.evidence.length }})</h3>
+                @if (evidenceLoading()) { <span class="help">Cargando fotografías…</span> }
+              </div>
+              @if (evidenceError()) {
+                <p class="field-error" role="alert">{{ evidenceError() }}</p>
+              }
+              @if (evidencePreviews().length > 0) {
+                <div class="admin-evidence-grid">
+                  @for (image of evidencePreviews(); track image.metadata.id) {
+                    <figure>
+                      <img [src]="image.previewUrl" [alt]="'Evidencia: ' + image.metadata.originalFilename" loading="lazy" />
+                      <figcaption>
+                        <strong>{{ image.metadata.originalFilename }}</strong>
+                        <span>{{ image.metadata.uploadedAt | date: "d MMM y, h:mm a" }}</span>
+                      </figcaption>
+                    </figure>
+                  }
+                </div>
+              }
+            </section>
+          }
+          <dl class="summary summary-grid">
+            <div><dt>Registrado</dt><dd>{{ d.createdAt | date: "d MMM y, h:mm a" }}</dd></div>
+            @if (d.occurredAt) { <div><dt>Ocurrió</dt><dd>{{ d.occurredAt | date: "d MMM y, h:mm a" }}</dd></div> }
+            @if (d.addressReference) { <div class="summary-wide"><dt>Referencia</dt><dd>{{ d.addressReference }}</dd></div> }
+          </dl>
+
+          <div #detailMap class="admin-map" role="img" [attr.aria-label]="'Ubicación del reporte: ' + d.latitude + ', ' + d.longitude"></div>
+
+          @if (d.aiSummary) {
+            <div class="admin-ai">
+              <strong><app-icon name="sparkles" /> Sugerencia de la IA</strong>
+              <p>{{ d.aiSummary }}</p>
+              <p class="help">
+                {{ categoryLabel(d.suggestedCategory) }}
+                @if (d.aiConfidence !== null) { · confianza {{ d.aiConfidence * 100 | number: '1.0-0' }}% }
+                · Es solo una sugerencia: confirma o corrige.
+              </p>
+            </div>
+          }
+
+          @if (related()?.length) {
+            <div class="admin-related">
+              <strong>Posibles reportes del mismo hecho ({{ related()!.length }})</strong>
+              <ul>
+                @for (item of related(); track item.reportId) {
+                  <li>
+                    <button type="button" class="link-btn" (click)="openRelated(item)">
+                      {{ item.descriptionPreview }}
+                    </button>
+                    <span class="help">{{ item.distanceMeters }} m · {{ item.hoursApart | number: '1.0-0' }} h de diferencia · similitud {{ item.semanticSimilarity * 100 | number: '1.0-0' }}%</span>
+                  </li>
+                }
+              </ul>
+              <p class="help">Solo se sugieren. Ningún reporte se oculta ni se elimina.</p>
+            </div>
+          }
+
+          <form class="admin-review" (ngSubmit)="$event.preventDefault()">
+            <h3>Tu decisión</h3>
+            <p class="help">El mensaje público se mostrará al ciudadano. La nota interna será visible únicamente en este panel.</p>
+            <div class="admin-review-row">
+              <div>
+                <label for="rev-cat">Tipo de incidencia</label>
+                <select id="rev-cat" name="cat" [(ngModel)]="categoryChoice">
+                  <option value="">Sin confirmar</option>
+                  @for (c of categories; track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="rev-pri">Prioridad</label>
+                <select id="rev-pri" name="pri" [(ngModel)]="priorityChoice">
+                  <option value="">Sin confirmar</option>
+                  @for (p of priorities; track p[0]) { <option [value]="p[0]">{{ p[1] }}</option> }
+                </select>
+              </div>
+            </div>
+            <label for="rev-public-message">Mensaje para el ciudadano (público)</label>
+            <textarea id="rev-public-message" name="publicMessage" rows="3" maxlength="1000" [(ngModel)]="publicMessage" placeholder="Obligatorio al resolver o marcar «No procede». El ciudadano podrá leerlo en el seguimiento."></textarea>
+            <label for="rev-internal-note">Nota interna (solo equipo)</label>
+            <textarea id="rev-internal-note" name="internalNote" rows="3" maxlength="1000" [(ngModel)]="internalNote" placeholder="Contexto para el equipo. Nunca se muestra en el seguimiento público."></textarea>
+            <p>Responsable · {{api.link.demo?"Simulación":api.link.config.email}}</p>
+            <p class="help">En el servicio conectado, Cari-Dad registra la cuenta autorizada que realiza la revisión.</p>
+
+            @if (saveError()) { <p class="field-error" role="alert">{{ saveError() }}</p> }
+            @if (saved()) { <p class="help" role="status"><app-icon name="check" /> Cambios guardados.</p> }
+
+            <div class="admin-actions">
+              @for (a of actions; track a.status) {
+                <button type="button" [class]="a.status === 'REJECTED' ? 'btn-ghost' : 'btn-primary'" [disabled]="saving() || d.status === a.status" (click)="apply(a.status)">
+                  {{ a.label }}
+                </button>
+              }
+            </div>
+          </form>
+
+          @if (d.history.length) {
+            <div class="admin-history">
+              <h3>Historial</h3>
+              <ol>
+                @for (h of d.history; track h.changedAt) {
+                  <li>
+                    <strong>{{ statusLabels[h.newStatus].title }}</strong>
+                    <span class="help">{{ h.changedAt | date: "d MMM y, h:mm a" }}@if (h.actor) { · {{ h.actor }} }</span>
+                    @if (h.note) { <p>{{ h.note }}</p> }
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
+

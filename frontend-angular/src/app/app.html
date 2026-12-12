@@ -1,0 +1,175 @@
+@if(currentUrl().startsWith("/gestion")){<router-outlet/>}@else{<a class="skip-link" href="#main" (click)="skip($event)">Saltar al contenido</a>
+<div class="cd-topline">
+  <span><a routerLink="/reportes">Reportar incidencia</a> · <a routerLink="/seguimiento">Seguir mi reporte</a></span
+  ><a routerLink="/contactos">Necesito ayuda</a>
+</div>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" routerLink="/" aria-label="Cari-Dad, inicio"
+      ><span class="brand-mark" aria-hidden="true">♡</span
+      ><span class="brand-copy"
+        ><strong>Cari-Dad</strong
+        ><small>Informar. Conectar. Acompañar.</small></span
+      ></a
+    ><button
+      class="cd-menu"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-navigation"
+    >
+      Menú
+    </button>
+    <nav
+      id="main-navigation"
+      class="cd-navigation"
+      [class.is-open]="menuOpen()"
+      aria-label="Principal"
+    >
+      @for(n of mainNavigation;track n.path){<a
+        [routerLink]="n.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{exact:n.path==='/'}"
+        ariaCurrentWhenActive="page"
+        >{{n.title}}</a
+      >}
+    </nav>
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="theme()==='light'?'Activar tema oscuro':'Activar tema claro'"
+    >
+      <app-icon [name]="theme()==='light'?'moon':'sun'" /></button
+    ><a class="btn-primary cd-header-donate" routerLink="/donaciones"
+      >Quiero ayudar</a
+    >
+  </div>
+  @if(isPrevention()){
+  <nav class="shell main-nav" aria-label="Prevención e información">
+    @for(n of navigation;track n.path){<a
+      [routerLink]="'/prevencion/'+n.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      ><app-icon [name]="n.icon" />{{n.title}}</a
+    >}
+  </nav>
+  }
+</header>
+<main id="main" class="page" tabindex="-1">
+  @if(!online()){<app-notice [warn]="true"
+    >Sin conexión. Las fotos y las fuentes externas requieren internet. Los
+    avisos guardados no tienen vigencia actual verificada.</app-notice
+  >} @if(isPrevention()){
+  <div class="breadcrumb-line">
+    <a routerLink="/">Inicio</a
+    ><span>Prevención e información · módulo integrado</span>
+  </div>
+  <section class="territory panel" aria-label="Elige tu territorio">
+    <div class="territory-title">
+      <span class="card-icon"><app-icon name="pin" /></span>
+      <div>
+        <strong>Tu zona, tu preparación</strong>
+        <p>Consulta por nombre. No necesitas códigos.</p>
+      </div>
+    </div>
+    <div class="territory-grid">
+      <div>
+        <label for="department">Departamento</label
+        ><select
+          id="department"
+          [ngModel]="zone.zone().dep"
+          (change)="selectDepartment($event)"
+        >
+          <option value="">Todo el Perú</option>
+          @for(o of departments()['departments']||[];track o.code){
+          <option [value]="o.code">{{o.name}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="province">Provincia</label
+        ><select
+          id="province"
+          [disabled]="!zone.zone().dep"
+          [ngModel]="zone.zone().prov"
+          (change)="selectProvince($event)"
+        >
+          <option value="">Todas las provincias</option>
+          @for(o of provinces()['provinces']||[];track o.code){
+          <option [value]="o.code">{{o.name}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="district">Distrito</label
+        ><select
+          id="district"
+          [disabled]="!zone.zone().prov"
+          [ngModel]="zone.zone().dist"
+          (change)="selectDistrict($event)"
+        >
+          <option value="">Todos los distritos</option>
+          @for(o of districts()['districts']||[];track o.code){
+          <option [value]="o.code">{{o.name}}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="territory-foot">
+      <span><strong>Zona activa:</strong> {{zone.zone().label}}</span
+      ><button class="link-btn pilot-link" (click)="zone.pilot()">
+        Explorar el piloto de Trujillo
+      </button>
+    </div>
+    <small
+      >Catálogo INEI 2022 · 1891 distritos. Los distritos creados después de
+      este corte requieren actualizar el catálogo.</small
+    >@if(departments().error||provinces().error||districts().error){<app-notice
+      [warn]="true"
+      >No se pudo actualizar el selector. Puedes continuar con las guías y la
+      mochila.</app-notice
+    >}
+  </section>
+  }
+  <router-outlet />
+<cd-publications [path]="currentUrl()"/>
+</main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark-small" aria-hidden="true">♡</span>
+      <div>
+        <strong>Cari-Dad</strong>
+        <p>
+          Ayuda informada, solidaridad que conecta.<br />Proyecto académico
+          independiente.
+        </p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h2>Encuentra lo que necesitas</h2>
+      <a routerLink="/prevencion">Prevención</a
+      ><a routerLink="/donaciones">Donaciones</a
+      ><a routerLink="/seguimiento">Seguir mi reporte</a><a routerLink="/reportes">Reportes ciudadanos</a
+      ><a routerLink="/asistente">Orientación</a>
+    </div>
+    <div class="footer-col">
+      <h2>Información con contexto</h2>
+      <a routerLink="/transparencia">Fuentes y transparencia</a>
+      <p>
+        No recibimos ni administramos dinero. No somos una entidad del Estado ni
+        un canal de despacho de emergencias.
+      </p>
+    </div>
+  </div>
+  <div class="shell footer-legal">
+    <p>
+      Selección editorial revisada el 11/12/2026. Cada publicación conserva su
+      fecha y alcance. Fotografías acreditadas a sus entidades.
+    </p>
+  </div>
+</footer>
+<a class="cd-chat-link" routerLink="/asistente"
+  ><span aria-hidden="true">✦</span> ¿Te orientamos?</a
+>
+}

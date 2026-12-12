@@ -1,0 +1,189 @@
+<section class="cd-hero">
+  <div class="cd-hero-copy">
+    <p class="eyebrow">Juntos ante El Niño · Perú</p>
+    <h1>
+      La ayuda comienza<br />con <em>un gesto de<br />solidaridad.</em>
+    </h1>
+    <p class="lead">
+      Conoce cómo apoyar a las comunidades, encuentra información confiable y
+      prepárate para cuidar a quienes más quieres.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary btn-lg" routerLink="/donaciones"
+        >Encuentra cómo ayudar</a
+      ><a class="btn-secondary" routerLink="/prevencion">Quiero prepararme</a>
+    </div>
+    <p class="cd-fine">
+      Tu aporte va directamente a la organización que elijas.
+    </p>
+  </div>
+  <div class="cd-hero-media">
+    <cd-photo
+      [src]="hero.image!"
+      [alt]="hero.alt!"
+      [credit]="hero.credit!"
+      [source]="hero.url"
+      [priority]="true"
+    />
+    <div class="cd-photo-message">
+      <span class="cd-heart" aria-hidden="true">♡</span>
+      <div>
+        <strong>Cuidarnos es una tarea compartida.</strong
+        ><span>Información que acerca a las personas.</span>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="cd-values">
+  <div>
+    <span aria-hidden="true">♡</span>
+    <p>
+      <strong>Ayuda directa</strong>En canales oficiales de cada organización
+    </p>
+  </div>
+  <div>
+    <span aria-hidden="true">✓</span>
+    <p>
+      <strong>Fuentes a la vista</strong>Con fecha y contexto de cada
+      publicación
+    </p>
+  </div>
+  <div>
+    <span aria-hidden="true">⌂</span>
+    <p>
+      <strong>Prevención para todos</strong>Pequeños pasos para cuidar a tu
+      familia
+    </p>
+  </div>
+</div>
+<section class="cd-section">
+  <div class="cd-heading">
+    <div>
+      <p class="eyebrow">Hay una forma de empezar</p>
+      <h2>¿Qué necesitas hoy?</h2>
+    </div>
+    <p>
+      Encuentra el camino más útil para ti.<br />Estamos para ayudarte a
+      orientarte.
+    </p>
+  </div>
+  <div class="cd-three">
+    <a class="cd-path" routerLink="/donaciones"
+      ><span class="cd-path-icon" aria-hidden="true">♡</span>
+      <h3>Quiero ayudar</h3>
+      <p>
+        Conoce una campaña de donaciones y cómo colaborar en sus canales
+        oficiales.
+      </p>
+      <span class="cd-text-link">Explorar donaciones</span></a
+    ><a class="cd-path" routerLink="/prevencion"
+      ><span class="cd-path-icon" aria-hidden="true">⌂</span>
+      <h3>Quiero prepararme</h3>
+      <p>
+        Consulta guías, mochila, salud y avisos. Empieza por lo que puedes
+        organizar hoy.
+      </p>
+      <span class="cd-text-link">Ir a prevención</span></a
+    ><a class="cd-path" routerLink="/contactos"
+      ><span class="cd-path-icon" aria-hidden="true">✚</span>
+      <h3>Necesito orientación</h3>
+      <p>
+        Encuentra contactos de emergencia y servicios oficiales para buscar
+        atención.
+      </p>
+      <span class="cd-text-link">Ver contactos útiles</span></a
+    >
+  </div>
+</section>
+<section class="cd-section">
+  <div class="cd-heading">
+    <div>
+      <p class="eyebrow">Personas ayudando a personas</p>
+      <h2>La solidaridad se hace presente.</h2>
+    </div>
+    <a class="cd-text-link" routerLink="/actualidad"
+      >Ver ayuda por departamento</a
+    >
+  </div>
+  <p class="cd-section-intro">
+    Acciones documentadas por organizaciones y entidades públicas. Son sus
+    iniciativas; Cari-Dad las reúne para que puedas conocerlas.
+  </p>
+  <div class="cd-three">
+    @for(s of featured;track s.id){
+    <article class="cd-story">
+      <cd-photo
+        [src]="s.image!"
+        [alt]="s.alt!"
+        [credit]="s.credit!"
+        [source]="s.url"
+      />
+      <div class="cd-story-body">
+        <span class="label-pill"
+          >{{s.archival?'Archivo · febrero 2026':s.departments[0]}}</span
+        >
+        <p class="cd-meta">{{s.entity}} · {{s.date}}</p>
+        <h3>{{s.title}}</h3>
+        <p>{{s.summary}}</p>
+        <a
+          class="cd-text-link"
+          [href]="s.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Leer en la fuente original</a
+        >
+      </div>
+    </article>
+    }
+  </div>
+</section>
+<section class="cd-trust">
+  <div>
+    <p class="eyebrow">Una ayuda transparente</p>
+    <h2>Tu solidaridad merece<br />información clara.</h2>
+    <p>
+      Cari-Dad no recibe, almacena ni administra dinero. Te conecta con
+      información publicada por las organizaciones y sus canales oficiales.
+    </p>
+    <a class="btn-secondary" routerLink="/transparencia"
+      >Conoce nuestras fuentes</a
+    >
+  </div>
+  <ol>
+    <li>
+      <strong>Conoce quién recibe la ayuda</strong
+      ><span>Consulta la organización, su campaña y su alcance.</span>
+    </li>
+    <li>
+      <strong>Revisa antes de colaborar</strong
+      ><span>Confirma la vigencia del canal en el sitio de la entidad.</span>
+    </li>
+    <li>
+      <strong>Aporta directamente</strong
+      ><span>Realiza tu donación fuera de Cari-Dad, en el canal elegido.</span>
+    </li>
+  </ol>
+</section>
+<section class="cd-section cd-community">
+  <div>
+    <p class="eyebrow">Prepararnos también es ayudar</p>
+    <h2>La prevención empieza en casa.</h2>
+    <p>
+      El módulo de prevención reúne preparación familiar, avisos, mapas, mochila
+      y salud. Los planos históricos y los datos de demostración están
+      identificados.
+    </p>
+    <a class="btn-primary" routerLink="/prevencion/mochila"
+      >Preparar mi mochila</a
+    >
+  </div>
+  <div class="cd-prevention-list">
+    <a routerLink="/prevencion/avisos"
+      ><span>Avisos oficiales</span><small>Consulta por territorio</small></a
+    ><a routerLink="/prevencion/salud"
+      ><span>Salud y dengue</span><small>Orientación y fuentes</small></a
+    ><a routerLink="/prevencion/mapas"
+      ><span>Mapas y planos</span><small>Revisa su fecha y cobertura</small></a
+    >
+  </div>
+</section>

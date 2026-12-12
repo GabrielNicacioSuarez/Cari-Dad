@@ -1,0 +1,22 @@
+[
+  {
+    "name": "P04: reordenar artículos conserva identificadores y marcas",
+    "pass": true
+  },
+  {
+    "name": "P11: dos fuentes y enlace marcado como caído",
+    "pass": true
+  },
+  {
+    "name": "P03: consulta exitosa vacía se distingue del error",
+    "pass": true
+  },
+  {
+    "name": "P08: fixture de prueba confirmado dibuja ruta y punto",
+    "pass": true
+  },
+  {
+    "name": "P05: denegar almacenamiento conserva marcas en sesión y avisa",
+    "pass": true
+  }
+]

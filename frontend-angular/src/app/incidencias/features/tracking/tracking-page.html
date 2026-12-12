@@ -1,0 +1,154 @@
+<div class="cd-info"><a routerLink="/reportes">← Registrar incidencia</a> · @if(api.link.demo){Prueba local. Usa el código PRUE BA23 4567 o uno generado en esta pestaña.} @else{No compartas tu código de seguimiento en público.}</div>
+<section class="page tracking-page" aria-labelledby="tracking-title">
+  <div class="tracking-top">
+    <div class="tracking-hero">
+      <p class="badge"><span class="live-dot" aria-hidden="true"></span> Consulta ciudadana</p>
+      <h1 id="tracking-title">Cada reporte <span>cuenta.</span></h1>
+      <p class="lead">Consulta el estado de tu incidencia y conoce en qué etapa se encuentra su atención.</p>
+    </div>
+
+    <section class="tracking-search-card" aria-labelledby="search-title">
+      <div class="search-card-heading">
+        <span class="section-icon" aria-hidden="true"><app-icon name="search" /></span>
+        <div>
+          <h2 id="search-title">Busca tu reporte</h2>
+          <p>Escribe el código de 12 caracteres que recibiste al enviarlo.</p>
+        </div>
+      </div>
+      <form class="search" (ngSubmit)="search()" role="search">
+        <label for="code" class="sr-only">Código de seguimiento</label>
+        <input
+          id="code"
+          name="code"
+          [(ngModel)]="codeInput"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="20"
+          placeholder="Ej. 54LH 3MJB GD6S"
+        />
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          {{ loading() ? 'Buscando…' : 'Consultar' }} <app-icon name="arrowRight" />
+        </button>
+      </form>
+      <p class="search-hint"><app-icon name="info" /> Puedes escribirlo con o sin espacios o guiones.</p>
+
+      @if (recent().length > 0) {
+        <div class="recent">
+          <div class="recent-head">
+            <h3>Códigos recientes de esta pestaña</h3>
+            <button type="button" class="link-btn" (click)="forgetRecent()"><app-icon name="trash" /> Borrar lista</button>
+          </div>
+          <ul>
+            @for (item of recent(); track item.code) {
+              <li>
+                <a [routerLink]="['/seguimiento', item.code]">
+                  <span class="recent-code">{{ groupCode(item.code) }}</span>
+                  <span class="recent-meta">{{ categoryLabel(item.category) }} · {{ item.createdAt | date: "d 'de' MMM" }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="form-error tracking-error" role="alert">
+      <strong>No pudimos mostrar tu reporte</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (report(); as r) {
+    <div class="tracking-result">
+      <div class="result-topline">
+        <h2>Estado de tu incidencia</h2>
+        <span [class]="'status-chip status-' + r.status.toLowerCase()">{{ statusLabels[r.status].title }}</span>
+      </div>
+
+      <div class="tracking-grid">
+        <app-tracking-ticket [code]="r.trackingCode" />
+
+        <section class="result-card" aria-labelledby="report-detail-title">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true"><app-icon name="file" /></span>
+            <h2 id="report-detail-title">Información del reporte</h2>
+          </div>
+          <dl class="summary summary-grid">
+            <div class="summary-wide summary-first">
+              <dt>Tipo de incidencia</dt>
+              <dd>{{ r.category ? categoryLabel(r.category) : 'Clasificación pendiente' }}</dd>
+            </div>
+            <div>
+              <dt>Fecha de registro</dt>
+              <dd>{{ r.createdAt | date: "d MMM y, h:mm a" }}</dd>
+            </div>
+            <div>
+              <dt>Última actualización</dt>
+              <dd>{{ r.lastUpdatedAt | date: "d MMM y, h:mm a" }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      @if (polling()) {
+        <p class="related-note" role="status">Estamos analizando tu reporte. Esta página se actualizará automáticamente durante el próximo minuto.</p>
+      }
+
+      @if (r.publicNote) {
+        <aside class="public-note" aria-label="Mensaje del equipo de atención">
+          <strong><app-icon name="info" /> Mensaje del equipo de atención</strong>
+          <p>{{ r.publicNote }}</p>
+        </aside>
+      }
+
+      @if (isRejected(r.status)) {
+        <div class="form-error tracking-error">
+          <strong>{{ statusLabels.REJECTED.title }}.</strong>
+          <p>{{ statusLabels.REJECTED.detail }}</p>
+        </div>
+      } @else {
+        <section class="result-card progress-card" aria-labelledby="progress-title">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true"><app-icon name="clock" /></span>
+            <div>
+              <h2 id="progress-title">Avance del reporte</h2>
+              <p class="section-subtitle">Estas son las etapas del proceso de atención.</p>
+            </div>
+          </div>
+          <ol class="timeline">
+            @for (step of steps(); track step.status) {
+              <li [class]="step.state" [attr.aria-current]="step.state === 'current' ? 'step' : null">
+                <span class="dot" aria-hidden="true">
+                  @if (step.state === 'done') { <app-icon name="check" /> }
+                </span>
+                <div class="timeline-text">
+                  <p class="timeline-step">{{ statusLabels[step.status].title }}</p>
+                  @if (step.state !== 'pending') {
+                    <p class="help">{{ statusLabels[step.status].detail }}</p>
+                  }
+                  @if (step.state === 'current') {
+                    <span class="current-tag">Estado actual</span>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+  } @else if (!errorMessage()) {
+    <div class="tracking-empty">
+      <span class="empty-illustration" aria-hidden="true"><app-icon name="search" /></span>
+      <div>
+        <h2>Tu reporte, siempre a la mano</h2>
+        <p>
+          Cuando ingreses tu código, aquí verás el tipo de incidencia, las fechas y en qué etapa de atención está.
+          El código aparece al enviar tu reporte.
+        </p>
+      </div>
+    </div>
+  }
+</section>

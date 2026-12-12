@@ -1,0 +1,264 @@
+<header class="cd-page-heading">
+  <p class="eyebrow">Apoyo solidario</p>
+  <h1>Tu ayuda puede convertirse<br />en <em>cuidado para una familia.</em></h1>
+  <p class="lead">
+    Conoce cómo colaborar directamente con una organización. Cari-Dad no cobra
+    comisiones ni recibe dinero.
+  </p>
+</header>
+<div class="actions cd-dtabs" role="group" aria-label="Opciones de ayuda">
+  @for (option of ['canales','acopio','verificador','guia'];track option;let
+  i=$index){
+  <button
+    class="btn-secondary"
+    [attr.aria-pressed]="tab()===option"
+    (click)="tab.set(options[i])"
+  >
+    {{['Organizaciones','Puntos de acopio','Comparar número','Guía para
+    donar'][i]}}</button
+  >}
+</div>
+@if(tab()==='canales'){
+<div class="cd-two cd-donation-feature">
+  <div>
+    <span class="label-pill">Campaña publicada · canal externo</span>
+    <h2>Cáritas del Perú</h2>
+    <h3>Mira con el Corazón</h3>
+    <p>
+      Su campaña ante El Niño reúne apoyo para kits y respuesta humanitaria.
+      Consulta en su sitio las necesidades, las modalidades y los canales
+      disponibles.
+    </p>
+    <div class="actions">
+      <a
+        class="btn-primary"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Consultar campaña oficial</a
+      ><a class="btn-secondary" routerLink="/actualidad"
+        >Conocer acciones de ayuda</a
+      >
+    </div>
+    <p class="cd-fine">
+      Fuente revisada el 11/12/2026. La campaña muestra una actualización del
+      04/11/2026. Confirma sus condiciones actuales antes de aportar.
+    </p>
+  </div>
+  <cd-photo
+    [src]="photo.image"
+    [alt]="photo.alt"
+    [credit]="photo.credit"
+    [source]="photo.url"
+  />
+</div>
+<div class="cd-info">
+  La fotografía es de archivo de 2017. Ilustra antecedentes de la organización y
+  no una entrega actual ni realizada por Cari-Dad.
+</div>
+
+<section class="cd-section">
+  <h2>Organizaciones y voluntariado</h2>
+  <p>
+    Cada QR abre la página de la entidad. Comprueba si tiene una campaña para tu
+    región.
+  </p>
+  <div class="cd-two">
+    @for(org of organizations;track org.id){
+    <article class="cd-path">
+      <p class="eyebrow">{{org.focus}}</p>
+      <h3>{{org.name}}</h3>
+      <p>{{org.description}}</p>
+      <div class="actions">
+        <a
+          class="btn-primary"
+          [href]="org.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Visitar portal ↗</a
+        >
+        <button class="btn-secondary" (click)="downloadVerifiedQrCard(org)">
+          Descargar QR
+        </button>
+      </div>
+    </article>
+    }
+  </div>
+</section>
+<section class="panel">
+  <p class="eyebrow">Calculadora ilustrativa</p>
+  <h2>¿Qué podrías comprar con S/ {{impactAmount()}}?</h2>
+  <label
+    >Presupuesto en soles
+    <input
+      style="width: 100%; accent-color: #ac452d"
+      type="range"
+      min="10"
+      max="500"
+      step="5"
+      [ngModel]="impactAmount()"
+      (ngModelChange)="impactAmount.set($event)"
+  /></label>
+  <p aria-live="polite">
+    Elige una alternativa con el mismo presupuesto. Hasta
+    <strong>{{waterLiters()}} L de agua</strong>,
+    <strong>{{foodRations()}} {{foodRations() === 1 ? "ración" : "raciones"}}</strong> o
+    <strong>{{hygieneSummary()}} {{hygieneSummary() === 1 ? "kit" : "kits"}} de higiene</strong>.
+  </p>
+  <small
+    >Simulación con precios ficticios de S/ 1,25 por litro, S/ 12,50 por ración
+    y S/ 50 por kit. Cada organización define cómo distribuir la ayuda.</small
+  >
+</section>
+} @if(tab()==='acopio'){
+<section class="panel">
+  <h2>Donaciones en especie</h2>
+  <p>
+    Para el Callao, consulta la
+    <a [href]="url" target="_blank" rel="noopener">campaña de Cáritas</a> y
+    coordina la entrega antes de acudir a Calle Ómicron 492.
+  </p>
+  <h3>Mapa de prueba · Trujillo</h3>
+  <p>
+    Estos puntos son ejemplos del equipo. Su ubicación y recepción de donaciones
+    están sin confirmar. No viajes basándote en esta lista.
+  </p>
+  <button class="btn-primary" (click)="activateDropoffGps()">
+    Ordenar por distancia con GPS
+  </button>
+  <p role="status">{{gpsMessage()}}</p>
+  <div class="cd-two">
+    <div style="display: grid; gap: 0.5rem">
+      @for(point of sortedDropoffs();track point.id){
+      <button
+        class="btn-secondary"
+        [attr.aria-pressed]="selectedDropoff()?.id===point.id"
+        (click)="selectedDropoff.set(point)"
+      >
+        {{point.name}} {{point.distanceText}}</button
+      >}
+    </div>
+    @if(selectedDropoff();as point){
+    <div>
+      <h3>{{point.name}}</h3>
+      <p>{{point.address}}</p>
+      @if(isOnline()){<iframe
+        title="Mapa piloto de Trujillo"
+        style="width: 100%; height: 245px; border: 0; border-radius: 14px"
+        [src]="dropoffMapUrl()"
+      ></iframe
+      >}
+      <a [href]="dropoffRouteUrl(point)" target="_blank" rel="noopener"
+        >Abrir en Google Maps ↗</a
+      >
+    </div>
+    }
+  </div>
+</section>
+} @if(tab()==='verificador'){
+<section class="panel">
+  <p class="eyebrow">Referencia del 12/12/2026</p>
+  <h2>Compara un número de Yape o Plin</h2>
+  <p>
+    Solo comparamos con el celular publicado por
+    <a [href]="url" target="_blank" rel="noopener"
+      >Cáritas del Perú para El Niño</a
+    >. La consulta se hace en este dispositivo y no valida titulares ni cuentas
+    bancarias.
+  </p>
+  <form class="actions" (ngSubmit)="verifyAccount()">
+    <label
+      >Celular de la campaña<input
+        type="tel"
+        name="celular"
+        autocomplete="off"
+        placeholder="9 dígitos"
+        maxlength="15"
+        [ngModel]="verifyInput()"
+        (ngModelChange)="verifyInput.set($event);verificationResult.set(null)" /></label
+    ><button class="btn-primary">Comparar</button>
+  </form>
+  <div aria-live="polite">
+    @if(verificationResult();as result){
+    <div class="cd-info">
+      <strong>{{result.title}}</strong> {{result.detail}}
+    </div>
+    }
+  </div>
+</section>
+} @if(tab()==='guia'){
+<section class="cd-section">
+  <div class="cd-heading">
+    <div>
+      <p class="eyebrow">Elige cómo colaborar</p>
+      <h2>Hay más de una manera de sumar.</h2>
+    </div>
+  </div>
+  <div class="cd-three">
+    <article class="cd-path">
+      <span class="cd-path-icon" aria-hidden="true">♡</span>
+      <h3>Aporte económico</h3>
+      <p>
+        Consulta en la página de Cáritas sus modalidades de donación y verifica
+        el destinatario antes de confirmar una operación.
+      </p>
+      <a
+        class="cd-text-link"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Ver canales oficiales</a
+      >
+    </article>
+    <article class="cd-path">
+      <span class="cd-path-icon" aria-hidden="true">▣</span>
+      <h3>Donación en especie</h3>
+      <p>
+        La campaña solicita alimentos no perecibles, agua y artículos de
+        higiene, entre otros. Coordina con la entidad qué recibe y dónde
+        entregarlo.
+      </p>
+      <a
+        class="cd-text-link"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Consultar necesidades y acopio</a
+      >
+    </article>
+    <article class="cd-path">
+      <span class="cd-path-icon" aria-hidden="true">⌂</span>
+      <h3>Apoyo de empresas</h3>
+      <p>
+        La campaña también contempla apoyo logístico. Revisa sus opciones para
+        coordinar una contribución con la organización.
+      </p>
+      <a
+        class="cd-text-link"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Consultar cómo participar</a
+      >
+    </article>
+  </div>
+</section>
+<section class="panel">
+  <h2>Antes de donar</h2>
+  <ol class="cd-simple-steps">
+    <li>Entra al sitio oficial de la organización.</li>
+    <li>
+      Confirma qué necesita, la vigencia de su campaña y el titular del canal de
+      aporte.
+    </li>
+    <li>
+      Realiza la donación directamente y conserva el comprobante de la entidad.
+    </li>
+  </ol>
+  <p>
+    Las organizaciones mantienen sus propios procesos. Mostrar una fuente no
+    significa que exista un convenio con Cari-Dad.
+  </p>
+</section>
+}
+

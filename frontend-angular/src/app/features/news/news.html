@@ -1,0 +1,86 @@
+<header class="cd-page-heading">
+  <p class="eyebrow">Ayuda en regiones</p>
+  <h1>Una mirada a la ayuda<br /><em>que se está organizando.</em></h1>
+  <p class="lead">
+    Publicaciones de entidades públicas y organizaciones humanitarias, con su
+    fecha y alcance. Revisión editorial: {{reviewed}}.
+  </p>
+</header>
+<div class="cd-info">
+  Esta selección no cubre todas las emergencias del país ni se actualiza en
+  tiempo real. Que un departamento no tenga una ficha no significa que no esté
+  afectado. Consulta los
+  <a routerLink="/prevencion/avisos">avisos oficiales</a>.
+</div>
+<div class="cd-filters panel">
+  <div>
+    <label for="news-region">Departamento</label
+    ><select
+      id="news-region"
+      [ngModel]="region()"
+      (ngModelChange)="region.set($event)"
+    >
+      <option value="">Todos los departamentos</option>
+      @for(d of departments;track d){
+      <option [value]="d">{{d}}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="news-kind">Tipo de acción</label
+    ><select
+      id="news-kind"
+      [ngModel]="kind()"
+      (ngModelChange)="kind.set($event)"
+    >
+      <option value="">Todas las acciones</option>
+      <option>Estado</option>
+      <option>Cooperación</option>
+    </select>
+  </div>
+  <p aria-live="polite">{{filtered().length}} publicaciones</p>
+</div>
+<div class="cd-three">
+  @for(s of filtered();track s.id){
+  <article class="cd-story">
+    @if(s.image){<cd-photo
+      [src]="s.image"
+      [alt]="s.alt!"
+      [credit]="s.credit!"
+      [source]="s.url"
+    />}@else{
+    <div class="cd-document-art">
+      <span aria-hidden="true">▤</span><strong>Reporte documentado</strong
+      ><span>{{s.entity}}</span>
+    </div>
+    }
+    <div class="cd-story-body">
+      <span class="label-pill"
+        >{{s.category}}{{s.archival?' · Archivo':''}}</span
+      >
+      <p class="cd-meta">{{s.date}} · {{s.departments.join(', ')}}</p>
+      <h2>{{s.title}}</h2>
+      <p>{{s.summary}}</p>
+      <p class="cd-meta">Fuente: {{s.entity}}</p>
+      <a
+        class="cd-text-link"
+        [href]="s.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Consultar publicación original</a
+      >
+    </div>
+  </article>
+  }@empty{
+  <div class="empty">
+    <h2>Aún no tenemos una publicación para esta selección.</h2>
+    <p>
+      Puedes consultar avisos oficiales o elegir otro departamento. No
+      interpretamos la ausencia de noticias como ausencia de riesgo.
+    </p>
+    <a class="btn-secondary" routerLink="/prevencion/avisos"
+      >Consultar avisos</a
+    >
+  </div>
+  }
+</div>

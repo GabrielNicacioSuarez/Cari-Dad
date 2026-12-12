@@ -1,0 +1,281 @@
+<div class="cd-info">@if(api.link.demo){<strong>Prueba local de incidencias.</strong> Usa datos ficticios. El código solo funciona en esta pestaña. Las fotos se previsualizan y no se envían. No se ejecuta IA.} @else{El reporte, las fotos y la ubicación se enviarán al equipo de revisión.} El borrador se conserva en esta pestaña. El mapa usa OpenStreetMap y las búsquedas consultan Nominatim. <a href="/reportes/basico">Formulario básico sin mapa</a></div>
+@if (result(); as r) {
+  <section class="page page-result" aria-labelledby="done-title">
+    <div class="result-grid">
+      <div class="result-main">
+        <div class="success-banner">
+          <span class="success-icon" aria-hidden="true"><app-icon name="check" /></span>
+          <div>
+            <h1 id="done-title">{{api.link.demo?'Simulación completada':'Tu reporte fue enviado'}}</h1>
+            <p>{{api.link.demo?'No se envió ningún reporte. Usa este código de prueba en la misma pestaña.':'Ya puedes consultar tu código de seguimiento.'}}</p>
+          </div>
+        </div>
+
+        <p class="lead">Guarda tu código. Lo necesitarás para consultar el avance de tu reporte.</p>
+        <app-tracking-ticket [code]="r.trackingCode" />
+        @if (evidenceUploadSummary()) {
+          <p class="evidence-upload-summary" role="status">{{ evidenceUploadSummary() }}</p>
+        }
+        @if (selectedEvidence().length > 0) {
+          <div class="evidence-retry">
+            <p class="help">El reporte está guardado. Quedaron {{ selectedEvidence().length }} fotografías pendientes de adjuntar.</p>
+            <ul>
+              @for (item of selectedEvidence(); track item.previewUrl) {
+                <li>{{ item.file.name }}</li>
+              }
+            </ul>
+            <button type="button" class="btn-secondary btn-sm" (click)="retryEvidenceUpload()" [disabled]="uploadingEvidence()">
+              {{ uploadingEvidence() ? 'Reintentando carga…' : 'Reintentar fotografías pendientes' }}
+            </button>
+          </div>
+        }
+
+        <div class="result-actions">
+          <a class="btn-primary" [routerLink]="['/seguimiento', r.trackingCode]">
+            Consultar estado del reporte <app-icon name="arrowRight" />
+          </a>
+          <button type="button" class="btn-secondary" (click)="startNewReport()">Registrar otra incidencia</button>
+        </div>
+      </div>
+
+      @if(!api.link.demo){<section class="result-card" aria-labelledby="analysis-title">
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true"><app-icon name="sparkles" /></span>
+          <div>
+            <h2 id="analysis-title">Análisis automático</h2>
+            <p class="section-subtitle">El análisis se realiza en segundo plano para no retrasar tu reporte.</p>
+          </div>
+        </div>
+        <dl class="summary summary-grid">
+          <div>
+            <dt>Tipo de incidencia sugerido</dt>
+            @if (r.suggestedCategory) {
+              <dd>{{ categoryLabel(r.suggestedCategory) }}</dd>
+            } @else {
+              <dd>En espera de análisis</dd>
+            }
+          </div>
+          @if (r.suggestedPriority) {
+            <div>
+              <dt>Prioridad sugerida</dt>
+              <dd>
+                <span [class]="'priority-pill priority-' + r.suggestedPriority.toLowerCase()">{{ priorityLabels[r.suggestedPriority] }}</span>
+              </dd>
+            </div>
+          }
+          @if (r.aiSummary) {
+            <div class="summary-wide">
+              <dt>Resumen</dt>
+              <dd>{{ r.aiSummary }}</dd>
+            </div>
+          }
+        </dl>
+        @if ((r.relatedReportsCount ?? 0) > 0) {
+          <p class="related-note">
+            <strong>{{ relatedText(r.relatedReportsCount ?? 0) }}</strong>
+            Detectamos incidencias con descripción, ubicación y fecha similares. Un responsable las revisará; esto no significa que estén confirmadas.
+          </p>
+        }
+        @if (!r.aiSummary) {
+          <p class="related-note" role="status">Tu reporte ya está registrado. Estamos procesando la clasificación; vuelve a consultar el seguimiento en unos momentos.</p>
+        }
+        <p class="ai-disclaimer">
+          La categoría y la prioridad son sugerencias automáticas. Siempre las revisa un responsable.
+        </p>
+      </section>
+
+      }<section class="result-card prevention-card" aria-labelledby="prevention-title">
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true"><app-icon name="shield" /></span>
+          <div>
+            <h2 id="prevention-title">Mientras esperas, cuídate</h2>
+            <p class="section-subtitle">Información oficial para tu familia y tu zona.</p>
+          </div>
+        </div>
+        <ul class="prevention-links">
+          @for (link of preventionLinks; track link.url) {
+            <li>
+              <a [href]="link.url" target="_blank" rel="noopener noreferrer">
+                <strong>{{ link.label }} <app-icon name="external" /></strong>
+                <span>{{ link.detail }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  </section>
+} @else {
+  <div class="page report-page">
+    <section class="hero" aria-labelledby="report-title">
+      <div class="hero-copy">
+        <p class="badge"><span class="live-dot" aria-hidden="true"></span> Plataforma ciudadana · Trujillo</p>
+        <h1 id="report-title">Tu reporte puede <span>hacer la diferencia.</span></h1>
+        <p class="lead">
+          Ayúdanos a identificar incidencias por lluvias en tu comunidad. Cuéntanos qué ocurre y marca el lugar en el mapa.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary btn-lg" (click)="goToForm()">
+            Reportar una incidencia <app-icon name="arrowDown" />
+          </button>
+          <a class="btn-secondary btn-lg" routerLink="/seguimiento">Ya tengo un código</a>
+        </div>
+        <ol class="hero-steps" aria-label="Cómo funciona">
+          <li><span>1</span> Describe</li>
+          <li><span>2</span> Ubica</li>
+          <li><span>3</span> Haz seguimiento</li>
+        </ol>
+      </div>
+      <app-hero-map />
+    </section>
+
+    <aside class="emergency" role="note">
+      <span class="emergency-icon" aria-hidden="true"><app-icon name="alert" /></span>
+      <p>
+        <strong>¿Hay personas en peligro inmediato?</strong>
+        Llama primero a {{ fire.name }}
+        <a class="emergency-number" [href]="fire.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Página oficial de ' + fire.name + ', número ' + fire.number">{{ fire.number }}</a>
+        <a class="call-link" [href]="'tel:' + fire.number" [attr.aria-label]="'Llamar al ' + fire.number"><app-icon name="phone" /></a>
+        o a la {{ police.name }}
+        <a class="emergency-number" [href]="police.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Página oficial de la ' + police.name + ', número ' + police.number">{{ police.number }}</a>
+        <a class="call-link" [href]="'tel:' + police.number" [attr.aria-label]="'Llamar al ' + police.number"><app-icon name="phone" /></a>.
+        Este formulario no reemplaza una llamada de emergencia.
+        <span class="emergency-hint">Si el {{ fire.number }} no responde, la página de Bomberos publica otros números de contacto.</span>
+      </p>
+    </aside>
+
+    @if (restoredDraft()) {
+      <p class="draft-note"><app-icon name="refresh" /> Recuperamos el borrador que dejaste sin enviar.</p>
+    }
+
+    <form id="formulario" class="report-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-heading">
+        <div>
+          <h2>Cuéntanos qué sucede</h2>
+          <p>Con estos datos podremos ubicar y entender la incidencia.</p>
+        </div>
+        <span class="required-note"><span class="required-mark">*</span> Campo obligatorio</span>
+      </div>
+
+      <div class="form-grid">
+        <fieldset class="col-describe">
+          <legend><span class="step">1</span><span>Describe la incidencia</span></legend>
+
+          <label for="description">¿Qué está pasando? <span class="required-mark">*</span></label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="7"
+            [attr.maxlength]="maxDescription"
+            placeholder="Ejemplo: El agua de la lluvia está ingresando a las viviendas de la cuadra…"
+            [attr.aria-invalid]="showError('description')"
+            aria-describedby="description-help description-error"
+          ></textarea>
+          <div class="field-meta">
+            <p id="description-help" class="help">Cuenta qué ocurre, desde cuándo y qué zonas o servicios están afectados.</p>
+            <span class="char-count">{{ form.controls.description.value.length }}/{{ maxDescription }}</span>
+          </div>
+          @if (showError('description')) {
+            <p id="description-error" class="field-error" role="alert">
+              Escribe al menos 10 caracteres describiendo la incidencia.
+            </p>
+          }
+
+          <label for="occurredAt">¿Cuándo empezó? <span class="optional">Opcional</span></label>
+          <div class="inline-field">
+            <input id="occurredAt" type="datetime-local" formControlName="occurredAt" [attr.max]="maxOccurredAt" />
+            <button type="button" class="btn-secondary btn-sm" (click)="setOccurredNow()">Ahora mismo</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="col-locate">
+          <legend><span class="step">2</span><span>Ubica el incidente</span></legend>
+          <div id="location-field" tabindex="-1">
+            <app-location-picker [value]="location()" (valueChange)="onLocationChange($event)" [invalid]="submitted() && !location()" />
+          </div>
+          @if (submitted() && !location()) {
+            <p class="field-error" role="alert">Marca la ubicación en el mapa o usa tu ubicación actual.</p>
+          }
+
+          <label for="addressReference">Referencia para llegar <span class="optional">Opcional</span></label>
+          <input
+            id="addressReference"
+            type="text"
+            formControlName="addressReference"
+            maxlength="500"
+            placeholder="Ej. Frente al mercado, cuadra 5 de la avenida…"
+          />
+        </fieldset>
+      </div>
+
+      <fieldset class="evidence-fieldset">
+        <legend><span class="step">3</span><span>Adjunta fotografías <span class="optional">Opcional</span></span></legend>
+        <label for="evidence-files">Fotografías que ayuden a entender la incidencia</label>
+        <input
+          id="evidence-files"
+          class="evidence-input"
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          (change)="onEvidenceSelected($event)"
+          aria-describedby="evidence-help evidence-error"
+        />
+        <p id="evidence-help" class="help">Puedes seleccionar hasta 5 fotografías JPG o PNG, de máximo 5 MB cada una. En la versión conectada solo el equipo de revisión puede verlas.</p>
+        @if (evidenceError()) {
+          <p id="evidence-error" class="field-error" role="alert">{{ evidenceError() }}</p>
+        }
+        @if (selectedEvidence().length > 0) {
+          <div class="evidence-preview-grid">
+            @for (item of selectedEvidence(); track item.previewUrl; let index = $index) {
+              <figure class="evidence-preview">
+                <img [src]="item.previewUrl" [alt]="'Vista previa de ' + item.file.name" />
+                <figcaption>
+                  <span>{{ item.file.name }} · {{ (item.file.size / 1024 / 1024) | number: '1.1-1' }} MB</span>
+                  <button type="button" class="link-btn" (click)="removeEvidence(index)">Quitar</button>
+                </figcaption>
+              </figure>
+            }
+          </div>
+        }
+        <p class="help">Por privacidad, evita fotografiar rostros, placas, documentos o datos personales que no sean necesarios para informar la incidencia.</p>
+      </fieldset>
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="submit-area">
+        <p class="privacy-note">
+          <app-icon name="lock" />
+          Tu reporte se usa solo para orientar la atención de incidencias. No pedimos tu nombre ni tu teléfono.
+        </p>
+        <div class="submit-action">
+          <button type="submit" class="btn-primary btn-lg" [disabled]="submitting()">
+            {{ submitting() ? (uploadingEvidence() ? 'Subiendo fotografías…' : 'Enviando reporte…') : (api.link.demo?'Simular reporte':'Enviar reporte') }}
+            <app-icon name="arrowRight" />
+          </button>
+          @if (submitting()) {
+            <p class="help" aria-live="polite">{{ uploadingEvidence() ? 'El reporte ya fue registrado; estamos adjuntando las fotografías.' : 'Estamos registrando tu reporte y preparando el análisis. Recibirás tu código en cuanto se guarde.' }}</p>
+          }
+        </div>
+      </div>
+    </form>
+
+    <div class="info-grid">
+      <section class="info-card ai-card">
+        <span class="card-icon" aria-hidden="true"><app-icon name="sparkles" /></span>
+        <div>
+          <h2>IA que ayuda a priorizar</h2>
+          <p>Con Ollama conectado, el sistema lee tu descripción para sugerir el tipo de incidencia y detectar reportes parecidos cerca de ti. Las personas siempre revisan el resultado.</p>
+        </div>
+      </section>
+      <section class="info-card safety-card">
+        <span class="card-icon" aria-hidden="true"><app-icon name="shield" /></span>
+        <div>
+          <h2>Primero, tu seguridad</h2>
+          <p>No te acerques a zonas inundadas, cables caídos ni estructuras inestables para marcar un punto o tomar fotografías.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+}

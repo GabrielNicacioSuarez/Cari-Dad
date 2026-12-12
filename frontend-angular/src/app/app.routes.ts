@@ -1,0 +1,131 @@
+import { resolveConnection } from "./incidencias/core/connection";
+import { Routes } from "@angular/router";
+// Entradas independientes para que cada integrante conserve su módulo.
+export const routes: Routes = [
+  {
+    path: "prevencion/donaciones",
+    redirectTo: "donaciones",
+    pathMatch: "full",
+  },
+  {
+    path: "prevencion/emergencias",
+    redirectTo: "contactos",
+    pathMatch: "full",
+  },
+  {
+    path: "",
+    pathMatch: "full",
+    loadComponent: () => import("./features/home/home").then((m) => m.Home),
+    title: "Cari-Dad · Ayuda y prevención en Perú",
+  },
+  {
+    path: "prevencion",
+    redirectTo: "prevencion/preparacion",
+    pathMatch: "full",
+  },
+  {
+    path: "prevencion/preparacion",
+    loadComponent: () => import("./pages").then((m) => m.Preparation),
+    title: "Preparación familiar · Cari-Dad",
+  },
+  {
+    path: "prevencion/avisos",
+    loadComponent: () => import("./pages").then((m) => m.Alerts),
+    title: "Avisos oficiales · Cari-Dad",
+  },
+  {
+    path: "prevencion/mapas",
+    loadComponent: () => import("./pages").then((m) => m.Maps),
+    title: "Mapas y planos · Cari-Dad",
+  },
+  {
+    path: "prevencion/mochila",
+    loadComponent: () => import("./pages").then((m) => m.Backpack),
+    title: "Mochila de emergencia · Cari-Dad",
+  },
+  {
+    path: "prevencion/salud",
+    loadComponent: () => import("./pages").then((m) => m.Health),
+    title: "Salud y dengue · Cari-Dad",
+  },
+  {
+    path: "donaciones",
+    loadComponent: () =>
+      import("./features/donations/donations").then((m) => m.Donations),
+    title: "Cómo ayudar · Cari-Dad",
+  },
+  {
+    path: "contactos",
+    loadComponent: () =>
+      import("./features/contacts/contacts").then((m) => m.Contacts),
+    title: "Contactos · Cari-Dad",
+  },
+  {
+    path: "actualidad",
+    loadComponent: () => import("./features/news/news").then((m) => m.News),
+    title: "Ayuda en regiones · Cari-Dad",
+  },
+  {
+    path: "reportes/basico",
+    loadComponent: () =>
+      import("./features/reports/reports").then((m) => m.Reports),
+    title: "Reportes · Cari-Dad",
+  },
+  {
+    path: "asistente",
+    loadComponent: () =>
+      import("./features/assistant/assistant").then((m) => m.Assistant),
+    title: "Orientación · Cari-Dad",
+  },
+  {
+    path: "transparencia",
+    loadComponent: () =>
+      import("./features/transparency/transparency").then(
+        (m) => m.Transparency,
+      ),
+    title: "Fuentes y transparencia · Cari-Dad",
+  },
+  {
+    path: "gestion",
+    loadComponent: () => import("./features/admin/admin").then((m) => m.Admin),
+    title: "Acceso del equipo · Cari-Dad",
+  },
+  {
+    path: "reportes",
+    title: "Reportar incidencia · Cari-Dad",
+    canActivate: [() => resolveConnection(false)],
+    loadComponent: () =>
+      import("./incidencias/features/citizen-report/report-page").then(
+        (m) => m.ReportPage,
+      ),
+  },
+  {
+    path: "seguimiento",
+    title: "Seguir reporte · Cari-Dad",
+    canActivate: [() => resolveConnection(false)],
+    loadComponent: () =>
+      import("./incidencias/features/tracking/tracking-page").then(
+        (m) => m.TrackingPage,
+      ),
+  },
+  {
+    path: "seguimiento/:code",
+    title: "Seguir reporte · Cari-Dad",
+    canActivate: [() => resolveConnection(false)],
+    loadComponent: () =>
+      import("./incidencias/features/tracking/tracking-page").then(
+        (m) => m.TrackingPage,
+      ),
+  },
+  {
+    path: "gestion/incidencias",
+    title: "Revisar incidencias · Cari-Dad",
+    canActivate: [() => resolveConnection(true)],
+    loadComponent: () =>
+      import("./incidencias/features/admin/admin-page").then(
+        (m) => m.AdminPage,
+      ),
+  },
+  { path: "panel", redirectTo: "gestion/incidencias", pathMatch: "full" },
+  { path: "**", redirectTo: "" },
+];

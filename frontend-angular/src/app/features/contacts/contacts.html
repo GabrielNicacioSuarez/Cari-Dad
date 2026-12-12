@@ -1,0 +1,865 @@
+<section
+  class="page-shell"
+  style="
+    display: grid;
+    gap: 1.15rem;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1rem 1rem 3rem;
+  "
+>
+  <header
+    style="
+      background: linear-gradient(135deg, #203c32, #35634d);
+      color: #fff;
+      border-radius: 18px;
+      padding: 1.3rem 1.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    "
+  >
+    <div>
+      <span
+        style="
+          display: inline-block;
+          font-size: 0.74rem;
+          font-weight: 800;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          background: rgba(229, 181, 59, 0.22);
+          color: #f6d365;
+          padding: 0.24rem 0.6rem;
+          border-radius: 999px;
+          margin-bottom: 0.4rem;
+        "
+      >
+        AUXILIO INMEDIATO · {{ isOnline() ? 'CON CONEXIÓN' : 'SIN CONEXIÓN' }}
+      </span>
+      <h1 style="margin: 0 0 0.35rem; font-size: clamp(1.35rem, 2.4vw, 1.8rem)">
+        Emergencias y Auxilio Cercano
+      </h1>
+      <p style="margin: 0; color: #d6e4ee; max-width: 60ch; font-size: 0.94rem">
+        Ordena hospitales, comisarías y bomberos por distancia aproximada en
+        línea recta, activa el silbato SOS o descarga tu tarjeta offline para
+        pantalla de bloqueo.
+      </p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem">
+      <button
+        type="button"
+        (click)="activateGps()"
+        [disabled]="gpsLoading()"
+        style="
+          background: #e5b53b;
+          color: #203c32;
+          border: none;
+          border-radius: 12px;
+          padding: 0.72rem 1rem;
+          font-weight: 800;
+          cursor: pointer;
+        "
+      >
+        {{ gpsLoading() ? 'Ubicando GPS...' : 'Activar GPS y ordenar cercanos'
+        }}
+      </button>
+
+      <button
+        type="button"
+        (click)="toggleSosWhistle()"
+        [style.background]="whistleActive() ? '#c93b2b' : 'rgba(255,255,255,.14)'"
+        style="
+          color: #fff;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          border-radius: 12px;
+          padding: 0.7rem 0.95rem;
+          font-weight: 700;
+          cursor: pointer;
+        "
+      >
+        {{ whistleActive() ? 'Detener Silbato (' + whistlePhase() + ')' :
+        'Silbato SOS · sonido fuerte' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="toggleVoiceReadout()"
+        [style.background]="speaking() ? '#1f6f8b' : 'rgba(255,255,255,.14)'"
+        style="
+          color: #fff;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          border-radius: 12px;
+          padding: 0.7rem 0.95rem;
+          font-weight: 700;
+          cursor: pointer;
+        "
+      >
+        {{ speaking() ? 'Detener lectura' : 'Escuchar contactos' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="shareGpsWhatsApp()"
+        style="
+          background: #1c7c47;
+          color: #fff;
+          border: none;
+          border-radius: 12px;
+          padding: 0.7rem 0.95rem;
+          font-weight: 700;
+          cursor: pointer;
+        "
+      >
+        Enviar GPS por WhatsApp
+      </button>
+    </div>
+  </header>
+  <aside class="cd-info">
+    Consulta las líneas de la
+    <a
+      href="https://www.gob.pe/institucion/pnp/contacto-y-numeros-de-emergencias"
+      >PNP</a
+    >
+    y la cobertura del
+    <a
+      href="https://www.gob.pe/1013-solicitar-atencion-medica-en-caso-de-emergencia-samu"
+      >SAMU</a
+    >. El directorio local de Trujillo es un piloto del equipo. Sus números
+    locales, horarios y ubicaciones están pendientes de confirmación. Para
+    emergencias usa las líneas nacionales.
+  </aside>
+
+  @if (gpsFeedback()) {
+  <div
+    role="status"
+    [style.background]="gpsWarn() ? '#fff5e6' : '#e8f5ee'"
+    [style.border-color]="gpsWarn() ? '#f0c37b' : '#9fd4b5'"
+    [style.color]="gpsWarn() ? '#6b4308' : '#13472a'"
+    style="
+      border: 1px solid;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    "
+  >
+    {{ gpsFeedback() }}
+  </div>
+  }
+
+  <section
+    aria-label="Líneas nacionales gratuitas"
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 0.75rem;
+    "
+  >
+    @for (line of nationalLines; track line.number) {
+    <div
+      style="
+        background: #fff;
+        border: 1px solid #d9e3ea;
+        border-left: 5px solid #b33a2e;
+        border-radius: 13px;
+        padding: 0.85rem 1rem;
+        display: grid;
+        gap: 0.35rem;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 0.5rem;
+        "
+      >
+        <strong style="font-size: 1.5rem; color: #b33a2e"
+          >{{ line.number }}</strong
+        >
+        <span style="font-size: 0.75rem; font-weight: 700; color: #4a6170"
+          >{{ line.category }}</span
+        >
+      </div>
+      <div style="font-weight: 800; color: #203c32; font-size: 0.95rem">
+        {{ line.name }}
+      </div>
+      <p style="margin: 0; font-size: 0.82rem; color: #516674">
+        {{ line.description }}
+      </p>
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem">
+        <a
+          [href]="'tel:' + line.dial"
+          style="
+            background: #b33a2e;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.45rem 0.8rem;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.84rem;
+          "
+        >
+          Llamar {{ line.number }}
+        </a>
+        <button
+          type="button"
+          (click)="copyPhone(line.dial, line.name)"
+          style="
+            background: #f1f6f9;
+            color: #254d3c;
+            border: 1px solid #c6d6e1;
+            padding: 0.43rem 0.75rem;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+          "
+        >
+          {{ copiedNumber() === line.dial ? 'Copiado' : 'Copiar' }}
+        </button>
+      </div>
+    </div>
+    }
+  </section>
+
+  <!-- TARJETA FAMILIAR SOS: DESCARGA EN 1 TOQUE + DATOS OPCIONALES -->
+  <section
+    aria-labelledby="sos-card-heading"
+    style="
+      background: #fff;
+      border: 2px solid #d5e0e8;
+      border-radius: 16px;
+      padding: 1.2rem 1.35rem;
+      display: grid;
+      gap: 1rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      "
+    >
+      <div>
+        <span
+          style="
+            display: inline-block;
+            background: #fdecea;
+            color: #a62b1f;
+            font-weight: 800;
+            font-size: 0.73rem;
+            letter-spacing: 0.05em;
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.35rem;
+          "
+        >
+          PANTALLA DE BLOQUEO OFFLINE · QR VCARD · GPS OPCIONAL
+        </span>
+        <h2
+          id="sos-card-heading"
+          style="margin: 0 0 0.25rem; font-size: 1.18rem; color: #203c32"
+        >
+          Tarjeta Familiar SOS (Descarga exprés en 1 toque)
+        </h2>
+        <p
+          style="margin: 0; color: #465b69; font-size: 0.9rem; max-width: 60ch"
+        >
+          Tu tarjeta incluirá los datos opcionales que ingreses y, si activas el
+          GPS, tu ubicación. Cualquiera con la imagen podrá leerlos. Usa datos
+          de prueba.
+        </p>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.65rem;
+          align-items: center;
+        "
+      >
+        <button
+          type="button"
+          (click)="downloadSosCard()"
+          style="
+            background: #b33a2e;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+          "
+        >
+          Descargar Tarjeta SOS ahora
+        </button>
+
+        <button
+          type="button"
+          (click)="showSosCardBuilder.set(!showSosCardBuilder())"
+          [attr.aria-expanded]="showSosCardBuilder()"
+          style="
+            background: #f1f6f9;
+            color: #254d3c;
+            border: 1px solid #c6d6e1;
+            border-radius: 12px;
+            padding: 0.78rem 1rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+          "
+        >
+          {{ showSosCardBuilder() ? '− Ocultar datos opcionales' : '+ Añadir
+          datos personales (opcional)' }} @if (hasOptionalSosData()) {
+          <strong style="color: #166534"> · En memoria</strong>
+          }
+        </button>
+      </div>
+    </div>
+
+    @if (showSosCardBuilder()) {
+    <div
+      style="
+        border-top: 1px dashed #cbd8e1;
+        padding-top: 1rem;
+        display: grid;
+        gap: 0.95rem;
+      "
+    >
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, 235px), 1fr)
+          );
+          gap: 0.8rem;
+        "
+      >
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Nombre completo (opcional)</span>
+          <input
+            type="text"
+            placeholder="Ej. Nombre y apellidos"
+            [value]="fullName()"
+            (input)="persistSosField('fullName', $any($event.target).value, fullName.set.bind(fullName))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>DNI (opcional · agiliza atención MINSA / EsSalud)</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Ej. 12345678"
+            [value]="dni()"
+            (input)="onDniInput($any($event.target).value)"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Nombre del familiar / contacto (opcional)</span>
+          <input
+            type="text"
+            placeholder="Ej. Mamá / Familiar"
+            [value]="iceName()"
+            (input)="persistSosField('iceName', $any($event.target).value, iceName.set.bind(iceName))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Teléfono familiar ICE (opcional)</span>
+          <input
+            type="tel"
+            placeholder="Ej. 900 000 000"
+            [value]="icePhone()"
+            (input)="persistSosField('icePhone', $any($event.target).value, icePhone.set.bind(icePhone))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Grupo sanguíneo (opcional)</span>
+          <select
+            [value]="bloodType()"
+            (change)="persistSosField('blood', $any($event.target).value, bloodType.set.bind(bloodType))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+              background: #ffffff;
+              color: #203c32;
+              color-scheme: light;
+            "
+          >
+            <option value="" style="background: #ffffff; color: #203c32">
+              No sé / Por confirmar
+            </option>
+            <option value="O+" style="background: #ffffff; color: #203c32">
+              O+
+            </option>
+            <option value="O-" style="background: #ffffff; color: #203c32">
+              O-
+            </option>
+            <option value="A+" style="background: #ffffff; color: #203c32">
+              A+
+            </option>
+            <option value="A-" style="background: #ffffff; color: #203c32">
+              A-
+            </option>
+            <option value="B+" style="background: #ffffff; color: #203c32">
+              B+
+            </option>
+            <option value="B-" style="background: #ffffff; color: #203c32">
+              B-
+            </option>
+            <option value="AB+" style="background: #ffffff; color: #203c32">
+              AB+
+            </option>
+            <option value="AB-" style="background: #ffffff; color: #203c32">
+              AB-
+            </option>
+          </select>
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Alergias, condición médica o seguro (opcional)</span>
+          <input
+            type="text"
+            placeholder="Ej. Seguro · Alergias o condición"
+            [value]="medicalNotes()"
+            (input)="persistSosField('medicalNotes', $any($event.target).value, medicalNotes.set.bind(medicalNotes))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+
+        <label
+          style="
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #223846;
+          "
+        >
+          <span>Dirección o referencia exacta (opcional)</span>
+          <input
+            type="text"
+            placeholder="Ej. Av. Mansiche Cdra. 7 · frente a..."
+            [value]="addressRef()"
+            (input)="persistSosField('addressRef', $any($event.target).value, addressRef.set.bind(addressRef))"
+            style="
+              border: 1px solid #c4d3de;
+              border-radius: 10px;
+              padding: 0.58rem 0.72rem;
+              font-size: 0.92rem;
+            "
+          />
+        </label>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.75rem;
+        "
+      >
+        <div
+          role="group"
+          aria-label="Modo de QR"
+          style="
+            display: inline-flex;
+            border: 1px solid #c4d3de;
+            border-radius: 10px;
+            overflow: hidden;
+          "
+        >
+          <button
+            type="button"
+            (click)="setQrMode('vcard')"
+            [style.background]="qrMode() === 'vcard' ? '#254d3c' : '#f5f9fb'"
+            [style.color]="qrMode() === 'vcard' ? '#fff' : '#2f4858'"
+            style="
+              border: none;
+              padding: 0.48rem 0.85rem;
+              font-size: 0.82rem;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            QR Offline (Ficha VCARD + GPS)
+          </button>
+          <button
+            type="button"
+            (click)="setQrMode('gps')"
+            [style.background]="qrMode() === 'gps' ? '#254d3c' : '#f5f9fb'"
+            [style.color]="qrMode() === 'gps' ? '#fff' : '#2f4858'"
+            style="
+              border: none;
+              padding: 0.48rem 0.85rem;
+              font-size: 0.82rem;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            QR Rápido (Solo Google Maps)
+          </button>
+        </div>
+
+        <small style="color: #526775"
+          >Datos temporales. La tarjeta y su QR pueden revelar información
+          privada.</small
+        >
+
+        @if (hasOptionalSosData()) {
+        <button
+          type="button"
+          (click)="clearOptionalSosData()"
+          style="
+            background: none;
+            border: none;
+            color: #b33a2e;
+            font-weight: 700;
+            font-size: 0.83rem;
+            text-decoration: underline;
+            cursor: pointer;
+          "
+        >
+          Limpiar datos opcionales
+        </button>
+        }
+      </div>
+    </div>
+    } @if (cardFeedback()) {
+    <p
+      role="status"
+      style="margin: 0; font-size: 0.88rem; font-weight: 700; color: #166534"
+    >
+      {{ cardFeedback() }}
+    </p>
+    }
+  </section>
+
+  <!-- FILTROS Y BUSCADOR POR VOZ O TEXTO -->
+  <section
+    style="
+      background: #fff;
+      border: 1px solid #d9e3ea;
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      display: grid;
+      gap: 0.85rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: space-between;
+        align-items: center;
+      "
+    >
+      <div style="display: flex; flex-wrap: wrap; gap: 0.45rem">
+        @for (tab of [ {id:'todos',label:'Todos'}, {id:'salud',label:'Hospitales
+        y Salud'}, {id:'policia',label:'Comisarías PNP'},
+        {id:'bomberos',label:'Bomberos'}, {id:'servicios',label:'Luz y Agua'} ];
+        track tab.id) {
+        <button
+          type="button"
+          (click)="setFilter($any(tab.id))"
+          [style.background]="filter() === tab.id ? '#203c32' : '#f4f8fb'"
+          [style.color]="filter() === tab.id ? '#fff' : '#1b3648'"
+          style="
+            border: 1px solid #c9d7e2;
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+          "
+        >
+          {{ tab.label }}
+        </button>
+        }
+      </div>
+
+      <div
+        style="
+          display: flex;
+          gap: 0.5rem;
+          flex: 1;
+          min-width: 250px;
+          max-width: 420px;
+        "
+      >
+        <input
+          type="search"
+          placeholder="Buscar distrito, hospital, comisaría..."
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+          style="
+            flex: 1;
+            border: 1px solid #c4d3de;
+            border-radius: 10px;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.9rem;
+          "
+        />
+        <button
+          type="button"
+          (click)="startVoiceSearch()"
+          style="
+            background: #eef4f8;
+            color: #133144;
+            border: 1px solid #c6d6e1;
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+          "
+        >
+          {{ listening() ? 'Escuchando...' : 'Voz' }}
+        </button>
+      </div>
+    </div>
+
+    @if (filterGuidance()) {
+    <p
+      style="
+        margin: 0;
+        background: #f4f8fb;
+        border-left: 4px solid #1f5c8b;
+        padding: 0.65rem 0.9rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        color: #223846;
+      "
+    >
+      {{ filterGuidance() }}
+    </p>
+    }
+  </section>
+
+  <!-- DIRECTORIO + MAPA -->
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 1rem;
+      align-items: start;
+    "
+  >
+    <div style="display: grid; gap: 0.8rem">
+      @for (item of filteredPlaces(); track item.id) {
+      <article
+        (click)="selectPlace(item)"
+        [style.border-color]="selectedPlace()?.id === item.id ? '#1f5c8b' : '#d7e2ea'"
+        style="
+          background: #fff;
+          border: 2px solid;
+          border-radius: 14px;
+          padding: 1rem 1.1rem;
+          display: grid;
+          gap: 0.45rem;
+          cursor: pointer;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <span
+            style="
+              font-size: 0.75rem;
+              font-weight: 800;
+              text-transform: uppercase;
+              color: #1f5c8b;
+            "
+          >
+            {{ item.typeLabel }} · {{ item.district }}
+          </span>
+          @if (item.distanceText) {
+          <span
+            style="
+              background: #e6f4ec;
+              color: #145c32;
+              font-size: 0.78rem;
+              font-weight: 800;
+              padding: 0.2rem 0.55rem;
+              border-radius: 999px;
+            "
+          >
+            {{ item.isClosest ? 'MÁS CERCANO · ' + item.distanceText :
+            item.distanceText }}
+          </span>
+          }
+        </div>
+
+        <h3 style="margin: 0; font-size: 1.02rem; color: #203c32">
+          {{ item.name }}
+        </h3>
+        <p style="margin: 0; font-size: 0.86rem; color: #465b69">
+          {{ item.address }} · <strong>Horario por confirmar</strong>
+        </p>
+        <p style="margin: 0; font-size: 0.83rem; color: #5b707e">
+          {{ item.notes }}
+        </p>
+
+        <div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+          "
+        >
+          <small>Teléfono local pendiente de confirmación</small>
+          <a
+            [href]="routeUrl(item)"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="$event.stopPropagation()"
+            style="
+              background: #eef4f8;
+              color: #133144;
+              text-decoration: none;
+              border: 1px solid #c6d6e1;
+              padding: 0.48rem 0.8rem;
+              border-radius: 9px;
+              font-weight: 700;
+              font-size: 0.84rem;
+            "
+          >
+            Cómo llegar
+          </a>
+        </div>
+      </article>
+      }
+    </div>
+
+    <aside
+      style="
+        background: #fff;
+        border: 1px solid #d9e3ea;
+        border-radius: 16px;
+        padding: 0.9rem;
+        position: sticky;
+        top: 1rem;
+        display: grid;
+        gap: 0.6rem;
+      "
+    >
+      <strong style="font-size: 0.95rem; color: #203c32">
+        Ubicación en mapa: {{ selectedPlace()?.name }}
+      </strong>
+      <iframe
+        [src]="mapEmbedUrl()"
+        width="100%"
+        height="380"
+        style="border: 0; border-radius: 12px"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Mapa del punto de emergencia seleccionado"
+      >
+      </iframe>
+    </aside>
+  </div>
+</section>
+

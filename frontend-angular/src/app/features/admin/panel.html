@@ -1,0 +1,317 @@
+@if(loading()){
+<p class="gate">Comprobando acceso…</p>
+} @else if(!session()?.email){
+<div class="entry">
+  <section class="gate">
+    <a class="logo" href="/"><b>♡</b> Cari-Dad</a>
+    <p class="over">Acceso del equipo</p>
+    <h1>Administración</h1>
+    @if(msg()){
+    <p role="alert">{{msg()}}</p>
+    <a href="/gestion">Recargar</a>} @else if(session()?.enabled){
+    <p>Continúa con la cuenta de Google autorizada por el equipo.</p>
+    @if(denied){
+    <p role="alert">
+      No se pudo autorizar esta cuenta. Comprueba tu correo con el
+      administrador.
+    </p>
+    }
+    <a class="primary" href="/oauth2/authorization/google"
+      >Acceder con Google ↗</a
+    >
+    }@else{
+    <p>
+      El acceso con Google todavía no está configurado. El panel privado
+      permanece cerrado.
+    </p>
+    }
+    <p><a href="/">← Volver al sitio público</a></p>
+  </section>
+</div>
+}@else{
+<div class="workspace">
+  <aside>
+    <a class="logo" href="/"><b>♡</b> Cari-Dad</a>
+    <p class="over">Administración</p>
+    <nav aria-label="Gestión">
+      @for(m of menu;track m.name;let i=$index){ @if(i<8 || session()?.admin){
+      <button
+        [class.active]="section()===m.name"
+        [attr.aria-current]="section()===m.name?'page':null"
+        (click)="go(m.name)"
+        [disabled]="busy()"
+      >
+        <app-icon
+          [name]="m.icon"
+        />{{m.name}}@if(i===1&&pending()){<span>{{pending()}}</span>}
+      </button>
+      }}
+    </nav>
+    <div class="exit">
+      <a href="/" target="_blank" rel="noopener">Ver sitio público ↗</a
+      ><button (click)="logout()">
+        <app-icon name="lock" />{{demo()?'Salir de la demo':'Cerrar sesión'}}
+      </button>
+    </div>
+  </aside>
+  <div class="desk">
+    <header>
+      <div>
+        <div class="over">{{dates}}</div>
+        <h1>{{summary()?'Resumen general':section()}}</h1>
+      </div>
+      <div class="account">
+        <b>{{session()?.email?.slice(0,1)?.toUpperCase()}}</b>
+        <div>
+          {{session()?.email}}<small
+            >{{session()?.admin?'Administrador':'Editor'}}</small
+          >
+        </div>
+      </div>
+    </header>
+    @if(session()?.admin && (demo() || hasMap())){<div class="notice"><a href="/gestion/incidencias">Abrir incidencias con mapa, evidencias y revisión →</a> Los indicadores de esta pantalla corresponden al formulario básico.</div>}
+    @if(demo()){
+    <div class="notice">
+      <app-icon name="info" /> Demostración local · Datos ficticios. Los cambios
+      se pierden al recargar y no se publican.
+    </div>
+    } @if(msg()){
+    <p class="notice" role="status">{{msg()}}</p>
+    } @if(summary()){
+    <div class="metrics">
+      @for(k of ['Reportes','Pendientes','Publicaciones','Borradores'];track
+      k;let i=$index){
+      <button
+        (click)="go(i<2?'Reportes': 'Noticias',i===1?'Pendiente':'')"
+        [disabled]="i>1"
+      >
+        <app-icon [name]="['pin','bell','copy','bag'][i]" /><span>{{k}}</span
+        ><strong
+          >{{[reports().length,pending(),published(),drafts()][i]}}</strong
+        >
+        <small
+          >{{['Recibidos en total','Por revisar','Visibles en la web','En
+          preparación'][i]}}</small
+        ></button
+      >}
+    </div>
+    } @if(draft();as x){
+    <form class="box form" #entry="ngForm" (ngSubmit)="entry.valid&&change(x)">
+      <h2>{{x.id?'Revisar registro':'Crear contenido'}}</h2>
+      @if(section()==='Reportes'){
+      <p>
+        Uso interno. Aprobar el reporte no publica su contenido. Si corresponde,
+        crea una noticia con información contrastada y sin datos personales.
+      </p>
+      }
+      <label
+        >Título<input
+          name="title"
+          required
+          minlength="2"
+          maxlength="120"
+          [(ngModel)]="x.title"
+          [readonly]="section()==='Reportes'"
+      /></label>
+      @if(section()==='Reportes'){
+      <p>{{x.region}} · {{x.id}}</p>
+      }@else{
+      <label
+        >Departamento<select name="region" [(ngModel)]="x.region">
+          @for(r of regions;track r){
+          <option>{{r}}</option>
+          }
+        </select></label
+      >}
+      <label
+        >Descripción<textarea
+          name="detail"
+          rows="5"
+          maxlength="1200"
+          required
+          [(ngModel)]="x.detail"
+          [readonly]="section()==='Reportes'"
+        ></textarea>
+      </label>
+      @if(section()!=='Reportes'){
+      <label
+        >Fuente oficial (obligatoria al publicar)<input
+          name="source"
+          type="url"
+          pattern="https://.+"
+          placeholder="https://..."
+          [required]="x.status==='Publicado'"
+          maxlength="600"
+          [(ngModel)]="x.source"
+      /></label>
+      <p>
+        Al publicar, este texto aparecerá como información del equipo en la
+        sección correspondiente. Verifica la fuente y la vigencia. No incluyas
+        datos de pago ni información privada.
+      </p>
+      }
+      <label
+        >Estado<select name="status" [(ngModel)]="x.status">
+          @for(st of statusList();track
+          st){@if(session()?.admin||!['Publicado','Aprobado','Rechazado'].includes(st)){
+          <option>{{st}}</option>
+          }}
+        </select></label
+      >
+      <div class="row">
+        <button type="button" [disabled]="busy()" (click)="draft.set(null)">
+          Cancelar</button
+        ><button class="primary" [disabled]="entry.invalid||busy()">
+          {{busy()?'Guardando…':x.status==='Publicado'?'Guardar y
+          publicar':'Guardar cambios'}}
+        </button>
+      </div>
+    </form>
+    }@else if(section()==='Equipo'){
+    <section class="box">
+      <h2>Accesos del equipo</h2>
+      <p>
+        Los administradores se configuran en el servidor. Los editores pueden
+        revisar reportes y preparar contenido. Solo un administrador puede
+        publicar.
+      </p>
+      <form class="row" #team="ngForm" (ngSubmit)="team.valid&&change()">
+        <label
+          >Correo de Google<input
+            required
+            email
+            type="email"
+            name="mail"
+            maxlength="254"
+            [(ngModel)]="mail" /></label
+        ><button class="primary" [disabled]="busy()||team.invalid">
+          Añadir editor
+        </button>
+      </form>
+      @for(person of state().admins;track person){
+      <div class="line">{{person}} <strong>Administrador</strong></div>
+      } @for(person of state().editors;track person){
+      <div class="line">
+        {{person}} · Editor @if(confirmRemoval()===person){<button
+          (click)="confirmRemoval.set('')"
+        >
+          Cancelar</button
+        ><button
+          class="primary"
+          [disabled]="busy()"
+          (click)="change(undefined,person)"
+        >
+          Confirmar retiro</button
+        >} @else{<button (click)="confirmRemoval.set(person)">
+          Retirar acceso</button
+        >}
+      </div>
+      }
+    </section>
+    }@else if(section()==='Historial'){
+    <section class="box">
+      <h2>Últimos cambios</h2>
+      @for(h of state().history;track $index){
+      <div class="line">
+        <div>{{h.event}}<small>{{h.actor}}</small></div>
+        {{h.updated|date:'dd/MM/yyyy HH:mm'}}
+      </div>
+      }@empty{
+      <p>Aún no hay movimientos.</p>
+      }
+    </section>
+    }@else{
+    <div [class.columns]="summary()">
+      <section class="box">
+        <div class="row">
+          <h2>
+            {{summary()?'Reportes recientes':section()==='Reportes'?'Bandeja de
+            revisión':'Contenido del equipo'}}
+          </h2>
+          @if(summary()){<button (click)="go('Reportes')">Ver todos →</button
+          >}@else if(section()!=='Reportes'){<button
+            class="primary"
+            (click)="edit()"
+          >
+            ＋ Crear contenido</button
+          >}
+        </div>
+        @if(!summary()){
+        <div class="row filters">
+          <input
+            type="search"
+            aria-label="Buscar registro"
+            placeholder="Buscar por título, ubicación o código"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+          />
+          <select
+            aria-label="Filtrar por estado"
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event)"
+          >
+            <option value="">Todos los estados</option>
+            @for(st of statusList();track st){
+            <option>{{st}}</option>
+            }
+          </select>
+        </div>
+        }
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Registro</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(x of visible();track x.id){
+              <tr>
+                <td>
+                  {{x.title}}<small
+                    >{{x.region}} · {{x.updated|date:'dd/MM'}}</small
+                  >
+                </td>
+                <td>
+                  <span class="pill" [attr.data-state]="x.status"
+                    >{{x.status}}</span
+                  >
+                </td>
+                <td>
+                  @if(!session()?.admin&&['Publicado','Aprobado','Rechazado'].includes(x.status)){Solo
+                  lectura}@else{<button (click)="edit(x)">
+                    {{x.section==='Reportes'?'Revisar':'Editar'}} →</button
+                  >}
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if(!visible().length){
+        <p>Sin registros para esta selección.</p>
+        }
+      </section>
+      @if(summary()){
+      <section class="box">
+        <h2>Reportes por región</h2>
+        <p>Hasta cinco zonas con más registros</p>
+        @for(g of grouped();track g[0]){
+        <div class="bars">
+          <div class="row">{{g[0]}}<strong>{{g[1]}}</strong></div>
+          <div class="track">
+            <div [style.width.%]="100*g[1]/grouped()[0][1]"></div>
+          </div>
+        </div>
+        }@empty{
+        <p>Sin reportes.</p>
+        }
+      </section>
+      }
+    </div>
+    }
+  </div>
+</div>
+}
