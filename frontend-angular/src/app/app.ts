@@ -3,16 +3,21 @@ import {Component,effect,inject,signal,isDevMode,computed} from '@angular/core';
 import {RouterLink,RouterLinkActive,RouterOutlet,Router,NavigationEnd} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import {Api,ZoneStore,slot} from './core/api';
+import {WeatherService,describe as describeWeather} from './core/weather';
+import {DecimalPipe} from '@angular/common';
 import {DataState,Icon,Notice} from './shared/ui';
-@Component({selector:'app-root',imports:[Publications,RouterLink,RouterLinkActive,RouterOutlet,FormsModule,Icon,Notice,DataState],templateUrl:'./app.html'})
+@Component({selector:'app-root',imports:[DecimalPipe,Publications,RouterLink,RouterLinkActive,RouterOutlet,FormsModule,Icon,Notice,DataState],templateUrl:'./app.html'})
 export class App {
   router=inject(Router); currentUrl=signal(this.router.url); menuOpen=signal(false);
   isPrevention=computed(()=>this.currentUrl().startsWith('/prevencion'));
-  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/contactos',title:'Contactos'}];
+  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/clima',title:'Clima'},{path:'/contactos',title:'Contactos'}];
+  weather=inject(WeatherService);describeWeather=describeWeather;
   api=inject(Api);zone=inject(ZoneStore);departments=slot();provinces=slot();districts=slot();config=slot();
   theme=signal(this.readTheme());online=signal(navigator.onLine);offlineReady=signal(false);
   readonly navigation=[{path:'preparacion',title:'Preparación familiar',icon:'home'},{path:'avisos',title:'Avisos oficiales',icon:'bell'},{path:'mapas',title:'Inundación y evacuación',icon:'map'},{path:'mochila',title:'Mochila de emergencia',icon:'bag'},{path:'salud',title:'Salud',icon:'heart'}];
   constructor(){this.router.events.subscribe(e=>{if(e instanceof NavigationEnd){this.currentUrl.set(e.urlAfterRedirects);this.menuOpen.set(false)}});effect(()=>{document.documentElement.dataset['theme']=this.theme();document.documentElement.style.colorScheme=this.theme()});
+    void this.weather.load();
+    effect(()=>{const m=this.weather.mood();if(m)document.documentElement.dataset['weather']=m;else delete document.documentElement.dataset['weather']});
     this.api.load(this.departments,'territorios');this.api.load(this.config,'config');
     effect(()=>{const z=this.zone.zone();this.api.load(this.provinces,'territorios?departamento='+z.dep);this.api.load(this.districts,`territorios?departamento=${z.dep}&provincia=${z.prov}`)});
     window.addEventListener('online',()=>this.online.set(true));window.addEventListener('offline',()=>this.online.set(false));
