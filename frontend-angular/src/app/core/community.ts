@@ -122,15 +122,52 @@ const DAY = 86_400_000;
 const limaDay = (iso: string, end: boolean) =>
   Date.parse(iso + "T00:00:00-05:00") + (end ? DAY - 1 : 0);
 
+const STOP = new Set(["que", "los", "las", "una", "uno", "del", "con", "por", "sin", "hay", "mas", "muy", "como", "para", "tengo", "esta", "estan"]);
+
+/** Palabras de una búsqueda ampliadas con las de su categoría: «luz» también encuentra «apagón» o «poste». */
+function expandTerm(term: string): string[] {
+  const group = CATEGORIES.find((c) => c.words.some((w) => w.startsWith(term) || term.startsWith(w)));
+  return group ? [term, ...group.words] : [term];
+}
+
+/** Búsqueda por significado aproximado: cada palabra debe aparecer, o una equivalente de su tema. */
+export function matchesQuery(text: string, query: string): boolean {
+  const terms = plain(query).split(/[^a-z0-9ñ]+/).filter((t) => t.length > 2 && !STOP.has(t));
+  if (!terms.length) return true;
+  const t = plain(text);
+  return terms.every((term) => expandTerm(term).some((w) => t.includes(w)));
+}
+
+/** Reportes parecidos y recientes cerca de lo que alguien va a publicar. */
+export function findSimilar(
+  draft: { title: string; body: string; lat: number; lng: number },
+  posts: Post[],
+  now = Date.now(),
+): Post[] {
+  const mine = classifyByRules(`${draft.title}. ${draft.body}`);
+  const words = new Set(plain(`${draft.title} ${draft.body}`).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3 && !STOP.has(w)));
+  return posts
+    .filter((p) => p.status !== "Oculto" && !p.example && now - p.created < 7 * DAY)
+    .filter((p) => Math.hypot(p.lat - draft.lat, p.lng - draft.lng) <= 0.1)
+    .map((p) => {
+      const theirs = new Set(plain(`${p.title} ${p.body}`).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3));
+      const shared = [...words].filter((w) => theirs.has(w)).length;
+      return { p, score: shared + (p.category === mine && mine !== "otros" ? 2 : 0) };
+    })
+    .filter((x) => x.score >= 2)
+    .sort((a, b) => b.score - a.score || b.p.created - a.p.created)
+    .slice(0, 3)
+    .map((x) => x.p);
+}
+
 /** Filtro compartido por el modo servidor y el modo demostración. */
 export function applyFilters(posts: Post[], f: Filters): Post[] {
-  const q = plain(f.q.trim());
   const from = f.from ? limaDay(f.from, false) : -Infinity;
   const to = f.to ? limaDay(f.to, true) : Infinity;
   return posts
     .filter((p) => f.categories.has(p.category))
     .filter((p) => p.created >= from && p.created <= to)
-    .filter((p) => !q || plain(`${p.title} ${p.body} ${p.place}`).includes(q))
+    .filter((p) => matchesQuery(`${p.title} ${p.body} ${p.place}`, f.q))
     .sort((a, b) => b.created - a.created);
 }
 

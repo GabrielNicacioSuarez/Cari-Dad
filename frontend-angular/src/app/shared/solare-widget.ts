@@ -29,7 +29,8 @@ interface QuickOption {
       <button
         type="button"
         class="cd-chat-link solare-launcher"
-        (click)="solare.open()"
+        #launcher
+        (click)="openDrawer()"
         aria-label="Abrir asistente Solare"
       >
         <span class="solare-sun" aria-hidden="true">☀</span>
@@ -40,14 +41,16 @@ interface QuickOption {
       </button>
     } @else {
       <section
+        #drawer
+        tabindex="-1"
         class="solare-drawer"
         [class.solare-large]="solare.largeText()"
         role="dialog"
         aria-modal="false"
         aria-label="Asistente virtual Solare"
-        (keydown.escape)="solare.close()"
+        (keydown.escape)="closeDrawer()"
       >
-        <header class="solare-header">
+        <div class="solare-header">
           <div class="solare-brand">
             <span class="solare-avatar" aria-hidden="true">☀</span>
             <div>
@@ -89,13 +92,13 @@ interface QuickOption {
             <button
               type="button"
               class="solare-close-btn"
-              (click)="solare.close()"
+              (click)="closeDrawer()"
               aria-label="Cerrar Solare"
             >
               ✕
             </button>
           </div>
-        </header>
+        </div>
 
         <div class="solare-quick-bar" aria-label="Opciones rápidas">
           @for (opt of quickOptions; track opt.label) {
@@ -209,6 +212,20 @@ export class SolareWidget {
   draft = signal("");
 
   @ViewChild("scrollBox") scrollBox?: ElementRef<HTMLDivElement>;
+  @ViewChild("drawer") drawer?: ElementRef<HTMLElement>;
+  @ViewChild("launcher") launcher?: ElementRef<HTMLElement>;
+
+  /** Al abrir, el foco pasa al chat para quien usa teclado o lector de pantalla. */
+  openDrawer(): void {
+    this.solare.open();
+    setTimeout(() => this.drawer?.nativeElement.focus(), 0);
+  }
+
+  /** Al cerrar con Esc o con el botón, el foco vuelve al botón que lo abrió. */
+  closeDrawer(): void {
+    this.solare.close();
+    setTimeout(() => this.launcher?.nativeElement.focus(), 0);
+  }
 
   readonly quickOptions: QuickOption[] = [
     { label: "🚨 Emergencia", prompt: "Tengo una emergencia, ¿a quién llamo?" },

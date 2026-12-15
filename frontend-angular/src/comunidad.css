@@ -87,3 +87,7 @@
 :root[data-theme="dark"] .cm-flags { background: #5c4310; color: #ffe3a6; }
 
 .cm-alert { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--c); border-left-width: 6px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+
+.cm-similar { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-alt); border-left: 4px solid var(--signal); }
+.cm-similar p { margin: 4px 0; font-size: 0.9rem; }
+.cm-similar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
