@@ -10,6 +10,7 @@ import {
   Post,
   applyFilters,
   categoryOf,
+  detectAlerts,
   flagsOf,
   localSummary,
 } from "../../core/community";
@@ -44,6 +45,8 @@ export class Community implements OnInit, OnDestroy {
     for (const p of this.service.posts()) m.set(p.category, (m.get(p.category) ?? 0) + 1);
     return m;
   });
+
+  protected readonly alerts = computed(() => detectAlerts(this.service.posts()));
 
   // Resumen de lo que se ve en el mapa
   protected readonly aiSummary = signal<{ key: string; text: string } | null>(null);
