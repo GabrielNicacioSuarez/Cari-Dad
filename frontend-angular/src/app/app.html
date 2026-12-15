@@ -1,6 +1,6 @@
 @if(currentUrl().startsWith("/gestion")){<router-outlet/>}@else{<a class="skip-link" href="#main" (click)="skip($event)">Saltar al contenido</a>
 <div class="cd-topline">
-  <span><a routerLink="/reportes">Reportar incidencia</a> · <a routerLink="/seguimiento">Seguir mi reporte</a></span
+  <span><a routerLink="/comunidad">Comunidad: reportes en el mapa</a></span
   >@if(weather.current(); as w){<a class="wx-chip" routerLink="/clima" [attr.aria-label]="'Clima en '+w.city.name+': '+(w.current.temperature|number:'1.0-0')+' grados, sensación térmica '+(w.current.apparent|number:'1.0-0')">{{w.city.name}} {{w.current.temperature|number:'1.0-0'}}°C<span class="wx-chip-detail"> · sensación {{w.current.apparent|number:'1.0-0'}}° · {{describeWeather(w.current.code,w.current.isDay)}}</span></a>}<a routerLink="/contactos">Necesito ayuda</a>
 </div>
 <header class="site-header">
@@ -150,7 +150,7 @@
       <h2>Encuentra lo que necesitas</h2>
       <a routerLink="/prevencion">Prevención</a
       ><a routerLink="/donaciones">Donaciones</a
-      ><a routerLink="/seguimiento">Seguir mi reporte</a><a routerLink="/reportes">Reportes ciudadanos</a
+      ><a routerLink="/comunidad">Comunidad</a>
       ><a routerLink="/asistente">Orientación</a>
     </div>
     <div class="footer-col">

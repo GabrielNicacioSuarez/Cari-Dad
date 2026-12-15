@@ -10,7 +10,7 @@ import {DataState,Icon,Notice} from './shared/ui';
 export class App {
   router=inject(Router); currentUrl=signal(this.router.url); menuOpen=signal(false);
   isPrevention=computed(()=>this.currentUrl().startsWith('/prevencion'));
-  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/clima',title:'Clima'},{path:'/contactos',title:'Contactos'}];
+  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/comunidad',title:'Comunidad'},{path:'/clima',title:'Clima'},{path:'/contactos',title:'Contactos'}];
   weather=inject(WeatherService);describeWeather=describeWeather;
   api=inject(Api);zone=inject(ZoneStore);departments=slot();provinces=slot();districts=slot();config=slot();
   theme=signal(this.readTheme());online=signal(navigator.onLine);offlineReady=signal(false);
