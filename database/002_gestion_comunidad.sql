@@ -18,4 +18,7 @@ CREATE TABLE IF NOT EXISTS cd_replies(
     alias varchar(40) NOT NULL, body varchar(600) NOT NULL, status varchar(12) NOT NULL, created bigint NOT NULL);
 CREATE INDEX IF NOT EXISTS cd_posts_created ON cd_posts(created DESC);
 CREATE INDEX IF NOT EXISTS cd_replies_post ON cd_replies(post_id);
+-- Señales de moderación asistida (teléfono, correo, dirección, lenguaje ofensivo…).
+ALTER TABLE cd_posts ADD COLUMN IF NOT EXISTS flags varchar(120) NOT NULL DEFAULT '';
+ALTER TABLE cd_replies ADD COLUMN IF NOT EXISTS flags varchar(120) NOT NULL DEFAULT '';
 COMMIT;

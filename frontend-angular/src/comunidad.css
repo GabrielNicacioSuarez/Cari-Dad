@@ -78,3 +78,10 @@
   .cm-row input { width: 100%; }
   .cm-reply { flex-direction: column; }
 }
+
+.cm-summary { padding: 16px 20px; margin-bottom: 20px; }
+.cm-summary h2 { font-size: 1.1rem; margin-bottom: 6px; }
+.cm-summary p { margin-bottom: 8px; }
+.cm-summary-foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--ink-soft); font-size: 0.85rem; margin: 0; }
+.cm-flags { flex: 1 1 100%; margin: 0; padding: 4px 10px; border-radius: var(--radius-sm); background: #f9e3b8; color: #5c3b00; font-size: 0.82rem; font-weight: 700; }
+:root[data-theme="dark"] .cm-flags { background: #5c4310; color: #ffe3a6; }
