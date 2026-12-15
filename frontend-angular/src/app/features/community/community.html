@@ -44,6 +44,17 @@
   </div>
 </section>
 
+@for (a of alerts(); track a.category + a.place) {
+  <p class="cm-alert" role="status" [style.--c]="categoryOf(a.category).color">
+    <span aria-hidden="true">{{ categoryOf(a.category).glyph }}</span>
+    <span>
+      Más reportes de <strong>{{ categoryOf(a.category).label.toLowerCase() }}</strong> en {{ a.place }}:
+      {{ a.recent }} en las últimas 48 horas{{ a.baseline ? " (lo habitual son " + a.baseline + ")" : "" }}.
+      <button type="button" class="cd-link" (click)="only(a.category)">Ver solo estos</button>
+    </span>
+  </p>
+}
+
 <section class="cm-summary panel" aria-labelledby="cm-sum-h" aria-live="polite">
   <h2 id="cm-sum-h">Resumen de esta vista</h2>
   <p>{{ summary().text }}</p>
@@ -115,6 +126,20 @@
             {{ locating() ? "Buscando…" : "Usar mi ubicación" }}
           </button>
         </div>
+        @if (similar().length) {
+          <div class="cm-similar" role="status">
+            <strong>Ya hay reportes parecidos cerca</strong>
+            <p>Puede que tu aviso ya esté publicado. Responder ahí ayuda a que se vea más.</p>
+            <ul>
+              @for (s of similar(); track s.id) {
+                <li>
+                  {{ categoryOf(s.category).glyph }} {{ s.title }}
+                  <button type="button" class="cd-link" (click)="focusPost(s.id)">Ver</button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
         <label>Referencia del lugar (opcional)
           <input name="place" [(ngModel)]="draft.place" maxlength="120" placeholder="Distrito o calle cercana" />
         </label>

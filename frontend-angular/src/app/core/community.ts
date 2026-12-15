@@ -122,15 +122,52 @@ const DAY = 86_400_000;
 const limaDay = (iso: string, end: boolean) =>
   Date.parse(iso + "T00:00:00-05:00") + (end ? DAY - 1 : 0);
 
+const STOP = new Set(["que", "los", "las", "una", "uno", "del", "con", "por", "sin", "hay", "mas", "muy", "como", "para", "tengo", "esta", "estan"]);
+
+/** Palabras de una búsqueda ampliadas con las de su categoría: «luz» también encuentra «apagón» o «poste». */
+function expandTerm(term: string): string[] {
+  const group = CATEGORIES.find((c) => c.words.some((w) => w.startsWith(term) || term.startsWith(w)));
+  return group ? [term, ...group.words] : [term];
+}
+
+/** Búsqueda por significado aproximado: cada palabra debe aparecer, o una equivalente de su tema. */
+export function matchesQuery(text: string, query: string): boolean {
+  const terms = plain(query).split(/[^a-z0-9ñ]+/).filter((t) => t.length > 2 && !STOP.has(t));
+  if (!terms.length) return true;
+  const t = plain(text);
+  return terms.every((term) => expandTerm(term).some((w) => t.includes(w)));
+}
+
+/** Reportes parecidos y recientes cerca de lo que alguien va a publicar. */
+export function findSimilar(
+  draft: { title: string; body: string; lat: number; lng: number },
+  posts: Post[],
+  now = Date.now(),
+): Post[] {
+  const mine = classifyByRules(`${draft.title}. ${draft.body}`);
+  const words = new Set(plain(`${draft.title} ${draft.body}`).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3 && !STOP.has(w)));
+  return posts
+    .filter((p) => p.status !== "Oculto" && !p.example && now - p.created < 7 * DAY)
+    .filter((p) => Math.hypot(p.lat - draft.lat, p.lng - draft.lng) <= 0.1)
+    .map((p) => {
+      const theirs = new Set(plain(`${p.title} ${p.body}`).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3));
+      const shared = [...words].filter((w) => theirs.has(w)).length;
+      return { p, score: shared + (p.category === mine && mine !== "otros" ? 2 : 0) };
+    })
+    .filter((x) => x.score >= 2)
+    .sort((a, b) => b.score - a.score || b.p.created - a.p.created)
+    .slice(0, 3)
+    .map((x) => x.p);
+}
+
 /** Filtro compartido por el modo servidor y el modo demostración. */
 export function applyFilters(posts: Post[], f: Filters): Post[] {
-  const q = plain(f.q.trim());
   const from = f.from ? limaDay(f.from, false) : -Infinity;
   const to = f.to ? limaDay(f.to, true) : Infinity;
   return posts
     .filter((p) => f.categories.has(p.category))
     .filter((p) => p.created >= from && p.created <= to)
-    .filter((p) => !q || plain(`${p.title} ${p.body} ${p.place}`).includes(q))
+    .filter((p) => matchesQuery(`${p.title} ${p.body} ${p.place}`, f.q))
     .sort((a, b) => b.created - a.created);
 }
 
@@ -145,6 +182,42 @@ export function localSummary(posts: Post[]): string {
     .map(([id, n]) => `${n} de ${categoryOf(id).label.toLowerCase()}`);
   const last = [...posts].sort((a, b) => b.created - a.created)[0];
   return `${posts.length} ${posts.length === 1 ? "reporte" : "reportes"}: ${parts.join(", ")}. El más reciente: «${last.title}»${last.place ? " en " + last.place : ""}.`;
+}
+
+export interface Alert {
+  category: CategoryId;
+  place: string;
+  recent: number;
+  baseline: number;
+}
+
+/**
+ * Detecta aumentos: en una misma zona (cuadrícula de ~0,5°) y categoría, al menos 3 reportes
+ * en las últimas 48 h y el doble del promedio de 48 h de los 7 días anteriores.
+ * Es una regla estadística simple, sin IA; no es un aviso oficial.
+ */
+export function detectAlerts(posts: Post[], now = Date.now()): Alert[] {
+  const recentFrom = now - 2 * DAY;
+  const baseFrom = now - 9 * DAY;
+  const cells = new Map<string, { category: CategoryId; places: Map<string, number>; recent: number; older: number }>();
+  for (const p of posts) {
+    if (p.status === "Oculto" || p.example || p.created < baseFrom || p.created > now) continue;
+    const key = `${p.category}|${Math.round(p.lat * 2)}|${Math.round(p.lng * 2)}`;
+    const cell = cells.get(key) ?? { category: p.category, places: new Map(), recent: 0, older: 0 };
+    if (p.created >= recentFrom) cell.recent++;
+    else cell.older++;
+    if (p.place) cell.places.set(p.place, (cell.places.get(p.place) ?? 0) + 1);
+    cells.set(key, cell);
+  }
+  const alerts: Alert[] = [];
+  for (const c of cells.values()) {
+    const baseline = c.older / 3.5; // 7 días previos expresados por cada 48 h
+    if (c.recent >= 3 && c.recent >= 2 * baseline) {
+      const place = [...c.places.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "esta zona";
+      alerts.push({ category: c.category, place, recent: c.recent, baseline: Math.round(baseline * 10) / 10 });
+    }
+  }
+  return alerts.sort((a, b) => b.recent - a.recent).slice(0, 3);
 }
 
 export interface AiText {
