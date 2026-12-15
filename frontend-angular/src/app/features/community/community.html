@@ -1,0 +1,187 @@
+<header class="cd-page-heading">
+  <p class="eyebrow">Comunidad</p>
+  <h1>Lo que está pasando en tu zona</h1>
+  <p class="lead">
+    Vecinos de todo el país avisan de cortes de luz, problemas de agua, huaicos, vías bloqueadas
+    y casos de dengue. Filtra por tipo y fecha, o cuenta lo que ves. Esta página es informativa:
+    en una emergencia llama al 116 (Bomberos) o al 105 (Policía).
+  </p>
+</header>
+
+@if (service.mode() === "demo") {
+  <p class="cm-note" role="status">
+    Modo demostración: no hay servidor conectado. Las publicaciones se guardan solo en este navegador
+    y los puntos marcados como «Ejemplo» son de muestra.
+  </p>
+}
+
+<section class="cm-filters panel" aria-label="Filtros">
+  <fieldset class="cm-legend">
+    <legend>Leyenda y tipos de reporte</legend>
+    <ul>
+      @for (c of categories; track c.id) {
+        <li>
+          <label class="cm-chip" [class.is-off]="!active().has(c.id)" [style.--c]="c.color">
+            <input type="checkbox" [checked]="active().has(c.id)" (change)="toggle(c.id)" />
+            <span class="cm-glyph" aria-hidden="true">{{ c.glyph }}</span>
+            <span>{{ c.label }}</span>
+            <b>{{ counts().get(c.id) ?? 0 }}</b>
+          </label>
+          <button type="button" class="cm-only" (click)="only(c.id)" [attr.aria-label]="'Ver solo ' + c.label">solo</button>
+        </li>
+      }
+    </ul>
+  </fieldset>
+  <div class="cm-row">
+    <label>Desde <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
+    <label>Hasta <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
+    <label class="cm-search">Buscar
+      <input type="search" placeholder="Calle, distrito o palabra" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    </label>
+    @if (filtered()) {
+      <button type="button" class="btn-secondary btn-sm" (click)="clearFilters()">Quitar filtros</button>
+    }
+  </div>
+</section>
+
+<div class="cm-layout">
+  <section class="cm-mapcol" aria-label="Mapa de reportes">
+    <div id="cm-map" class="cm-map" [class.is-picking]="picking()">
+      <div #mapHost class="cm-map-host" role="region" aria-label="Mapa de reportes de la comunidad; la lista de abajo tiene la misma información"></div>
+      @if (picking()) {
+        <p class="cm-picking" role="status">Toca el mapa para marcar el lugar</p>
+      }
+    </div>
+    <div class="cm-map-tools">
+      <button type="button" class="btn-secondary btn-sm" (click)="fitAll()">Ver todos los puntos</button>
+      <span>{{ visible().length }} de {{ service.posts().length }} reportes</span>
+    </div>
+    @if (tileError()) {
+      <p class="cm-note">No se pudo cargar el mapa base. La lista sigue mostrando todos los reportes.</p>
+    }
+  </section>
+
+  <section class="cm-feed" aria-label="Publicaciones">
+    @if (!composing()) {
+      <button type="button" class="btn-primary cm-new" (click)="composing.set(true)">Contar lo que ocurre</button>
+    } @else {
+      <form class="cm-form panel" (ngSubmit)="publish()" aria-label="Nueva publicación">
+        <h2>Nueva publicación</h2>
+        <label>Título
+          <input name="title" [(ngModel)]="draft.title" maxlength="120" required placeholder="Ej.: Buzón abierto en la avenida" />
+        </label>
+        <label>¿Qué está pasando?
+          <textarea name="body" rows="4" [(ngModel)]="draft.body" maxlength="1500" required (blur)="suggest()"></textarea>
+        </label>
+        <label>Tipo de reporte
+          <select name="category" [(ngModel)]="draft.category">
+            <option value="">Que se clasifique solo (IA)</option>
+            @for (c of categories; track c.id) {
+              <option [value]="c.id">{{ c.glyph }} {{ c.label }}</option>
+            }
+          </select>
+        </label>
+        @if (suggestion(); as s) {
+          @if (draft.category !== s.category) {
+            <p class="cm-suggest">
+              Sugerencia {{ s.source === "ia" ? "de la IA" : "automática" }}:
+              <strong>{{ categoryOf(s.category).label }}</strong>
+              <button type="button" class="cd-link" (click)="useSuggestion()">Usar</button>
+            </p>
+          }
+        }
+        <div class="cm-where">
+          <p>
+            <strong>Lugar:</strong>
+            @if (pin(); as p) { marcado en el mapa (aprox. {{ p.lat.toFixed(2) }}, {{ p.lng.toFixed(2) }}) }
+            @else { sin marcar }
+          </p>
+          <button type="button" class="btn-secondary btn-sm" (click)="startPicking()">Marcar en el mapa</button>
+          <button type="button" class="btn-secondary btn-sm" (click)="locate()" [disabled]="locating()">
+            {{ locating() ? "Buscando…" : "Usar mi ubicación" }}
+          </button>
+        </div>
+        <label>Referencia del lugar (opcional)
+          <input name="place" [(ngModel)]="draft.place" maxlength="120" placeholder="Distrito o calle cercana" />
+        </label>
+        <label>Tu nombre o alias (opcional)
+          <input name="alias" [(ngModel)]="draft.alias" maxlength="40" autocomplete="nickname" />
+        </label>
+        <p class="cm-hint">Mostramos el punto con precisión de aproximadamente un kilómetro. No escribas teléfonos ni direcciones exactas.</p>
+        <div class="cm-actions">
+          <button type="submit" class="btn-primary" [disabled]="sending()">{{ sending() ? "Publicando…" : "Publicar" }}</button>
+          <button type="button" class="btn-secondary btn-sm" (click)="composing.set(false); picking.set(false)">Cancelar</button>
+        </div>
+      </form>
+    }
+    @if (message()) {
+      <p class="cm-note" role="status">{{ message() }}</p>
+    }
+
+    @if (service.loading()) {
+      <p class="cm-empty">Cargando publicaciones…</p>
+    } @else if (!visible().length) {
+      <p class="cm-empty">
+        No hay reportes con estos filtros.
+        @if (filtered()) { <button type="button" class="cd-link" (click)="clearFilters()">Quitar filtros</button> }
+      </p>
+    }
+
+    <ul class="cm-posts">
+      @for (p of visible(); track p.id) {
+        <li class="cm-post" [id]="'post-' + p.id" [class.is-selected]="selected() === p.id" [class.is-hidden]="p.status === 'Oculto'" [style.--c]="categoryOf(p.category).color">
+          <header>
+            <span class="cm-tag"><span aria-hidden="true">{{ categoryOf(p.category).glyph }}</span> {{ categoryOf(p.category).label }}</span>
+            @if (p.example) { <span class="cm-tag cm-tag--ex">Ejemplo</span> }
+            @if (p.status === "Oculto") { <span class="cm-tag cm-tag--ex">Oculto</span> }
+            @if (p.ai_source === "ia") { <span class="cm-tag cm-tag--ai">Clasificado con IA</span> }
+            @else if (p.ai_source === "reglas") { <span class="cm-tag cm-tag--ai">Clasificado automáticamente</span> }
+            <time [attr.datetime]="p.created | date: 'yyyy-MM-ddTHH:mm'">{{ p.created | date: "d MMM, HH:mm" }}</time>
+          </header>
+          <h3>{{ p.title }}</h3>
+          <p class="cm-body">{{ p.body }}</p>
+          <p class="cm-meta">
+            {{ p.alias }}
+            @if (p.place) { · {{ p.place }} }
+            · <button type="button" class="cd-link" (click)="focusPost(p.id)">Ver en el mapa</button>
+          </p>
+
+          @if (p.replies.length) {
+            <ul class="cm-replies" [attr.aria-label]="'Respuestas: ' + p.replies.length">
+              @for (r of p.replies; track r.id) {
+                <li [class.is-hidden]="r.status === 'Oculto'">
+                  <strong>{{ r.alias }}</strong> <time>{{ r.created | date: "d MMM, HH:mm" }}</time>
+                  <p>{{ r.body }}</p>
+                  @if (service.admin()) {
+                    <button type="button" class="cd-link" (click)="moderate(() => service.setReplyStatus(r, r.status === 'Oculto' ? 'Publicado' : 'Oculto'))">
+                      {{ r.status === "Oculto" ? "Mostrar respuesta" : "Ocultar respuesta" }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (p.status !== "Oculto") {
+            <form class="cm-reply" (ngSubmit)="reply(p)">
+              <label class="sr-only" [for]="'rb-' + p.id">Responder</label>
+              <input [id]="'rb-' + p.id" [name]="'rb-' + p.id" [(ngModel)]="draftFor(p.id).body" maxlength="600" placeholder="Responde o aporta un dato útil" />
+              <button type="submit" class="btn-secondary btn-sm">Responder</button>
+            </form>
+          }
+
+          @if (service.admin()) {
+            <div class="cm-admin" aria-label="Moderación">
+              <button type="button" class="btn-secondary btn-sm" (click)="hide(p)">{{ p.status === "Oculto" ? "Mostrar" : "Ocultar" }}</button>
+              <label>Tipo
+                <select [ngModel]="p.category" [name]="'cat-' + p.id" (ngModelChange)="recategorize(p, $event)">
+                  @for (c of categories; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+                </select>
+              </label>
+              <button type="button" class="btn-secondary btn-sm" (click)="remove(p)">Eliminar</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>
