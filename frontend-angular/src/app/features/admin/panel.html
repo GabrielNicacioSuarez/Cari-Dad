@@ -1,7 +1,7 @@
 @if(loading()){
-<p class="gate">Comprobando acceso…</p>
+<main><p class="gate">Comprobando acceso…</p></main>
 } @else if(!session()?.email){
-<div class="entry">
+<main class="entry">
   <section class="gate">
     <a class="logo" href="/"><b>♡</b> Cari-Dad</a>
     <p class="over">Acceso del equipo</p>
@@ -27,7 +27,7 @@
     }
     <p><a href="/">← Volver al sitio público</a></p>
   </section>
-</div>
+</main>
 }@else{
 <div class="workspace">
   <aside>
@@ -54,7 +54,7 @@
       </button>
     </div>
   </aside>
-  <div class="desk">
+  <div class="desk" role="main">
     <header>
       <div>
         <div class="over">{{dates}}</div>

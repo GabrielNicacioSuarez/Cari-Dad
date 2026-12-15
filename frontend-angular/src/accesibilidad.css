@@ -1,0 +1,31 @@
+/* Accesibilidad y responsive: tamaño mínimo de los destinos táctiles (WCAG 2.2, 2.5.8) y ajustes de pantalla pequeña. */
+.cd-topline a, .footer-col a, .cd-link, .btn-sm, .cm-only, .link-btn {
+  display: inline-flex; align-items: center; min-height: 24px; padding-block: 2px;
+}
+.cd-topline a { min-height: 28px; }
+.footer-col a { min-height: 28px; }
+.cm-only { min-width: 24px; justify-content: center; }
+.btn-secondary.btn-sm, .btn-primary.btn-sm { min-height: 36px; }
+
+/* Enlaces dentro de párrafos: el texto corrido está exento, pero evitamos que queden pegados. */
+p a, li a { padding-block: 1px; }
+
+/* Texto con zoom al 200 %: nada debe cortarse ni salirse. */
+@media (max-width: 480px) {
+  .cd-topline { flex-wrap: wrap; gap: 0 16px; }
+  /* Chat Solare: opciones rápidas en una sola fila deslizable para dejar sitio a la conversación. */
+  .solare-quick-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 8px; }
+  .solare-quick-bar .solare-chip { flex: none; white-space: nowrap; }
+  .solare-header { padding-block: 8px; }
+  h1 { overflow-wrap: anywhere; }
+}
+/* Con teclado, el contenido enfocado no debe quedar tapado por la barra superior fija. */
+:target, [id] { scroll-margin-top: 110px; }
+
+/* Enlaces que van solos en su línea o en el pie: que se puedan tocar con el dedo. */
+footer a, .panel > a, article > a, nav[aria-label] a, [class*="crumb"] a, .page-title + * > a:only-child {
+  display: inline-flex; align-items: center; min-height: 28px;
+}
+.solare-panel button, [class*="solare"] button { min-height: 36px; }
+button:has(> .icon:only-child), button[aria-label] { min-width: 32px; }
+main.entry a, .entry a { display: inline-flex; align-items: center; min-height: 28px; }

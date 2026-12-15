@@ -6,7 +6,8 @@ import {Api,ZoneStore,slot} from './core/api';
 import {WeatherService,describe as describeWeather} from './core/weather';
 import {DecimalPipe} from '@angular/common';
 import {DataState,Icon,Notice} from './shared/ui';
-@Component({selector:'app-root',imports:[DecimalPipe,Publications,RouterLink,RouterLinkActive,RouterOutlet,FormsModule,Icon,Notice,DataState],templateUrl:'./app.html'})
+import {SolareWidget} from './shared/solare-widget';
+@Component({selector:'app-root',imports:[DecimalPipe,Publications,RouterLink,RouterLinkActive,RouterOutlet,FormsModule,Icon,Notice,DataState,SolareWidget],templateUrl:'./app.html'})
 export class App {
   router=inject(Router); currentUrl=signal(this.router.url); menuOpen=signal(false);
   isPrevention=computed(()=>this.currentUrl().startsWith('/prevencion'));

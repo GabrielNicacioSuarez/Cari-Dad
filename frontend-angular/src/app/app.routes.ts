@@ -86,7 +86,7 @@ export const routes: Routes = [
     path: "asistente",
     loadComponent: () =>
       import("./features/assistant/assistant").then((m) => m.Assistant),
-    title: "Orientación · Cari-Dad",
+    title: "Solare · Asistente ciudadano · Cari-Dad",
   },
   {
     path: "transparencia",

@@ -1125,3 +1125,454 @@ app-emergency-contacts .cd-info {
   background: #faf3e5;
   color: #203c32;
 }
+
+/* ============================================================================
+   SOLARE · Asistente virtual ciudadano (armonizado con Cari-Dad)
+   ============================================================================ */
+.solare-toast {
+  position: fixed;
+  z-index: 1200;
+  bottom: 92px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--cd-green);
+  color: #fffefb;
+  border: 1px solid #819a7c;
+  box-shadow: 0 10px 28px #0003;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.solare-launcher {
+  cursor: pointer;
+  padding: 10px 18px 10px 12px;
+  border-radius: 999px;
+  background: var(--cd-green);
+  color: #fffefb;
+  border: 1px solid #819a7c;
+  box-shadow: 0 8px 26px #00000028;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.solare-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px #00000035;
+}
+
+.solare-sun {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--river);
+  color: #fffefb;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.solare-launcher-copy {
+  display: grid;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.solare-launcher-copy strong {
+  font-size: 15px;
+  font-family: var(--cd-serif);
+}
+
+.solare-launcher-copy small {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.solare-drawer {
+  position: fixed;
+  z-index: 1200;
+  bottom: 20px;
+  right: 20px;
+  width: min(430px, calc(100vw - 24px));
+  max-height: min(640px, calc(100vh - 36px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 20px 52px #172d3b2b;
+  overflow: hidden;
+}
+
+.solare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--cd-green);
+  color: #fffefb;
+}
+
+.solare-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.solare-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--river);
+  color: #fffefb;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.solare-avatar-lg {
+  width: 52px;
+  height: 52px;
+  font-size: 26px;
+}
+
+.solare-header h2 {
+  margin: 0;
+  font-family: var(--cd-serif);
+  font-size: 20px;
+  color: #fffefb;
+  line-height: 1.15;
+}
+
+.solare-header p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #e4ede6;
+}
+
+.solare-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.solare-tool-btn,
+.solare-close-btn {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffffff3b;
+  background: #ffffff1a;
+  color: #fffefb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solare-tool-btn.is-active {
+  background: var(--river);
+  border-color: var(--river);
+}
+
+.solare-full .solare-tool-btn {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.solare-full .solare-tool-btn.is-active {
+  background: var(--river);
+  color: #fffefb;
+  border-color: var(--river);
+}
+
+.solare-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--line);
+}
+
+.solare-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.solare-chip:hover:not(:disabled) {
+  border-color: var(--river);
+  background: color-mix(in srgb, var(--river) 8%, var(--surface));
+}
+
+.solare-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--paper);
+}
+
+.solare-messages-full {
+  min-height: 320px;
+  max-height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.solare-msg {
+  display: flex;
+  flex-direction: column;
+}
+
+.solare-msg-user {
+  align-items: flex-end;
+}
+
+.solare-msg-bot {
+  align-items: flex-start;
+}
+
+.solare-bubble {
+  max-width: 88%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.solare-msg-user .solare-bubble {
+  background: var(--cd-green);
+  color: #fffefb;
+  border-bottom-right-radius: 4px;
+}
+
+.solare-msg-bot .solare-bubble {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+
+.solare-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.solare-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.solare-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--river);
+  background: color-mix(in srgb, var(--river) 10%, var(--surface));
+  color: var(--river-dark);
+  font-weight: 800;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.solare-nav-btn:hover {
+  background: var(--river);
+  color: #fffefb;
+}
+
+.solare-msg-meta {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.solare-speak-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.solare-speak-btn:hover {
+  color: var(--river);
+}
+
+.solare-typing {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.solare-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.solare-form-full {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+  margin-bottom: 24px;
+}
+
+.solare-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.solare-mic-btn {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solare-mic-btn.is-listening {
+  background: var(--river);
+  color: #fffefb;
+  border-color: var(--river);
+}
+
+.solare-send-btn {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--river);
+  color: #fffefb;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.solare-send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.solare-disclaimer {
+  margin: 0;
+  padding: 7px 14px 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  text-align: center;
+}
+
+/* Modo letra grande para adultos mayores (A+) */
+.solare-large .solare-bubble {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.solare-large .solare-chip {
+  font-size: 15px;
+  padding: 8px 13px;
+}
+.solare-large .solare-nav-btn {
+  font-size: 16.5px;
+  min-height: 50px;
+}
+.solare-large .solare-form input {
+  font-size: 17px;
+  min-height: 52px;
+}
+
+/* Vista completa /asistente */
+.solare-full-head {
+  flex-wrap: wrap;
+}
+.solare-full-title {
+  margin-right: auto;
+}
+.solare-cards-section {
+  margin-top: 26px;
+}
+.solare-cards-section h3 {
+  margin-bottom: 14px;
+}
+.solare-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.solare-topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.solare-topic-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .solare-drawer {
+    bottom: 10px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: 82vh;
+  }
+  .solare-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+  }
+  .solare-form-full {
+    flex-wrap: wrap;
+  }
+  .solare-form-full input {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
