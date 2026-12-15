@@ -11,6 +11,7 @@ import {
   applyFilters,
   categoryOf,
   detectAlerts,
+  findSimilar,
   flagsOf,
   localSummary,
 } from "../../core/community";
@@ -79,6 +80,16 @@ export class Community implements OnInit, OnDestroy {
   protected readonly message = signal("");
   protected readonly locating = signal(false);
   protected readonly suggestion = signal<{ category: CategoryId; source: "ia" | "reglas" } | null>(null);
+  protected readonly draftText = signal({ title: "", body: "" });
+  protected readonly similar = computed(() => {
+    const pin = this.pin();
+    const d = this.draftText();
+    if (!this.composing() || !pin || d.body.trim().length < 12) return [];
+    return findSimilar({ ...d, lat: pin.lat, lng: pin.lng }, this.service.posts());
+  });
+  protected syncDraft() {
+    this.draftText.set({ title: this.draft.title, body: this.draft.body });
+  }
   protected draft = { title: "", body: "", alias: "", place: "", category: "" as CategoryId | "" };
   protected replyDraft: Record<string, { alias: string; body: string }> = {};
 
@@ -224,6 +235,7 @@ export class Community implements OnInit, OnDestroy {
     );
   }
   protected async suggest() {
+    this.syncDraft();
     if (!this.draft.body.trim()) return;
     this.suggestion.set(await this.service.suggest(this.draft.title, this.draft.body));
   }

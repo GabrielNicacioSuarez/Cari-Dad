@@ -126,6 +126,20 @@
             {{ locating() ? "Buscando…" : "Usar mi ubicación" }}
           </button>
         </div>
+        @if (similar().length) {
+          <div class="cm-similar" role="status">
+            <strong>Ya hay reportes parecidos cerca</strong>
+            <p>Puede que tu aviso ya esté publicado. Responder ahí ayuda a que se vea más.</p>
+            <ul>
+              @for (s of similar(); track s.id) {
+                <li>
+                  {{ categoryOf(s.category).glyph }} {{ s.title }}
+                  <button type="button" class="cd-link" (click)="focusPost(s.id)">Ver</button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
         <label>Referencia del lugar (opcional)
           <input name="place" [(ngModel)]="draft.place" maxlength="120" placeholder="Distrito o calle cercana" />
         </label>
