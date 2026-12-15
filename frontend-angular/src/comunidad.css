@@ -1,0 +1,80 @@
+/* Comunidad: mapa con leyenda, filtros y foro. */
+.cm-note { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--signal); border-radius: var(--radius-sm); background: var(--surface-alt); font-size: 0.92rem; }
+.cm-filters { padding: 18px 20px; margin-bottom: 20px; }
+.cm-legend { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+.cm-legend legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.cm-legend ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.cm-legend li { display: inline-flex; align-items: center; gap: 2px; }
+.cm-chip { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 7px 12px; border: 2px solid var(--c); border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.cm-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cm-chip:has(input:focus-visible) { outline: 3px solid var(--river); outline-offset: 2px; }
+.cm-chip b { min-width: 1.6em; padding: 0 6px; border-radius: 99px; background: var(--c); color: #fff; text-align: center; font-size: 0.78rem; line-height: 1.6; }
+.cm-chip.is-off { border-style: dashed; background: transparent; opacity: 0.6; }
+.cm-chip.is-off b { background: var(--ink-soft); }
+.cm-only { border: 0; background: none; color: var(--ink-soft); font-size: 0.78rem; text-decoration: underline; cursor: pointer; padding: 4px; }
+.cm-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.cm-row label { margin: 0; font-size: 0.9rem; }
+.cm-row input { display: block; margin-top: 4px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); min-height: 44px; }
+.cm-search { flex: 1 1 220px; }
+.cm-search input { width: 100%; }
+
+.cm-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cm-mapcol { position: sticky; top: 96px; }
+.cm-map { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface-alt); }
+.cm-map-host { height: min(68vh, 620px); min-height: 360px; width: 100%; z-index: 0; }
+.cm-map.is-picking .cm-map-host { cursor: crosshair; }
+.cm-picking { position: absolute; z-index: 500; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 99px; background: var(--signal); color: var(--on-signal); font-weight: 800; box-shadow: 0 4px 14px #0003; }
+.cm-map-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; color: var(--ink-soft); font-size: 0.9rem; }
+.cm-marker-wrap { background: none; border: 0; }
+.cm-marker { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 2px 8px #0006; font-size: 17px; line-height: 1; }
+.cm-marker.is-selected { outline: 3px solid var(--ink); outline-offset: 2px; transform: scale(1.18); }
+.cm-marker.is-hidden { opacity: 0.45; }
+.cm-pin { background: none; border: 0; }
+.cm-pin span { font-size: 28px; filter: drop-shadow(0 2px 3px #0006); }
+
+.cm-new { margin-bottom: 16px; }
+.cm-form { padding: 20px; }
+.cm-form h2 { margin-bottom: 14px; }
+.cm-form label { margin-bottom: 14px; }
+.cm-form input, .cm-form textarea, .cm-form select { width: 100%; padding: 10px 12px; margin-top: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); min-height: 44px; }
+.cm-form select { margin-bottom: 0; }
+.cm-where { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.cm-where p { flex: 1 1 100%; margin: 0; }
+.cm-suggest { margin: -6px 0 14px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-alt); font-size: 0.9rem; }
+.cm-hint { color: var(--ink-soft); font-size: 0.85rem; }
+.cm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.cm-empty { padding: 28px; text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface-alt); }
+
+.cm-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cm-post { padding: 16px 18px; border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: var(--radius); background: var(--surface); scroll-margin-top: 110px; }
+.cm-post.is-selected { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 45%, transparent); }
+.cm-post.is-hidden { opacity: 0.65; border-style: dashed; }
+.cm-post header { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.cm-post time { margin-left: auto; color: var(--ink-soft); font-size: 0.82rem; }
+.cm-post h3 { margin: 10px 0 6px; }
+.cm-body { margin-bottom: 8px; overflow-wrap: anywhere; }
+.cm-meta { margin: 0 0 8px; color: var(--ink-soft); font-size: 0.88rem; }
+.cm-tag { display: inline-flex; gap: 5px; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, var(--surface)); border: 1px solid var(--c); font-size: 0.8rem; font-weight: 700; }
+.cm-tag--ex, .cm-tag--ai { --c: var(--ink-soft); font-weight: 600; }
+.cm-replies { list-style: none; margin: 8px 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 8px; }
+.cm-replies p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.cm-replies time { color: var(--ink-soft); font-size: 0.78rem; margin-left: 6px; }
+.cm-replies .is-hidden { opacity: 0.55; }
+.cm-reply { display: flex; gap: 8px; margin-top: 8px; }
+.cm-reply input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); min-height: 40px; }
+.cm-admin { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.cm-admin label { margin: 0; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+.cm-admin select { width: auto; min-height: 36px; margin: 0; padding: 4px 30px 4px 8px; }
+.cd-link { border: 0; background: none; padding: 0; color: var(--river); text-decoration: underline; cursor: pointer; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .cm-layout { grid-template-columns: 1fr; }
+  .cm-mapcol { position: static; }
+  .cm-map-host { height: 360px; min-height: 300px; }
+}
+@media (max-width: 520px) {
+  .cm-filters { padding: 14px; }
+  .cm-row > label { flex: 1 1 130px; }
+  .cm-row input { width: 100%; }
+  .cm-reply { flex-direction: column; }
+}
