@@ -58,10 +58,11 @@ final class ComunidadClassifier {
         return ++windowCount<=20;
     }
     /** Pregunta al modelo local. Vacío si no hay Ollama, si excede el límite o si falla. */
-    Optional<String> ask(String prompt,int seconds){
+    Optional<String> ask(String prompt,int seconds,int maxTokens){
         if(ollamaUrl.isEmpty()||!allow()) return Optional.empty();
         try{
-            var payload=Json.encode(Json.obj("model",model,"prompt",prompt,"stream",false,"think",false,"keep_alive","30m"));
+            var payload=Json.encode(Json.obj("model",model,"prompt",prompt+" /no_think","stream",false,"think",false,"keep_alive","30m",
+                "options",Json.obj("num_predict",maxTokens,"temperature",0.2)));
             var req=HttpRequest.newBuilder(URI.create(ollamaUrl.replaceAll("/+$","")+"/api/generate"))
                 .timeout(Duration.ofSeconds(seconds)).header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(payload)).build();
@@ -88,7 +89,7 @@ final class ComunidadClassifier {
         var text=title+". "+body;
         var prompt="Clasifica este reporte ciudadano en UNA sola categoría de esta lista: "+String.join(", ",CATEGORIES)
             +". Responde solo con la palabra de la categoría.\n\nReporte: "+text;
-        var answer=ask(prompt,25).map(ComunidadClassifier::parse);
+        var answer=ask(prompt,25,16).map(ComunidadClassifier::parse);
         if(answer.isPresent()&&answer.get()!=null) return new Result(answer.get(),"ia");
         return new Result(byRules(text),"reglas");
     }
@@ -108,14 +109,14 @@ final class ComunidadClassifier {
         var prompt="Eres el asistente de una página de prevención ante lluvias en Perú. Resume en máximo 3 frases cortas y en español "
             +"lo que reportan los vecinos"+(scope.isEmpty()?"":" ("+scope+")")+". Usa solo estos datos, no inventes cifras ni causas "
             +"y no des instrucciones médicas.\n- "+data;
-        return ask(prompt,60).map(a->sentences(a,600)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+        return ask(prompt,60,220).map(a->sentences(a,600)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
     }
     /** Consejo práctico a partir del clima y de los reportes cercanos. Devuelve null si no hay IA. */
     Text advice(String facts){
         var prompt="Eres el asistente de una página de prevención en Perú. Con estos datos escribe un consejo práctico de máximo 2 frases, "
             +"en español, sencillo y sin alarmar. No inventes datos ni des diagnósticos médicos. Si hay reportes de dengue, "
             +"sugiere eliminar agua estancada. Datos: "+facts;
-        return ask(prompt,60).map(a->sentences(a,360)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+        return ask(prompt,60,140).map(a->sentences(a,360)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
     }
 
     // —— Moderación asistida ——
@@ -144,6 +145,6 @@ final class ComunidadClassifier {
     boolean risky(String text){
         var prompt="Responde solo SI o NO. ¿Este mensaje de un foro vecinal incita a la violencia, acusa a una persona concreta de un delito "
             +"o difunde un rumor peligroso?\n\nMensaje: "+clip(text,800);
-        return ask(prompt,12).map(a->normalize(a).startsWith("si")).orElse(false);
+        return ask(prompt,12,6).map(a->normalize(a).startsWith("si")).orElse(false);
     }
 }
