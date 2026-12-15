@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, Post, applyFilters, classifyByRules } from "./community";
+import { CATEGORIES, Post, applyFilters, classifyByRules, localSummary, reviewText } from "./community";
 
 const post = (over: Partial<Post>): Post => ({
   id: "1", category: "agua", title: "t", body: "b", alias: "a", place: "Lima",
@@ -30,5 +30,18 @@ describe("comunidad", () => {
   it("incluye el último día completo del rango", () => {
     const l = [post({ created: Date.parse("2026-12-10T23:30:00-05:00") })];
     expect(applyFilters(l, { categories: all(), from: "", to: "2026-12-10", q: "" })).toHaveLength(1);
+  });
+  it("detecta datos personales y lenguaje ofensivo", () => {
+    expect(reviewText("Llámame al 987 654 321")).toEqual({ flags: ["telefono"], held: true });
+    expect(reviewText("Escribe a vecino@correo.com").flags).toContain("correo");
+    expect(reviewText("Vivo en Jr. Los Pinos 1234").flags).toContain("direccion");
+    expect(reviewText("Son unos idiotas").held).toBe(true);
+    expect(reviewText("Más info en https://ejemplo.pe")).toEqual({ flags: ["enlace"], held: false });
+    expect(reviewText("Se fue la luz en el barrio")).toEqual({ flags: [], held: false });
+  });
+  it("resume por conteo sin IA", () => {
+    const l = [post({ id: "a", category: "agua", title: "Buzón roto", place: "Trujillo" }), post({ id: "b", category: "agua" })];
+    expect(localSummary(l)).toContain("2 reportes: 2 de agua y desagüe");
+    expect(localSummary([])).toContain("No hay reportes");
   });
 });

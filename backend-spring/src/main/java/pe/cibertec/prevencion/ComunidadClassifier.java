@@ -48,27 +48,95 @@ final class ComunidadClassifier {
     }
     record Result(String category,String source){}
 
+    // Límite simple para que nadie sature el modelo local: máximo 20 consultas por minuto.
+    private long windowStart;
+    private int windowCount;
+    private synchronized boolean allow(){
+        long now=System.currentTimeMillis();
+        if(now-windowStart>60_000){windowStart=now;windowCount=0;}
+        return ++windowCount<=20;
+    }
+    /** Pregunta al modelo local. Vacío si no hay Ollama, si excede el límite o si falla. */
+    Optional<String> ask(String prompt,int seconds){
+        if(ollamaUrl.isEmpty()||!allow()) return Optional.empty();
+        try{
+            var payload=Json.encode(Json.obj("model",model,"prompt",prompt,"stream",false,"think",false));
+            var req=HttpRequest.newBuilder(URI.create(ollamaUrl.replaceAll("/+$","")+"/api/generate"))
+                .timeout(Duration.ofSeconds(seconds)).header("Content-Type","application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload)).build();
+            var res=http.send(req,HttpResponse.BodyHandlers.ofString());
+            if(res.statusCode()==200){
+                var m=RESPONSE.matcher(res.body());
+                if(m.find()) return Optional.of(unescape(m.group(1)).trim());
+            }
+        }catch(InterruptedException e){Thread.currentThread().interrupt();}
+        catch(Exception e){/* sin IA: se usa el texto de respaldo */}
+        return Optional.empty();
+    }
+    private static String unescape(String s){
+        try{return Json.MAPPER.readValue("\""+s+"\"",String.class);}catch(Exception e){return s;}
+    }
+
     Result classify(String title,String body){
         var text=title+". "+body;
-        if(!ollamaUrl.isEmpty()){
-            try{
-                var prompt="Clasifica este reporte ciudadano en UNA sola categoría de esta lista: "+String.join(", ",CATEGORIES)
-                    +". Responde solo con la palabra de la categoría.\n\nReporte: "+text;
-                var payload=Json.encode(Json.obj("model",model,"prompt",prompt,"stream",false,"think",false));
-                var req=HttpRequest.newBuilder(URI.create(ollamaUrl.replaceAll("/+$","")+"/api/generate"))
-                    .timeout(Duration.ofSeconds(8)).header("Content-Type","application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(payload)).build();
-                var res=http.send(req,HttpResponse.BodyHandlers.ofString());
-                if(res.statusCode()==200){
-                    var m=RESPONSE.matcher(res.body());
-                    if(m.find()){
-                        var c=parse(m.group(1));
-                        if(c!=null) return new Result(c,"ia");
-                    }
-                }
-            }catch(InterruptedException e){Thread.currentThread().interrupt();}
-            catch(Exception e){/* sin IA: se usan las reglas */}
-        }
+        var prompt="Clasifica este reporte ciudadano en UNA sola categoría de esta lista: "+String.join(", ",CATEGORIES)
+            +". Responde solo con la palabra de la categoría.\n\nReporte: "+text;
+        var answer=ask(prompt,8).map(ComunidadClassifier::parse);
+        if(answer.isPresent()&&answer.get()!=null) return new Result(answer.get(),"ia");
         return new Result(byRules(text),"reglas");
+    }
+
+    record Text(String text,String source){}
+    private static String clip(String s,int n){
+        var v=s==null?"":s.replaceAll("[\\r\\n]+"," ").trim();
+        return v.length()>n?v.substring(0,n):v;
+    }
+    private static String sentences(String answer,int max){
+        var t=answer.replaceAll("(?s)<think>.*?</think>","").replaceAll("[*#_`]","").trim();
+        return t.length()>max?t.substring(0,max).trim():t;
+    }
+    /** Resumen breve de un conjunto de reportes. Devuelve null si no hay IA disponible. */
+    Text summarize(String scope,List<String> lines){
+        var data=String.join("\n- ",lines);
+        var prompt="Eres el asistente de una página de prevención ante lluvias en Perú. Resume en máximo 3 frases cortas y en español "
+            +"lo que reportan los vecinos"+(scope.isEmpty()?"":" ("+scope+")")+". Usa solo estos datos, no inventes cifras ni causas "
+            +"y no des instrucciones médicas.\n- "+data;
+        return ask(prompt,15).map(a->sentences(a,600)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+    }
+    /** Consejo práctico a partir del clima y de los reportes cercanos. Devuelve null si no hay IA. */
+    Text advice(String facts){
+        var prompt="Eres el asistente de una página de prevención en Perú. Con estos datos escribe un consejo práctico de máximo 2 frases, "
+            +"en español, sencillo y sin alarmar. No inventes datos ni des diagnósticos médicos. Si hay reportes de dengue, "
+            +"sugiere eliminar agua estancada. Datos: "+facts;
+        return ask(prompt,15).map(a->sentences(a,360)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+    }
+
+    // —— Moderación asistida ——
+    static final Pattern PHONE=Pattern.compile("(?<!\\d)(\\+?51[\\s-]?)?9\\d{2}[\\s.-]?\\d{3}[\\s.-]?\\d{3}(?!\\d)");
+    static final Pattern EMAIL=Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.-]+");
+    static final Pattern LINK=Pattern.compile("(https?://|www\\.)\\S+",Pattern.CASE_INSENSITIVE);
+    static final Pattern ADDRESS=Pattern.compile("\\b(av\\.?|avenida|jr\\.?|jiron|calle|psje\\.?|pasaje|mz\\.?|manzana)\\s+[a-z0-9 .]{2,40}?\\s*(n[°ºo.]?\\s*|lote\\s*|lt\\.?\\s*)?\\d{2,5}\\b");
+    static final List<String> ABUSE=List.of("idiota","estupido","imbecil","mierda","puta","conchatumadre","maldito","basura de gente");
+    /** Señales que conviene revisar antes de mostrar un texto. No sustituye a una persona. */
+    static List<String> flags(String text){
+        var raw=text==null?"":text;
+        var t=normalize(raw);
+        var out=new ArrayList<String>();
+        if(PHONE.matcher(raw).find()) out.add("telefono");
+        if(EMAIL.matcher(raw).find()) out.add("correo");
+        if(LINK.matcher(raw).find()) out.add("enlace");
+        if(ADDRESS.matcher(t).find()) out.add("direccion");
+        for(var w:ABUSE) if(t.contains(w)){out.add("ofensivo");break;}
+        return out;
+    }
+    /** Motivos que retienen la publicación hasta que una persona la revise. */
+    static boolean holds(List<String> flags){
+        return flags.stream().anyMatch(f->!f.equals("enlace"));
+    }
+    /** Pregunta opcional a la IA por rumores o llamados a la violencia. Devuelve "ok" si no hay IA. */
+    boolean risky(String text){
+        var prompt="Responde solo SI o NO. ¿Este mensaje de un foro vecinal incita a la violencia, acusa a una persona concreta de un delito "
+            +"o difunde un rumor peligroso?\n\nMensaje: "+clip(text,800);
+        return ask(prompt,8).map(a->normalize(a).startsWith("si")).orElse(false);
     }
 }

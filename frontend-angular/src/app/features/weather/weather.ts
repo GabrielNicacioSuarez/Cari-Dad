@@ -1,7 +1,9 @@
 import { DecimalPipe } from "@angular/common";
-import { Component, OnInit, computed, inject, signal } from "@angular/core";
+import { Component, OnInit, computed, effect, inject, signal } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { Icon } from "../../shared/ui";
+import { CATEGORIES, CategoryId, CommunityService, categoryOf } from "../../core/community";
 import {
   CITIES,
   CityWeather,
@@ -16,11 +18,12 @@ import {
 type Sort = "name" | "hot" | "cold" | "rain";
 
 @Component({
-  imports: [FormsModule, DecimalPipe, Icon],
+  imports: [FormsModule, DecimalPipe, Icon, RouterLink],
   templateUrl: "./weather.html",
 })
 export class Weather implements OnInit {
   protected readonly service = inject(WeatherService);
+  private readonly community = inject(CommunityService);
   protected readonly cities = CITIES;
   protected readonly describe = describe;
   protected readonly comfortOf = comfortOf;
@@ -67,7 +70,60 @@ export class Weather implements OnInit {
   protected readonly weatherOf = (id: string): CityWeather | null => this.service.byCity()[id] ?? null;
   protected readonly loadedCount = computed(() => Object.keys(this.service.byCity()).length);
 
+  /** Reportes de la comunidad cerca de la ciudad elegida (última semana). */
+  protected readonly nearby = computed(() => {
+    const c = this.service.city();
+    this.community.posts();
+    return c ? this.community.nearbyCounts(c.latitude, c.longitude) : {};
+  });
+  protected readonly nearbyList = computed(() =>
+    CATEGORIES.map((c) => ({ c, n: this.nearby()[c.id] ?? 0 })).filter((x) => x.n > 0),
+  );
+  /** Texto de respaldo sin IA: orientación por sensación térmica más avisos de la comunidad. */
+  protected readonly fallbackAdvice = computed(() => {
+    const w = this.service.current();
+    if (!w) return "";
+    const parts = [comfortOf(w.current.apparent).tip];
+    if ((w.days[0]?.rainChance ?? 0) >= 60) parts.push("Hay alta probabilidad de lluvia: evita cruzar quebradas y zonas inundables.");
+    const n = this.nearby();
+    if (n.dengue) parts.push(`Vecinos reportaron ${n.dengue} ${n.dengue === 1 ? "caso" : "casos"} de dengue cerca esta semana: elimina el agua estancada.`);
+    return parts.join(" ");
+  });
+  private readonly aiAdvice = signal<{ key: string; text: string } | null>(null);
+  protected readonly advice = computed(() => {
+    const key = this.adviceKey();
+    const ai = this.aiAdvice();
+    return ai && ai.key === key ? { text: ai.text, ai: true } : { text: this.fallbackAdvice(), ai: false };
+  });
+  private readonly adviceKey = computed(() => {
+    const w = this.service.current();
+    return w ? `${w.city.id}|${Math.round(w.current.apparent)}|${JSON.stringify(this.nearby())}` : "";
+  });
+  protected readonly categoryOf = categoryOf;
+
+  constructor() {
+    effect(() => {
+      const w = this.service.current();
+      const key = this.adviceKey();
+      if (!w || this.community.mode() !== "servidor") return;
+      void this.community
+        .weatherAdvice({
+          city: w.city.name,
+          temperature: w.current.temperature,
+          apparent: w.current.apparent,
+          humidity: w.current.humidity,
+          rainChance: w.days[0]?.rainChance ?? 0,
+          condition: describe(w.current.code, w.current.isDay),
+          reports: this.nearby(),
+        })
+        .then((text) => {
+          if (text) this.aiAdvice.set({ key, text });
+        });
+    });
+  }
+
   ngOnInit(): void {
+    if (this.community.mode() === "cargando" && !this.community.loading()) void this.community.init();
     void this.service.load(this.service.cityId());
     void this.service.loadMany(CITIES.map((c) => c.id));
   }

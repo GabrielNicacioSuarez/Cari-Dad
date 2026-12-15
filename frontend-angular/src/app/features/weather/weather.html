@@ -21,6 +21,23 @@
         · {{ comfortOf(w.current.apparent).label }}
       </p>
       <p class="wx-tip">{{ comfortOf(w.current.apparent).tip }}</p>
+      @if (advice().text) {
+        <aside class="wx-advice" aria-label="Consejo para hoy">
+          <strong>Consejo para hoy</strong>
+          <p>{{ advice().text }}</p>
+          <small>
+            @if (advice().ai) { Redactado por IA con el clima y los reportes de la comunidad; puede equivocarse. }
+            @else { Orientación general; no reemplaza indicaciones de salud ni avisos oficiales. }
+          </small>
+          @if (nearbyList().length) {
+            <p class="wx-near">
+              Cerca de {{ w.city.name }} esta semana:
+              @for (x of nearbyList(); track x.c.id) { <span class="wx-near-chip">{{ x.c.glyph }} {{ x.n }} {{ x.c.label.toLowerCase() }}</span> }
+              <a routerLink="/comunidad">Ver en el mapa</a>
+            </p>
+          }
+        </aside>
+      }
       <dl class="wx-stats">
         <div><dt>Humedad</dt><dd>{{ w.current.humidity | number: "1.0-0" }}%</dd></div>
         <div><dt>Viento</dt><dd>{{ w.current.windKmh | number: "1.0-0" }} km/h</dd></div>

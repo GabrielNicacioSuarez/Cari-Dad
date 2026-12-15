@@ -6,9 +6,12 @@ import {
   CATEGORIES,
   CategoryId,
   CommunityService,
+  FLAG_LABELS,
   Post,
   applyFilters,
   categoryOf,
+  flagsOf,
+  localSummary,
 } from "../../core/community";
 
 @Component({
@@ -19,6 +22,8 @@ export class Community implements OnInit, OnDestroy {
   protected readonly service = inject(CommunityService);
   protected readonly categories = CATEGORIES;
   protected readonly categoryOf = categoryOf;
+  protected readonly flagsOf = flagsOf;
+  protected readonly flagLabel = (f: string) => FLAG_LABELS[f] ?? f;
 
   protected readonly active = signal<Set<CategoryId>>(new Set(CATEGORIES.map((c) => c.id)));
   protected readonly from = signal("");
@@ -27,7 +32,7 @@ export class Community implements OnInit, OnDestroy {
   protected readonly selected = signal<string | null>(null);
 
   protected readonly visible = computed(() =>
-    applyFilters(this.service.posts(), {
+    applyFilters(this.service.posts().filter((p) => p.status !== "Oculto" || this.service.admin()), {
       categories: this.active(),
       from: this.from(),
       to: this.to(),
@@ -39,6 +44,29 @@ export class Community implements OnInit, OnDestroy {
     for (const p of this.service.posts()) m.set(p.category, (m.get(p.category) ?? 0) + 1);
     return m;
   });
+
+  // Resumen de lo que se ve en el mapa
+  protected readonly aiSummary = signal<{ key: string; text: string } | null>(null);
+  protected readonly summarizing = signal(false);
+  protected readonly summaryKey = computed(() => this.visible().map((p) => p.id).join(","));
+  protected readonly summary = computed(() => {
+    const ai = this.aiSummary();
+    if (ai && ai.key === this.summaryKey()) return { text: ai.text, ai: true };
+    return { text: localSummary(this.visible()), ai: false };
+  });
+  protected async askSummary() {
+    if (this.summarizing()) return;
+    const key = this.summaryKey();
+    const names = CATEGORIES.filter((c) => this.active().has(c.id)).length < CATEGORIES.length;
+    this.summarizing.set(true);
+    try {
+      const r = await this.service.summarize(names ? "vista filtrada" : "todo el país", this.visible());
+      if (r.source === "ia") this.aiSummary.set({ key, text: r.text });
+      else this.message.set("La IA no está disponible ahora; se muestra el resumen automático.");
+    } finally {
+      this.summarizing.set(false);
+    }
+  }
 
   // Formulario de publicación
   protected readonly composing = signal(false);
@@ -220,7 +248,7 @@ export class Community implements OnInit, OnDestroy {
     }
     this.sending.set(true);
     try {
-      await this.service.publish({
+      const held = await this.service.publish({
         category: d.category, title: d.title.trim(), body: d.body.trim(),
         alias: d.alias.trim(), place: d.place.trim(), lat: pin.lat, lng: pin.lng,
       });
@@ -228,7 +256,11 @@ export class Community implements OnInit, OnDestroy {
       this.pin.set(null);
       this.suggestion.set(null);
       this.composing.set(false);
-      this.message.set("Publicado. Gracias por avisar a tu comunidad.");
+      this.message.set(
+        held
+          ? "Recibimos tu publicación. Quedó en revisión porque parece incluir datos personales o lenguaje ofensivo; un moderador la revisará."
+          : "Publicado. Gracias por avisar a tu comunidad.",
+      );
       this.clearFilters();
     } catch {
       this.message.set("No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.");
@@ -244,8 +276,9 @@ export class Community implements OnInit, OnDestroy {
     const d = this.draftFor(p.id);
     if (!d.body.trim()) return;
     try {
-      await this.service.reply(p, d.alias.trim(), d.body.trim());
+      const held = await this.service.reply(p, d.alias.trim(), d.body.trim());
       d.body = "";
+      if (held) this.message.set("Tu respuesta quedó en revisión porque parece incluir datos personales o lenguaje ofensivo.");
     } catch {
       this.message.set("No se pudo enviar la respuesta. Inténtalo de nuevo.");
     }
