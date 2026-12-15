@@ -21,4 +21,24 @@ class ComunidadClassifierTest {
         assertEquals("electricidad",r.category());
         assertEquals("reglas",r.source());
     }
+
+    @Test void flagsPrivateDataAndAbuse() {
+        assertTrue(ComunidadClassifier.flags("Llámame al 987 654 321 por favor").contains("telefono"));
+        assertTrue(ComunidadClassifier.flags("escribe a vecino@correo.com").contains("correo"));
+        assertTrue(ComunidadClassifier.flags("Vivo en Jr. Los Pinos 1234").contains("direccion"));
+        assertTrue(ComunidadClassifier.flags("son unos idiotas").contains("ofensivo"));
+        assertTrue(ComunidadClassifier.flags("mira https://ejemplo.pe").contains("enlace"));
+        assertTrue(ComunidadClassifier.flags("Se fue la luz en el barrio desde ayer").isEmpty());
+    }
+    @Test void onlyPrivacyAndAbuseHoldAPost() {
+        assertTrue(ComunidadClassifier.holds(java.util.List.of("telefono")));
+        assertFalse(ComunidadClassifier.holds(java.util.List.of("enlace")));
+        assertFalse(ComunidadClassifier.holds(java.util.List.of()));
+    }
+    @Test void withoutOllamaAiHelpersStaySilent() {
+        var ai=new ComunidadClassifier("","qwen3:4b");
+        assertNull(ai.summarize("Trujillo",java.util.List.of("agua: buzón roto")));
+        assertNull(ai.advice("ciudad Piura"));
+        assertFalse(ai.risky("Se cayó un poste"));
+    }
 }

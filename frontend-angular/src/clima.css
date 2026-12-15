@@ -100,3 +100,9 @@ body { position: relative; }
 }
 
 @media (max-width: 720px) { .cd-topline .wx-chip-detail { display: none; } }
+
+.wx-advice { margin: 14px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 78%, transparent); border: 1px solid var(--line); border-left: 4px solid var(--wx-accent); max-width: 60ch; }
+.wx-advice p { margin: 4px 0; }
+.wx-advice small { color: var(--ink-soft); }
+.wx-near { font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.wx-near-chip { padding: 2px 9px; border-radius: 99px; background: var(--surface-alt); border: 1px solid var(--line); font-weight: 600; }

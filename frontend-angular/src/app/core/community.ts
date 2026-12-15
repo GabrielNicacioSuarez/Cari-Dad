@@ -55,12 +55,35 @@ export function classifyByRules(text: string): CategoryId {
   return best;
 }
 
+export const FLAG_LABELS: Record<string, string> = {
+  telefono: "contiene un teléfono",
+  correo: "contiene un correo",
+  enlace: "contiene un enlace",
+  direccion: "parece una dirección exacta",
+  ofensivo: "lenguaje ofensivo",
+  riesgo: "posible rumor o incitación (IA)",
+};
+export const flagsOf = (csv?: string): string[] => (csv ?? "").split(",").filter(Boolean);
+
+/** Mismas reglas que el servidor, para el modo demostración. */
+export function reviewText(text: string): { flags: string[]; held: boolean } {
+  const t = plain(text);
+  const flags: string[] = [];
+  if (/(?<!\d)(\+?51[\s-]?)?9\d{2}[\s.-]?\d{3}[\s.-]?\d{3}(?!\d)/.test(text)) flags.push("telefono");
+  if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(text)) flags.push("correo");
+  if (/(https?:\/\/|www\.)\S+/i.test(text)) flags.push("enlace");
+  if (/\b(av\.?|avenida|jr\.?|jiron|calle|psje\.?|pasaje|mz\.?|manzana)\s+[a-z0-9 .]{2,40}?\s*(n[°ºo.]?\s*|lote\s*|lt\.?\s*)?\d{2,5}\b/.test(t)) flags.push("direccion");
+  if (["idiota", "estupido", "imbecil", "mierda", "puta", "conchatumadre", "maldito"].some((w) => t.includes(w))) flags.push("ofensivo");
+  return { flags, held: flags.some((f) => f !== "enlace") };
+}
+
 export interface Reply {
   id: string;
   alias: string;
   body: string;
   created: number;
   status?: string;
+  flags?: string;
 }
 export interface Post {
   id: string;
@@ -74,6 +97,7 @@ export interface Post {
   status: string;
   created: number;
   ai_source?: string;
+  flags?: string;
   replies: Reply[];
   example?: boolean;
 }
@@ -110,6 +134,24 @@ export function applyFilters(posts: Post[], f: Filters): Post[] {
     .sort((a, b) => b.created - a.created);
 }
 
+/** Resumen de respaldo sin IA: cuenta por tipo y menciona el más reciente. */
+export function localSummary(posts: Post[]): string {
+  if (!posts.length) return "No hay reportes con estos filtros.";
+  const counts = new Map<CategoryId, number>();
+  for (const p of posts) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  const parts = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id, n]) => `${n} de ${categoryOf(id).label.toLowerCase()}`);
+  const last = [...posts].sort((a, b) => b.created - a.created)[0];
+  return `${posts.length} ${posts.length === 1 ? "reporte" : "reportes"}: ${parts.join(", ")}. El más reciente: «${last.title}»${last.place ? " en " + last.place : ""}.`;
+}
+
+export interface AiText {
+  text: string;
+  source: "ia" | "reglas";
+}
+
 const KEY = "caridad.comunidad.v1";
 const now = Date.now();
 const ago = (h: number) => now - h * 3_600_000;
@@ -132,15 +174,23 @@ export class CommunityService {
   readonly all = computed(() => this.posts());
   private token = "";
 
+  private tokenReady?: Promise<void>;
+  /** Obtiene el token CSRF y si hay sesión de moderación; se hace una sola vez. */
+  ensureToken(): Promise<void> {
+    return (this.tokenReady ??= (async () => {
+      try {
+        const s = await (await fetch("/api/sesion", { cache: "no-store" })).json();
+        this.token = s.token ?? "";
+        this.admin.set(!!s.email);
+      } catch {
+        /* sin servidor */
+      }
+    })());
+  }
+
   async init() {
     this.loading.set(true);
-    try {
-      const s = await (await fetch("/api/sesion", { cache: "no-store" })).json();
-      this.token = s.token ?? "";
-      this.admin.set(!!s.email);
-    } catch {
-      /* sin servidor */
-    }
+    await this.ensureToken();
     try {
       const r = await fetch("/api/comunidad/posts", { cache: "no-store" });
       if (!r.ok) throw new Error();
@@ -203,34 +253,76 @@ export class CommunityService {
     return { category: classifyByRules(`${title}. ${body}`), source: "reglas" };
   }
 
-  async publish(input: NewPost): Promise<void> {
+  /** Devuelve true si la publicación quedó en revisión y todavía no se ve. */
+  async publish(input: NewPost): Promise<boolean> {
     if (this.mode() === "servidor") {
-      await this.send("/api/comunidad/posts", "POST", input);
+      const r = await this.send("/api/comunidad/posts", "POST", input);
       this.posts.set(await this.fetchAll());
-      return;
+      return !!r.held;
     }
+    const review = reviewText(`${input.title}. ${input.body}`);
     const category = input.category || classifyByRules(`${input.title}. ${input.body}`);
     this.posts.update((l) => [
       { id: "l" + crypto.randomUUID(), category, title: input.title, body: input.body,
         alias: input.alias || "Vecino", place: input.place,
         lat: Math.round(input.lat * 100) / 100, lng: Math.round(input.lng * 100) / 100,
-        status: "Publicado", created: Date.now(), replies: [] },
+        status: review.held ? "Oculto" : "Publicado", flags: review.flags.join(","), created: Date.now(), replies: [] },
       ...l,
     ]);
     this.writeLocal();
+    return review.held;
   }
 
-  async reply(post: Post, alias: string, body: string): Promise<void> {
+  async reply(post: Post, alias: string, body: string): Promise<boolean> {
     if (this.mode() === "servidor") {
-      await this.send(`/api/comunidad/posts/${post.id}/respuestas`, "POST", { alias, body });
+      const r = await this.send(`/api/comunidad/posts/${post.id}/respuestas`, "POST", { alias, body });
       this.posts.set(await this.fetchAll());
-      return;
+      return !!r.held;
     }
+    const review = reviewText(body);
     this.posts.update((l) =>
       l.map((p) => p.id !== post.id ? p : { ...p, replies: [...p.replies,
-        { id: "r" + crypto.randomUUID(), alias: alias || "Vecino", body, created: Date.now() }] }),
+        { id: "r" + crypto.randomUUID(), alias: alias || "Vecino", body, created: Date.now(),
+          status: review.held ? "Oculto" : "Publicado", flags: review.flags.join(",") }] }),
     );
     this.writeLocal();
+    return review.held;
+  }
+
+  /** Resumen con IA de los reportes dados; si no hay IA, usa el resumen local. */
+  async summarize(scope: string, posts: Post[]): Promise<AiText> {
+    const fallback: AiText = { text: localSummary(posts), source: "reglas" };
+    if (this.mode() !== "servidor" || !posts.length) return fallback;
+    try {
+      const items = posts.slice(0, 30).map((p) => ({ category: p.category, title: p.title.slice(0, 120), place: p.place.slice(0, 120) }));
+      const r = await this.send("/api/comunidad/resumen", "POST", { scope: scope.slice(0, 80), items });
+      return r.text ? { text: r.text, source: "ia" } : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  /** Reportes publicados de los últimos 7 días a menos de ~0,6° (≈65 km) del punto, por categoría. */
+  nearbyCounts(lat: number, lng: number): Partial<Record<CategoryId, number>> {
+    const since = Date.now() - 7 * DAY;
+    const out: Partial<Record<CategoryId, number>> = {};
+    for (const p of this.posts()) {
+      if (p.status === "Oculto" || p.example || p.created < since) continue;
+      if (Math.hypot(p.lat - lat, p.lng - lng) > 0.6) continue;
+      out[p.category] = (out[p.category] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  /** Consejo del clima con IA; devuelve null si no hay IA para que la página use su texto fijo. */
+  async weatherAdvice(facts: Record<string, unknown>): Promise<string | null> {
+    if (this.mode() !== "servidor") return null;
+    try {
+      const r = await this.send("/api/clima/consejo", "POST", facts);
+      return r.text || null;
+    } catch {
+      return null;
+    }
   }
 
   async setStatus(post: Post, status: "Publicado" | "Oculto") {

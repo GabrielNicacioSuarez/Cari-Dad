@@ -44,7 +44,7 @@ public class IncidentReportService {
                 normalizeOptionalText(request.addressReference())
         );
 
-        IncidentReport saved = repository.save(report);
+        IncidentReport saved = repository.saveAndFlush(report);
 
         // La fila de la cola se confirma junto con el reporte: no hay ventana
         // en la que se guarde la incidencia pero se pierda el trabajo pendiente.

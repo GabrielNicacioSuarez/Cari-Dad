@@ -44,6 +44,20 @@
   </div>
 </section>
 
+<section class="cm-summary panel" aria-labelledby="cm-sum-h" aria-live="polite">
+  <h2 id="cm-sum-h">Resumen de esta vista</h2>
+  <p>{{ summary().text }}</p>
+  <p class="cm-summary-foot">
+    @if (summary().ai) { Redactado por IA con los reportes visibles; puede equivocarse. }
+    @else { Resumen automático por conteo. }
+    @if (service.mode() === "servidor" && visible().length) {
+      <button type="button" class="btn-secondary btn-sm" (click)="askSummary()" [disabled]="summarizing()">
+        {{ summarizing() ? "Resumiendo…" : summary().ai ? "Volver a resumir" : "Resumir con IA" }}
+      </button>
+    }
+  </p>
+</section>
+
 <div class="cm-layout">
   <section class="cm-mapcol" aria-label="Mapa de reportes">
     <div id="cm-map" class="cm-map" [class.is-picking]="picking()">
@@ -149,8 +163,12 @@
           @if (p.replies.length) {
             <ul class="cm-replies" [attr.aria-label]="'Respuestas: ' + p.replies.length">
               @for (r of p.replies; track r.id) {
+                @if (r.status !== 'Oculto' || service.admin()) {
                 <li [class.is-hidden]="r.status === 'Oculto'">
                   <strong>{{ r.alias }}</strong> <time>{{ r.created | date: "d MMM, HH:mm" }}</time>
+                  @if (service.admin() && flagsOf(r.flags).length) {
+                    <span class="cm-flags">Revisar: {{ flagsOf(r.flags).map(flagLabel).join(", ") }}</span>
+                  }
                   <p>{{ r.body }}</p>
                   @if (service.admin()) {
                     <button type="button" class="cd-link" (click)="moderate(() => service.setReplyStatus(r, r.status === 'Oculto' ? 'Publicado' : 'Oculto'))">
@@ -158,6 +176,7 @@
                     </button>
                   }
                 </li>
+                }
               }
             </ul>
           }
@@ -171,6 +190,9 @@
 
           @if (service.admin()) {
             <div class="cm-admin" aria-label="Moderación">
+              @if (flagsOf(p.flags).length) {
+                <p class="cm-flags">Revisar: {{ flagsOf(p.flags).map(flagLabel).join(", ") }}</p>
+              }
               <button type="button" class="btn-secondary btn-sm" (click)="hide(p)">{{ p.status === "Oculto" ? "Mostrar" : "Ocultar" }}</button>
               <label>Tipo
                 <select [ngModel]="p.category" [name]="'cat-' + p.id" (ngModelChange)="recategorize(p, $event)">

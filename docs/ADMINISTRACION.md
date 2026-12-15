@@ -53,3 +53,15 @@ Valida el acceso real de Google y la persistencia en PostgreSQL. Configura HTTPS
 
 Referencias de integración de [Spring Security](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html) y [Google OpenID Connect](https://developers.google.com/identity/openid-connect).
 
+
+
+## Qué se guarda en la base
+
+| Tabla | Contenido | Quién escribe |
+|---|---|---|
+| `cd_editors` | Correos de editores autorizados | Administradores |
+| `cd_items` | Publicaciones de Gestión y reportes básicos | Equipo y formulario público |
+| `cd_history` | Bitácora de cambios (últimos 100 en el panel) | Automático |
+| `cd_posts`, `cd_replies` | Foro Comunidad: reportes con lugar aproximado (~1 km) y respuestas | Público; moderan administradores y editores |
+
+Las tablas se crean solas al arrancar. `database/002_gestion_comunidad.sql` las describe y puede ejecutarse a mano. Sin PostgreSQL (modo `snapshot`) Comunidad funciona en modo demostración y guarda solo en el navegador.
