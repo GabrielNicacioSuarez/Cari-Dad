@@ -20,6 +20,7 @@ final class ComunidadClassifier {
         WORDS.put("agua",List.of("agua","desague","tuberia","buzon","alcantarilla","sedapal","sedalib","potable","colapso"));
     }
     private static final Pattern RESPONSE=Pattern.compile("\"response\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+    private static final System.Logger LOG=System.getLogger("comunidad.ia");
     private final String ollamaUrl,model;
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
@@ -60,7 +61,7 @@ final class ComunidadClassifier {
     Optional<String> ask(String prompt,int seconds){
         if(ollamaUrl.isEmpty()||!allow()) return Optional.empty();
         try{
-            var payload=Json.encode(Json.obj("model",model,"prompt",prompt,"stream",false,"think",false));
+            var payload=Json.encode(Json.obj("model",model,"prompt",prompt,"stream",false,"think",false,"keep_alive","30m"));
             var req=HttpRequest.newBuilder(URI.create(ollamaUrl.replaceAll("/+$","")+"/api/generate"))
                 .timeout(Duration.ofSeconds(seconds)).header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(payload)).build();
@@ -68,9 +69,15 @@ final class ComunidadClassifier {
             if(res.statusCode()==200){
                 var m=RESPONSE.matcher(res.body());
                 if(m.find()) return Optional.of(unescape(m.group(1)).trim());
+                LOG.log(System.Logger.Level.WARNING,"Ollama respondió sin campo response");
+            }else{
+                LOG.log(System.Logger.Level.WARNING,"Ollama respondió HTTP {0}: {1}",res.statusCode(),res.body().length()>200?res.body().substring(0,200):res.body());
             }
         }catch(InterruptedException e){Thread.currentThread().interrupt();}
-        catch(Exception e){/* sin IA: se usa el texto de respaldo */}
+        catch(Exception e){
+            /* sin IA: se usa el texto de respaldo; el motivo queda en el registro para poder diagnosticarlo */
+            LOG.log(System.Logger.Level.WARNING,"Ollama no respondió ({0}): {1}",e.getClass().getSimpleName(),e.getMessage());
+        }
         return Optional.empty();
     }
     private static String unescape(String s){
@@ -81,7 +88,7 @@ final class ComunidadClassifier {
         var text=title+". "+body;
         var prompt="Clasifica este reporte ciudadano en UNA sola categoría de esta lista: "+String.join(", ",CATEGORIES)
             +". Responde solo con la palabra de la categoría.\n\nReporte: "+text;
-        var answer=ask(prompt,8).map(ComunidadClassifier::parse);
+        var answer=ask(prompt,25).map(ComunidadClassifier::parse);
         if(answer.isPresent()&&answer.get()!=null) return new Result(answer.get(),"ia");
         return new Result(byRules(text),"reglas");
     }
@@ -101,14 +108,14 @@ final class ComunidadClassifier {
         var prompt="Eres el asistente de una página de prevención ante lluvias en Perú. Resume en máximo 3 frases cortas y en español "
             +"lo que reportan los vecinos"+(scope.isEmpty()?"":" ("+scope+")")+". Usa solo estos datos, no inventes cifras ni causas "
             +"y no des instrucciones médicas.\n- "+data;
-        return ask(prompt,15).map(a->sentences(a,600)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+        return ask(prompt,60).map(a->sentences(a,600)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
     }
     /** Consejo práctico a partir del clima y de los reportes cercanos. Devuelve null si no hay IA. */
     Text advice(String facts){
         var prompt="Eres el asistente de una página de prevención en Perú. Con estos datos escribe un consejo práctico de máximo 2 frases, "
             +"en español, sencillo y sin alarmar. No inventes datos ni des diagnósticos médicos. Si hay reportes de dengue, "
             +"sugiere eliminar agua estancada. Datos: "+facts;
-        return ask(prompt,15).map(a->sentences(a,360)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
+        return ask(prompt,60).map(a->sentences(a,360)).filter(a->!a.isBlank()).map(a->new Text(a,"ia")).orElse(null);
     }
 
     // —— Moderación asistida ——
@@ -137,6 +144,6 @@ final class ComunidadClassifier {
     boolean risky(String text){
         var prompt="Responde solo SI o NO. ¿Este mensaje de un foro vecinal incita a la violencia, acusa a una persona concreta de un delito "
             +"o difunde un rumor peligroso?\n\nMensaje: "+clip(text,800);
-        return ask(prompt,8).map(a->normalize(a).startsWith("si")).orElse(false);
+        return ask(prompt,12).map(a->normalize(a).startsWith("si")).orElse(false);
     }
 }
