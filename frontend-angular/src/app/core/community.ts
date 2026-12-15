@@ -147,6 +147,42 @@ export function localSummary(posts: Post[]): string {
   return `${posts.length} ${posts.length === 1 ? "reporte" : "reportes"}: ${parts.join(", ")}. El más reciente: «${last.title}»${last.place ? " en " + last.place : ""}.`;
 }
 
+export interface Alert {
+  category: CategoryId;
+  place: string;
+  recent: number;
+  baseline: number;
+}
+
+/**
+ * Detecta aumentos: en una misma zona (cuadrícula de ~0,5°) y categoría, al menos 3 reportes
+ * en las últimas 48 h y el doble del promedio de 48 h de los 7 días anteriores.
+ * Es una regla estadística simple, sin IA; no es un aviso oficial.
+ */
+export function detectAlerts(posts: Post[], now = Date.now()): Alert[] {
+  const recentFrom = now - 2 * DAY;
+  const baseFrom = now - 9 * DAY;
+  const cells = new Map<string, { category: CategoryId; places: Map<string, number>; recent: number; older: number }>();
+  for (const p of posts) {
+    if (p.status === "Oculto" || p.example || p.created < baseFrom || p.created > now) continue;
+    const key = `${p.category}|${Math.round(p.lat * 2)}|${Math.round(p.lng * 2)}`;
+    const cell = cells.get(key) ?? { category: p.category, places: new Map(), recent: 0, older: 0 };
+    if (p.created >= recentFrom) cell.recent++;
+    else cell.older++;
+    if (p.place) cell.places.set(p.place, (cell.places.get(p.place) ?? 0) + 1);
+    cells.set(key, cell);
+  }
+  const alerts: Alert[] = [];
+  for (const c of cells.values()) {
+    const baseline = c.older / 3.5; // 7 días previos expresados por cada 48 h
+    if (c.recent >= 3 && c.recent >= 2 * baseline) {
+      const place = [...c.places.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "esta zona";
+      alerts.push({ category: c.category, place, recent: c.recent, baseline: Math.round(baseline * 10) / 10 });
+    }
+  }
+  return alerts.sort((a, b) => b.recent - a.recent).slice(0, 3);
+}
+
 export interface AiText {
   text: string;
   source: "ia" | "reglas";
