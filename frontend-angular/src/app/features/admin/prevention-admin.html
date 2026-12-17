@@ -1,0 +1,80 @@
+<main class="editor">
+  <a routerLink="/gestion">← Volver a Gestión</a>
+  <h1>Editar Prevención</h1>
+  @if (error()) { <p class="feedback" role="alert">{{ error() }}</p> }
+  @if (message()) { <p class="feedback" role="status">{{ message() }}</p> }
+  @if (loading()) { <p role="status">Cargando…</p> }
+  @if (session()?.admin) {
+    <div class="toolbar">
+      <label>Sección
+        <select [ngModel]="section().id" (ngModelChange)="changeSection($event)" [disabled]="saving() || editing()">
+          @for (option of sections; track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+      @if (!editing()) {
+        <button type="button" class="primary" (click)="open()" [disabled]="loading() || saving() || !!error()">Agregar ficha</button>
+      }
+    </div>
+    @if (editing()) {
+      <form (ngSubmit)="save()" #form="ngForm">
+        <h2>{{ id ? 'Editar ficha' : 'Nueva ficha' }}</h2>
+        <fieldset [disabled]="saving()">
+          <label>Título de la ficha
+            <input id="prevention-draft-title" name="title" [(ngModel)]="fields['title']" required maxlength="200">
+          </label>
+          @for (field of section().fields; track field.key) {
+            <label>{{ field.label }}
+              @if (field.options; as options) {
+                <select [name]="field.key" [(ngModel)]="fields[field.key]" required [disabled]="fixedTopic(field)">
+                  @for (key of options | keyvalue: null; track key.key) {
+                    <option [value]="key.key">{{ key.value }}</option>
+                  }
+                </select>
+              } @else if (field.type === 'textarea') {
+                <textarea [name]="field.key" [(ngModel)]="fields[field.key]" required rows="4"
+                  [attr.aria-describedby]="field.help ? 'help-' + field.key : null"></textarea>
+              } @else {
+                <input [type]="field.type || 'text'" [name]="field.key" [(ngModel)]="fields[field.key]" required
+                  [attr.aria-describedby]="field.help ? 'help-' + field.key : null">
+              }
+            </label>
+            @if (field.help) { <small [id]="'help-' + field.key">{{ field.help }}</small> }
+          }
+        </fieldset>
+        <fieldset [disabled]="saving()">
+          <legend>Fuente oficial</legend>
+          @for (field of sourceFields; track field.key) {
+            <label>{{ field.label }}
+              <input [type]="field.type" [name]="'source-' + field.key" [(ngModel)]="source[field.key]" required>
+            </label>
+          }
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="form.invalid || saving()">{{ saving() ? 'Publicando…' : 'Guardar y publicar' }}</button>
+          <button type="button" (click)="editing.set(false); error.set('')" [disabled]="saving()">Cancelar</button>
+        </div>
+      </form>
+    } @else if (!loading() && !error()) {
+      @if (entries().length) {
+        <ul class="entry-list">
+          @for (entry of entries(); track entry.id) {
+            <li>
+              <div><strong>{{ entry.title }}</strong><small>{{ entry.source.entity }}</small></div>
+              @if (entry.readOnly) {
+                <span>Sincronizado</span>
+              } @else {
+                <button type="button" (click)="open(entry)" [attr.aria-label]="'Editar ' + entry.title">Editar</button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Todavía no hay fichas en esta sección.</p>
+      }
+    }
+  } @else if (session()) {
+    <p>Inicia sesión desde Gestión con una cuenta administradora para editar Prevención.</p>
+  }
+</main>

@@ -1,7 +1,107 @@
-<div class="page-title"><p class="badge"><app-icon name="bell"/> Consulta directa desde este módulo</p><h1>Avisos <span>oficiales.</span></h1><p class="lead">Comprueba el ámbito y la vigencia antes de tomar una decisión.</p></div>
-<div class="panel sync-panel"><div><strong>SENAMHI · canal meteorológico</strong><p>Última consulta exitosa: {{date(data()['sync']?.lastSuccess)}} (hora Perú)</p><span class="muted">{{data()['sync']?.message||'Consultando estado del canal…'}}</span></div><button class="btn-secondary" (click)="refresh()"><app-icon name="refresh"/> Consultar actualización</button></div><app-data-state [data]="data()"/>
-@if(data()['sync']&&data()['sync'].state!=='success'){<app-notice [warn]="true">{{data()['sync'].state==='error'?'Falló la última consulta. Se conserva la copia anterior con su fecha.':data()['sync'].state==='stale'?'La copia necesita una actualización.':'La consulta en vivo todavía está pendiente.'}} No es posible afirmar que tu zona esté sin avisos. Consulta el canal oficial o el historial identificado.</app-notice>}
-<div class="segmented"><button [class.selected]="tab()==='actual'" [attr.aria-pressed]="tab()==='actual'" (click)="tab.set('actual')">Vigentes y próximos</button><button [class.selected]="tab()==='historial'" [attr.aria-pressed]="tab()==='historial'" (click)="tab.set('historial')">Historial ({{historic().length}})</button></div>
-@if(!data().loading&&!data().error&&!rows().length){<div class="panel"><h3>{{data()['sync']?.state==='success'&&!data().cached?'Sin avisos publicados para esta zona':'Consulta actual no verificada'}}</h3><p>Abre el canal oficial para comprobar las publicaciones actuales.</p></div>}
-@for(a of rows();track a.id){<article class="panel alert-card"><div class="badges"><span class="label-pill">{{a['historical']?'Histórico · vencido':a['status']+(data().cached||data()['sync']?.state!=='success'?' · según copia':'')}}</span><span [class]="'level level-'+a['level'].toLowerCase()">Nivel {{a['level']}}</span></div><h2>{{a.title}}</h2><p><strong>Emisor:</strong> {{a['issuer']}} · Aviso {{a['number']}}</p><p><strong>Ámbito publicado:</strong> {{a['scope']}}</p><div class="date-grid"><div><span>Inicio · hora Perú</span><strong>{{date(a['start'])}}</strong></div><div><span>Fin · hora Perú</span><strong>{{date(a['end'])}}</strong></div></div><p>{{a['historical']?'Esta ficha permite demostrar la consulta. No es un aviso vigente.':'Sigue las indicaciones de las autoridades y revisa el detalle del aviso.'}}</p><app-source [source]="a.source"/></article>}
-<div class="two-col"><article class="panel"><h3 role="heading" aria-level="2">Avisos meteorológicos</h3><p>Lluvia, viento y otros eventos publicados por SENAMHI.</p><a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener">Consultar canal oficial <app-icon name="external"/></a></article><article class="panel"><h3 role="heading" aria-level="2">Posible activación de quebradas</h3><p>Este canal tiene una consulta propia. Su integración automática sigue pendiente.</p><a href="https://www.senamhi.gob.pe/servicios/?p=aviso-activacion-quebrada" target="_blank" rel="noopener">Consultar avisos de quebradas <app-icon name="external"/></a></article></div>
+<section class="hero prevention-feature" aria-labelledby="alerts-title">
+  <div>
+    <h1 id="alerts-title">Avisos <span>oficiales.</span></h1>
+    <p class="lead">Revisa los avisos meteorológicos de SENAMHI para todo el Perú o filtra por departamento y provincia.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener noreferrer">
+        Ver todos los avisos en SENAMHI <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span>
+      </a>
+    </div>
+  </div>
+  <figure>
+    <img src="/prevencion-avisos-lluvia.webp" width="960" height="640"
+      alt="Lluvia en una calle de un barrio costero, vista desde una ventana">
+    <figcaption>Escena ilustrativa generada con IA</figcaption>
+  </figure>
+</section>
+
+<section id="avisos-de-tu-zona" aria-labelledby="alerts-location-title">
+  <h2 id="alerts-location-title">Vigentes y próximos</h2>
+  <app-zone-picker [provinceOnly]="true"/>
+  <p class="map-caption">
+    Última consulta exitosa a SENAMHI:
+    {{data()['sync']?.lastSuccess ? date(data()['sync'].lastSuccess) + ' (hora Perú)' : 'Aún sin registro'}}
+  </p>
+  @if(!data().loading && (data().cached || data()['sync']?.state !== 'success')){
+    <app-notice [warn]="true">No se pudo confirmar el estado actual. Si hay avisos guardados, verás la última copia. Consulta el portal oficial para confirmar la vigencia.</app-notice>
+  }
+  <app-data-state [data]="data()"/>
+  @if(!data().loading && !data().error && !current().length && data()['sync']?.state === 'success' && !data().cached){
+    <p class="panel" role="status">La última consulta no encontró avisos vigentes ni próximos en la zona seleccionada.</p>
+  }
+  @if(current().length){
+    <div class="alert-summary-grid">
+      @for(announcement of current(); track announcement.id){
+        <ng-container *ngTemplateOutlet="card; context: {$implicit: announcement}"/>
+      }
+    </div>
+  }
+</section>
+
+<section aria-labelledby="enfen-title">
+  <h2 id="enfen-title">Seguimiento de El Niño Costero</h2>
+  <article class="panel">
+    @if(enfen().rows[0]; as notice) {
+      <h3>{{notice.title}}</h3>
+      <p class="map-caption">Comisión ENFEN · <time [attr.datetime]="notice['issued']">{{notice['issued'] | date:'d MMMM y':undefined:'es-PE'}}</time></p>
+      @if(notice['abstract']) {
+        <p>{{notice['abstract']}}</p>
+        <p class="map-caption">Resumen oficial del repositorio del IMARPE · <a [href]="notice['license']">CC BY 4.0</a></p>
+      }
+      @if(enfenUnverified()) {
+        <p role="status">Se muestra el último comunicado guardado. Consulta el portal del ENFEN para confirmar si hay uno más reciente.</p>
+      }
+      <p><a [href]="notice['url']" target="_blank" rel="noopener noreferrer">Leer comunicado oficial <app-icon name="external"/></a></p>
+    } @else if(enfen().loading) {
+      <p role="status">Consultando el comunicado del ENFEN…</p>
+    } @else {
+      <p role="status">El comunicado todavía no está disponible aquí. Puedes consultar la publicación más reciente en el portal del ENFEN.</p>
+    }
+    <p>Para saber cuándo y dónde se esperan lluvias intensas, revisa los avisos de SENAMHI para tu zona.</p>
+    <a href="https://enfen.imarpe.gob.pe/comunicados/" target="_blank" rel="noopener noreferrer">Consultar comunicados del ENFEN <app-icon name="external"/></a>
+  </article>
+</section>
+
+<section aria-labelledby="alert-actions-title">
+  <h2 id="alert-actions-title">Qué puedes hacer</h2>
+  <div class="alert-summary-grid">
+    <article class="panel">
+      <h3>Prepárate antes de las lluvias</h3>
+      <p>Revisa los acuerdos de tu familia y los planos disponibles para tu zona.</p>
+      <div class="actions"><a routerLink="/prevencion/preparacion">Ver preparación familiar</a><a routerLink="/prevencion/mapas">Ver planos y mapas</a></div>
+    </article>
+    <article class="panel">
+      <h3>Consulta los avisos de quebradas</h3>
+      <p>SENAMHI publica la posible activación de quebradas en un canal separado.</p>
+      <a href="https://www.senamhi.gob.pe/servicios/?p=aviso-activacion-quebrada" target="_blank" rel="noopener noreferrer">
+        Ver avisos oficiales de quebradas <app-icon name="external"/>
+      </a>
+    </article>
+    <article class="panel">
+      <h3>Revisa los reportes de tu zona</h3>
+      <p>En Comunidad puedes consultar reportes ciudadanos de aniegos, vías bloqueadas y otras incidencias.</p>
+      <a routerLink="/comunidad">Ver reportes ciudadanos</a>
+    </article>
+  </div>
+</section>
+
+<ng-template #card let-a>
+  <article class="panel alert-summary-card">
+    <div class="badges">
+      <span class="card-icon"><app-icon [name]="eventIcon(a)"/></span>
+      <span class="label-pill">{{a['status']}}</span>
+      <span [class]="'level level-' + a['level'].toLowerCase()">{{a['level'] === 'Sin nivel' ? 'Sin nivel informado' : 'Nivel ' + a['level']}}</span>
+    </div>
+    <h3>{{a.title}}</h3>
+    <p>{{scopeSummary(a)}}</p>
+    <dl class="alert-period">
+      <div><dt>Inicio</dt><dd>{{date(a['start'])}}</dd></div>
+      <div><dt>Fin</dt><dd>{{date(a['end'])}}</dd></div>
+    </dl>
+    <details class="alert-scope">
+      <summary>Ver ámbito completo</summary>
+      <p>{{a['scope']}}</p>
+    </details>
+    <app-source [source]="a.source"/>
+  </article>
+</ng-template>

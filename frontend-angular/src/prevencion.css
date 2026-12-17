@@ -1,0 +1,278 @@
+/* Módulo 2: estilos limitados a Prevención; conserva los tokens de Cari-Dad. */
+.prevention-nav { gap:8px; padding-block:12px; }
+.prevention-nav a { min-height:44px; padding:10px 14px; border:1px solid transparent; border-radius:10px; }
+.prevention-nav a.active { border-color:var(--line); background:var(--surface-alt); font-weight:800; }
+.prevention-page { padding-top:0; padding-bottom:64px; }
+.prevention-page :where(h1,h2,h3,p,a,span,strong) { overflow-wrap:anywhere; }
+.prevention-page h1 { font-size:clamp(2.15rem,4.1vw,3.7rem); max-width:19ch; }
+.prevention-page h2 { font-size:clamp(1.5rem,2.5vw,2.15rem); }
+.prevention-page h3 { font-size:1.2rem; line-height:1.35; }
+.prevention-page p { line-height:1.65; }
+.prevention-page .breadcrumb-line { justify-content:flex-start; align-items:center; gap:12px; margin-block:20px 16px; }
+.prevention-page .breadcrumb-line > span::before { content:'/'; margin-right:12px; color:var(--ink-soft); }
+.prevention-page .territory { padding:0; margin-bottom:28px; box-shadow:none; }
+.prevention-page .zone-picker summary { display:flex; align-items:center; gap:12px; padding:16px 20px; cursor:pointer; list-style:none; border-radius:var(--radius); }
+.prevention-page .zone-picker summary::-webkit-details-marker { display:none; }
+.prevention-page .zone-summary-copy { display:grid; gap:2px; min-width:0; }
+.prevention-page .zone-summary-label { font-size:.8125rem; color:var(--ink-soft); }
+.prevention-page .zone-summary-copy strong { font-size:1rem; line-height:1.4; }
+.prevention-page .zone-summary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--river);
+  font-size: .9375rem;
+  font-weight: 800;
+}
+.prevention-page .zone-picker summary:hover .zone-summary-action { border-color: var(--river); }
+.prevention-page .zone-action-open,
+.prevention-page .zone-picker[open] .zone-action-closed { display: none; }
+.prevention-page .zone-picker[open] .zone-action-open { display: inline; }
+.prevention-page .zone-chevron {
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.prevention-page .zone-picker[open] .zone-chevron { transform: translateY(2px) rotate(225deg); }
+.prevention-page .zone-picker-body { border-top:1px solid var(--line); padding:24px; }
+.prevention-page .territory-title { margin-bottom:20px; }
+.prevention-page .territory-foot { margin-bottom:12px; }
+.prevention-page .territory small { display:block; max-width:85ch; }
+.prevention-page .hero { padding:clamp(24px,4vw,48px); gap:32px; border-radius:20px; box-shadow:none; margin-bottom:24px; background:linear-gradient(120deg,var(--surface) 45%,var(--surface-alt)); }
+.prevention-page .hero .badge { font-size:.8125rem; margin-bottom:16px; }
+.prevention-page .hero .lead { max-width:43ch; font-size:1.0625rem; }
+.prevention-page .hero-actions { margin-top:24px; }
+.prevention-page .hero-steps { margin-top:24px; }
+.prevention-page .prevention-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:40px; }
+.prevention-page .prevention-shortcuts a { display:flex; align-items:flex-start; gap:12px; padding:20px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); text-decoration:none; color:var(--ink); }
+.prevention-page .prevention-shortcuts a > span:nth-child(2) { flex:1; }
+.prevention-page .prevention-shortcuts strong { display:block; font-size:1rem; line-height:1.4; }
+.prevention-page .prevention-shortcuts small { display:block; color:var(--ink-soft); font-size:.8125rem; line-height:1.5; margin-top:5px; }
+.prevention-page .prevention-shortcuts a > span:last-child { color:var(--river); }
+.prevention-page .prevention-shortcuts .card-icon { width:32px; height:36px; background:transparent; border-radius:0; }
+.prevention-page .prevention-shortcuts a:hover { background:var(--surface-alt); border-color:var(--river); }
+.prevention-page .page-title { margin-block:28px; }
+.prevention-page .page-title .badge { margin-bottom:12px; }
+.prevention-page .page-title .lead { max-width:64ch; }
+.prevention-page .panel { box-shadow:none; }
+.prevention-page .two-col { align-items:stretch; }
+.prevention-page .two-col > .panel { height:100%; }
+.prevention-page .section-heading { margin-top:40px; }
+.prevention-page .eyebrow { margin-bottom:8px; font-size:.75rem; letter-spacing:.08em; }
+.prevention-page .source { line-height:1.65; font-size:.875rem; }
+.prevention-page .source a { display:inline-block; padding-block:4px; }
+.prevention-page .segmented { gap:4px; }
+.prevention-page .segmented button { min-height:48px; color:var(--ink); }
+.prevention-page .segmented button.selected { color:var(--on-signal); background:var(--signal); }
+.prevention-page .family-plan { border-top:4px solid var(--river); scroll-margin-top:24px; }
+.prevention-page .family-plan .section-heading { margin-top:0; }
+.prevention-page .progress-count { padding:8px 12px; border-radius:8px; background:var(--surface-alt); font-size:.9375rem; }
+.prevention-page .check-row { gap:12px; padding:18px 8px; border-radius:6px; }
+.prevention-page .check-row:has(input:checked) { background:var(--surface-alt); }
+.prevention-page .check-row > span { flex:1; }
+.prevention-page .check-row input { width:24px; height:24px; }
+.prevention-page .check-row small { font-size:.8125rem; }
+.prevention-page .plan-complete { display:flex; gap:10px; padding:16px; background:var(--ok-bg); color:var(--ink); border-radius:10px; }
+.prevention-page .bag-progress h2 { font-family:inherit; font-weight:800; font-size:1.35rem; letter-spacing:normal; }
+.prevention-page .bag-filters { padding:20px; border:1px solid var(--line); background:var(--surface); border-radius:14px; margin-bottom:12px; }
+.prevention-page .filter-result { margin:12px 0 20px; font-size:.875rem; color:var(--ink-soft); }
+.prevention-page .item-art { height:80px; margin-bottom:16px; }
+.prevention-page .bag-item.done { border-color:var(--river); }
+.prevention-page .notice { line-height:1.6; }
+.prevention-page .sync-panel button { flex-shrink:0; }
+.prevention-page :where(button,a,select,input,summary):focus-visible,
+.prevention-nav a:focus-visible { outline:3px solid var(--river); outline-offset:4px; }
+.prevention-page :where(.btn-primary,.btn-secondary) { min-height:48px; text-align:center; }
+@media (max-width:1000px) {
+  .prevention-page .prevention-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:600px) {
+  .prevention-nav { gap:4px; padding-block:8px; }
+  .prevention-nav a { font-size:.8125rem; padding:8px; min-height:44px; }
+  .prevention-nav a:last-child { grid-column:auto; }
+  .prevention-page .breadcrumb-line { flex-direction:row; font-size:.8125rem; gap:8px; margin-block:16px; }
+  .prevention-page .breadcrumb-line > span::before { margin-right:8px; }
+  .prevention-page .zone-picker summary { gap:10px; padding:14px; flex-wrap:wrap; }
+  .prevention-page .zone-picker summary > .card-icon { width:32px; height:36px; }
+  .prevention-page .zone-summary-copy { flex:1; }
+  .prevention-page .zone-summary-action { font-size:.8125rem; margin-left:42px; }
+  .prevention-page .zone-picker-body { padding:20px 16px; }
+  .prevention-page .territory { margin-bottom:20px; }
+  .prevention-page .hero { grid-template-columns:1fr; gap:20px; padding:24px 20px; }
+  .prevention-page .hero h1 { font-size:2.25rem; }
+  .prevention-page .hero app-weather { max-width:340px; width:100%; justify-self:center; }
+  .prevention-page .hero-actions { gap:10px; }
+  .prevention-page .hero-actions > * { width:100%; }
+  .prevention-page .hero-steps { font-size:.8125rem; }
+  .prevention-page .hero-steps li:not(:last-child)::after { width:12px; margin-inline:6px; }
+  .prevention-page .prevention-shortcuts { gap:10px; margin-bottom:32px; }
+  .prevention-page .prevention-shortcuts a { padding:16px; flex-wrap:wrap; gap:8px; }
+  .prevention-page .prevention-shortcuts a > span:nth-child(2) { flex-basis:100%; order:2; }
+  .prevention-page .prevention-shortcuts a > span:last-child { margin-left:auto; }
+  .prevention-page .prevention-shortcuts small { font-size:.8125rem; }
+  .prevention-page .two-col { gap:0; }
+  .prevention-page .two-col > .panel { height:auto; }
+  .prevention-page .section-heading { gap:12px; margin-top:32px; }
+  .prevention-page .section-heading .label-pill { font-size:.8125rem; }
+  .prevention-page .check-row { align-items:flex-start; }
+  .prevention-page .check-row small { display:none; }
+  .prevention-page .segmented button { padding:10px 12px; }
+  .prevention-page .health-tabs button { justify-content:flex-start; }
+  .prevention-page .bag-filters { padding:16px; }
+  .prevention-page .bag-progress h2 { font-size:1.15rem; }
+}
+
+/* Ajustes tras probar nombres largos y el ancho de tableta. */
+@media (min-width:601px) and (max-width:900px) {
+  .prevention-page .hero { grid-template-columns:1fr; }
+  .prevention-page .hero app-weather { width:100%; max-width:420px; justify-self:center; }
+}
+@media (max-width:600px) {
+  .prevention-page .zone-picker summary { display:grid; grid-template-columns:32px minmax(0,1fr); }
+  .prevention-page .zone-summary-action { grid-column:2; margin-left:0; justify-self:start; }
+}
+
+.prevention-page .prevention-feature {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+.prevention-page .prevention-feature figure,
+.prevention-page .preparation-photo { margin: 0; min-width: 0; }
+.prevention-page .prevention-feature img,
+.prevention-page .preparation-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.prevention-page .prevention-feature figcaption,
+.prevention-page .preparation-photo figcaption {
+  color: var(--ink-soft);
+  margin-top: 8px;
+  font-size: .8125rem;
+}
+.prevention-page .bag-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.prevention-page .bag-guide-grid > div {
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+.prevention-page .bag-guide-grid h3 { margin-top: 0; }
+.prevention-page .bag-guide-grid p { margin-bottom: 0; }
+.prevention-page .bag-sources { margin-top: 16px; }
+.prevention-page .bag-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.prevention-page .bag-item-tip {
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 12px;
+}
+.prevention-page .bag-checklist { scroll-margin-top: 16px; }
+@media (max-width: 760px) {
+  .prevention-page .prevention-feature,
+  .prevention-page .bag-guide-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 1001px) {
+  .prevention-page .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+.prevention-page .health-directory {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  background: var(--surface-alt);
+}
+.prevention-page .health-directory > a { text-align: center; }
+.prevention-page .health-directory h2 { margin-top: 0; }
+.prevention-page .health-directory p { max-width: 65ch; margin-bottom: 0; }
+.prevention-page .health-guide-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prevention-page .health-guide-grid .panel { padding: 20px; margin-bottom: 0; }
+.prevention-page .health-guide-photo {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 760px) {
+  .prevention-page .health-guide-grid { grid-template-columns: 1fr; }
+  .prevention-page .health-directory { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .prevention-page .health-directory > a { grid-column: 1 / -1; justify-self: start; }
+}
+
+
+.prevention-page .bag-item-photo {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+.prevention-page .bag-item-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+.prevention-page .map-hero-guide { margin-top: 20px; }
+.prevention-page .map-hero-guide h2 { font-size: 1.35rem; margin: 0 0 6px; }
+.prevention-page .map-hero-guide p { margin: 0; }
+.prevention-page #consulta-planos,
+.prevention-page #avisos-de-tu-zona { scroll-margin-top: 16px; }
+
+.official-plan-preview { margin-inline: 0; }
+.official-plan-preview .official-plan { height: clamp(16rem, 43vw, 34rem); }
+
+.prevention-page .preparation-explainer { align-items: center; }
+
+.prevention-page .territory-province-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prevention-page .alert-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 16px 24px;
+}
+.prevention-page .alert-summary-grid .panel { margin: 0; padding: 20px; }
+.alert-summary-card .badges { align-items: center; }
+.alert-summary-card h3 { overflow-wrap: anywhere; }
+.alert-period { display: grid; gap: 8px; margin-block: 12px; }
+.alert-period dt { font-size: .875rem; color: var(--ink-soft); }
+.alert-period dd { margin: 0; font-weight: 700; }
+.alert-scope summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  color: var(--river);
+}
+@media (max-width: 900px) {
+  .prevention-page .alert-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .prevention-page .alert-summary-grid,
+  .prevention-page .territory-province-only { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,7 +1,47 @@
-<section class="hero"><div class="hero-copy"><p class="badge"><app-icon name="rain"/> Prevención que empieza en casa · Perú</p><h1>Una familia preparada <span>actúa con más calma.</span></h1><p class="lead">Entiende El Niño y organiza pequeños acuerdos para cuidar a quienes más quieres.</p><div class="hero-actions"><button class="btn-primary btn-lg" (click)="goPlan()"><app-icon name="shield"/> Preparar mi plan familiar</button><a class="btn-secondary" routerLink="/prevencion/avisos">Consultar avisos</a></div><ol class="hero-steps"><li><span>1</span> Conoce</li><li><span>2</span> Acuerda</li><li><span>3</span> Prepara</li></ol></div><app-weather/></section>
+<section class="hero"><div class="hero-copy"><p class="badge"><app-icon name="rain"/> Prevención que empieza en casa · Perú</p><h1>Una familia preparada <span>actúa con más calma.</span></h1><p class="lead">Entiende El Niño y organiza pequeños acuerdos para cuidar a quienes más quieres.</p><div class="hero-actions"><button class="btn-primary btn-lg" (click)="goPlan()"><app-icon name="shield"/> Preparar mi plan familiar</button></div><ol class="hero-steps"><li><span>1</span> Conoce</li><li><span>2</span> Acuerda</li><li><span>3</span> Prepara</li></ol></div><figure class="preparation-photo">
+  <img src="/prevencion-plan-familiar.webp" width="960" height="640" alt="Una familia reunida en la mesa conversa sobre su plan de emergencia">
+  <figcaption>Imagen ilustrativa generada con IA</figcaption>
+</figure></section>
+<nav class="prevention-shortcuts" aria-label="Continúa tu preparación">
+  <a routerLink="/prevencion/avisos"><span class="card-icon"><app-icon name="bell"/></span><span><strong>Avisos de mi zona</strong><small>Revisa el ámbito y la vigencia</small></span><span aria-hidden="true">↗</span></a>
+  <a routerLink="/prevencion/mochila"><span class="card-icon"><app-icon name="bag"/></span><span><strong>Mi mochila</strong><small>Marca lo que ya tienes</small></span><span aria-hidden="true">↗</span></a>
+  <a routerLink="/prevencion/mapas"><span class="card-icon"><app-icon name="map"/></span><span><strong>Mapas y planos</strong><small>Consulta su fecha y cobertura</small></span><span aria-hidden="true">↗</span></a>
+  <a routerLink="/prevencion/salud"><span class="card-icon"><app-icon name="heart"/></span><span><strong>Salud de mi familia</strong><small>Atención y prevención del dengue</small></span><span aria-hidden="true">↗</span></a>
+</nav>
 <div class="section-heading"><div><p class="eyebrow">Entender para prepararnos</p><h2>¿Qué ocurre con El Niño?</h2></div><span class="label-pill">Información con respaldo oficial</span></div>
-<div class="two-col"><article class="panel"><span class="card-icon"><app-icon name="rain"/></span><h3>El mar y la lluvia están conectados</h3><p>{{ctx()?.['description']}}</p><p>En Trujillo, la preparación contempla lluvias intensas, inundaciones y posibles activaciones de quebradas. Consulta el aviso de tu zona para conocer el evento concreto.</p><app-source [source]="guide()?.source"/></article><article class="panel surface-alt"><span class="label-pill">Referencia histórica · ENFEN</span><h3>Un comunicado del fenómeno tiene su propio ámbito</h3><p>{{ctx()?.['scope']}}</p><p>Este comunicado de enero de 2025 explica la fuente. Su estado histórico no describe la situación actual ni genera un aviso distrital.</p><app-source [source]="ctx()?.source"/></article></div>
+<article class="panel two-col preparation-explainer">
+  <figure class="preparation-photo">
+    <img src="/prevencion-el-nino.webp" width="960" height="540" loading="lazy"
+      alt="Ilustración de una localidad del norte peruano junto al mar, con lluvia sobre las colinas">
+    <figcaption>Imagen ilustrativa generada con IA</figcaption>
+  </figure>
+  <div>
+    <span class="card-icon"><app-icon name="rain"/></span>
+    <h3>{{ctx()?.title || 'El mar y la lluvia están conectados'}}</h3>
+    <p>{{ctx()?.['description']}}</p>
+    <p>En Trujillo, la preparación contempla lluvias intensas, inundaciones y posibles activaciones de quebradas. Consulta el aviso de tu zona para conocer el evento concreto.</p>
+    <app-source [source]="rainGuide()?.source"/>
+  </div>
+</article>
+@if(extraContext().length){
+  <div class="two-col">@for(item of extraContext();track item.id){
+    <article class="panel">
+      @if(item['historical']){<span class="label-pill">Referencia histórica</span>}
+      <h3>{{item.title}}</h3><p>{{item['description']}}</p><p>{{item['scope']}}</p>
+      <app-source [source]="item.source"/>
+    </article>
+  }</div>
+}
 <div class="section-heading"><div><p class="eyebrow">Paso a paso</p><h2>Qué hacer en cada momento</h2></div></div><app-data-state [data]="guides()"/>
 <div class="segmented" aria-label="Etapa de preparación">@for(s of [{id:'antes',label:'Antes'},{id:'durante',label:'Durante'},{id:'despues',label:'Después'}];track s.id){<button [class.selected]="stage()===s.id" [attr.aria-pressed]="stage()===s.id" (click)="stage.set(s.id)">{{s.label}}</button>}</div>
 @if(guide();as g){<article class="panel"><h3>{{g.title}}</h3><div class="guide-steps">@for(text of g['items'];track $index){<div><span class="step">{{$index+1}}</span><p>{{text}}</p></div>}</div><app-source [source]="g.source"/><div class="actions"><a class="btn-secondary" routerLink="/prevencion/mapas">Consultar planos de mi zona</a>@if(stage()==='despues'){<a class="btn-secondary" routerLink="/prevencion/salud">Dónde atenderme</a>}</div></article>}
-<article class="panel family-plan" id="family-plan"><div class="section-heading"><div><p class="eyebrow">Tres acuerdos, un primer paso</p><h2>Mi plan familiar</h2></div><strong class="progress-count">{{count()}} de 3 acuerdos</strong></div><p>Conversemos en casa y marquemos cada acuerdo cuando esté listo.</p><div class="progress" role="progressbar" aria-label="Acuerdos familiares" [attr.aria-valuenow]="count()" aria-valuemin="0" aria-valuemax="3"><div [style.width.%]="count()/3*100"></div></div>@for(text of plan()?.['items'];track $index){<label class="check-row"><input type="checkbox" [checked]="!!marks.plan()['agreement-'+$index]" (change)="marks.toggle('plan','agreement-'+$index)"><span>{{text}}</span><small>{{marks.plan()['agreement-'+$index]?'Preparado':'Pendiente'}}</small></label>}<p class="privacy"><app-icon name="lock"/> Solo guardamos las marcas en este navegador. Sin nombres, teléfonos ni domicilios.</p>@if(marks.warning()){<app-notice [warn]="true">El navegador impide guardar. Las marcas durarán durante esta sesión.</app-notice>}<app-source [source]="plan()?.source"/><a class="btn-primary" routerLink="/prevencion/mochila"><app-icon name="bag"/> Continuar con mi mochila</a></article>
+@if(extraGuides().length){
+  <h2>Más guías de preparación</h2>
+  <div class="two-col">@for(item of extraGuides();track item.id){
+    <article class="panel">
+      <h3>{{item.title}}</h3><ul class="prevention-list">@for(step of item['items'];track $index){<li>{{step}}</li>}</ul>
+      <app-source [source]="item.source"/>
+    </article>
+  }</div>
+}
+<article class="panel family-plan" id="family-plan" tabindex="-1" aria-label="Mi plan familiar"><div class="section-heading"><div><p class="eyebrow">Tres acuerdos, un primer paso</p><h2>{{plan()?.title || 'Mi plan familiar'}}</h2></div><strong class="progress-count" role="status">{{count()}} de 3 acuerdos</strong></div><p>Conversemos en casa y marquemos cada acuerdo cuando esté listo.</p><div class="progress" role="progressbar" aria-label="Acuerdos familiares" [attr.aria-valuenow]="count()" aria-valuemin="0" aria-valuemax="3"><div [style.width.%]="count()/3*100"></div></div>@for(text of plan()?.['items'];track $index){<label class="check-row"><input type="checkbox" [checked]="!!marks.plan()['agreement-'+$index]" (change)="marks.toggle('plan','agreement-'+$index)"><span>{{text}}</span><small>{{marks.plan()['agreement-'+$index]?'Preparado':'Pendiente'}}</small></label>}@if(count()===3){<p class="plan-complete" role="status"><app-icon name="shield"/> Los tres acuerdos están listos. Continúa con tu mochila y revísalos con tu familia.</p>}<p class="privacy"><app-icon name="lock"/> Solo guardamos las marcas en este navegador. Sin nombres, teléfonos ni domicilios.</p>@if(marks.warning()){<app-notice [warn]="true">El navegador impide guardar. Las marcas durarán durante esta sesión.</app-notice>}<app-source [source]="plan()?.source"/><a class="btn-primary" routerLink="/prevencion/mochila"><app-icon name="bag"/> Continuar con mi mochila</a></article>

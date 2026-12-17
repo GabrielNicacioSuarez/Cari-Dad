@@ -23,7 +23,8 @@
       "items": [
         "Consulta los planos de tu sector y el plan de la autoridad local. Identifica zonas seguras y puntos de encuentro.",
         "Revisa techos y desagües con anticipación y sin exponerte al peligro. Evita acumular residuos en cauces.",
-        "Prepara tu mochila y acuerda quién ayudará a niñas, niños, personas mayores y personas con discapacidad."
+        "Prepara tu mochila y acuerda quién ayudará a niñas, niños, personas mayores y personas con discapacidad.",
+        "Ensaya con tu familia cómo salir y dónde reunirse. Deja la mochila cerca de la salida, en un lugar seguro y accesible."
       ],
       "source": {
         "entity": "INDECI",
@@ -40,7 +41,8 @@
       "items": [
         "Sigue las indicaciones actuales de la autoridad y consulta los avisos oficiales de tu zona.",
         "Aléjate de cauces y quebradas. No cruces zonas inundadas, ni a pie ni en un vehículo.",
-        "Ante un aumento repentino del agua o un ruido fuerte en la quebrada, dirígete a la zona segura siguiendo el plan local."
+        "Ante un aumento repentino del agua o un ruido fuerte en la quebrada, dirígete a la zona segura siguiendo el plan local.",
+        "Si la autoridad indica evacuar, sigue la ruta indicada y lleva tu mochila si la tienes al alcance."
       ],
       "source": {
         "entity": "INDECI",
@@ -57,7 +59,8 @@
       "items": [
         "Regresa únicamente cuando la autoridad indique que es seguro hacerlo.",
         "Evita cables caídos y estructuras dañadas. Mantén a tu familia lejos del agua contaminada.",
-        "Elimina el agua acumulada en recipientes y consulta la orientación de salud si aparecen síntomas."
+        "Elimina el agua acumulada en recipientes y consulta la orientación de salud si aparecen síntomas.",
+        "Mantén despejados los accesos y reporta los daños por los canales indicados por la autoridad local."
       ],
       "source": {
         "entity": "PCM",
@@ -98,6 +101,51 @@
         "period": "Orientación permanente",
         "reviewed": "2026-12-11"
       }
+    },
+    {
+      "id": "salud-orientacion",
+      "title": "Habla con un orientador",
+      "topic": "salud",
+      "items": [
+        "La Línea 113 del MINSA ofrece orientación gratuita todo el día. Puedes preguntar por servicios de salud y prevención del dengue."
+      ],
+      "source": {
+        "entity": "MINSA",
+        "title": "Información de la Línea 113 en Gob.pe",
+        "url": "https://www.gob.pe/555-linea-113-salud-recibir-orientacion-e-informacion-en-salud",
+        "reviewed": "2026-12-17",
+        "period": "Orientación oficial"
+      }
+    },
+    {
+      "id": "salud-consulta",
+      "title": "Qué contar en la consulta",
+      "topic": "salud",
+      "items": [
+        "Si sospechas dengue, busca evaluación en un establecimiento de salud. Lleva tu DNI si lo tienes a mano y explica qué síntomas tienes y cuándo empezaron."
+      ],
+      "source": {
+        "entity": "MINSA",
+        "title": "Cómo solicitar atención por sospecha de dengue",
+        "url": "https://www.gob.pe/63165-solicitar-atencion-por-sospecha-de-dengue-en-establecimientos-de-salud-en-el-peru",
+        "reviewed": "2026-12-17",
+        "period": "Orientación oficial"
+      }
+    },
+    {
+      "id": "salud-directorio",
+      "title": "Consulta fuera de Trujillo",
+      "topic": "salud",
+      "items": [
+        "Busca establecimientos de otras zonas del Perú en el registro de SUSALUD. Para una consulta programada, confirma por teléfono el horario y el servicio que necesitas."
+      ],
+      "source": {
+        "entity": "SUSALUD",
+        "title": "Abrir directorio nacional",
+        "url": "https://www.gob.pe/establecimientosdesalud",
+        "reviewed": "2026-12-17",
+        "period": "Orientación oficial"
+      }
     }
   ],
   "mochila": [
@@ -111,10 +159,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Elige envases sellados y fáciles de transportar. Revisa la fecha de vencimiento."
     },
     {
       "id": "alimentos",
@@ -126,10 +175,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Prioriza alimentos que puedas consumir sin cocinar. Si eliges latas sin apertura fácil, incluye un abrelatas."
     },
     {
       "id": "botiquin",
@@ -141,10 +191,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Revisa el estado y el vencimiento del material. Incluye únicamente la medicación indicada para tu familia."
     },
     {
       "id": "higiene",
@@ -156,10 +207,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Separa el jabón, las toallas y el papel de los alimentos y documentos."
     },
     {
       "id": "linterna",
@@ -171,10 +223,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Prueba la linterna antes de guardarla y deja las pilas de repuesto juntas."
     },
     {
       "id": "radio",
@@ -186,10 +239,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Comprueba que funciona con pilas y acuerda con tu familia cómo buscar las indicaciones oficiales."
     },
     {
       "id": "silbato",
@@ -201,10 +255,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Guárdalo en un bolsillo exterior o en otro lugar de fácil acceso."
     },
     {
       "id": "manta",
@@ -216,10 +271,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Elige prendas que puedas cargar y protégelas de la humedad."
     },
     {
       "id": "documentos",
@@ -231,10 +287,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Guarda las copias en una bolsa con cierre para mantenerlas secas."
     },
     {
       "id": "necesidades",
@@ -246,10 +303,11 @@
       "source": {
         "entity": "INDECI",
         "title": "Combo de la Supervivencia",
-        "url": "https://bvpad.indeci.gob.pe/doc/folletos/combo_supervivencia.pdf",
-        "period": "Folleto · sin fecha visible",
-        "reviewed": "2026-12-11"
-      }
+        "url": "https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia",
+        "period": "Campaña de INDECI",
+        "reviewed": "2026-12-17"
+      },
+      "tip": "Revisa qué necesita cada persona. Considera pañales, lentes u otros artículos de uso diario."
     }
   ],
   "avisos": [
@@ -335,13 +393,15 @@
         "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/biblioteca/6188_plan-de-prevencion-y-reduccion-del-riesgo-de-desastres-de-la-provincia-de-trujillo.pdf#page=69",
         "period": "Julio de 2017",
         "reviewed": "2026-12-11"
-      }
+      },
+      "imageAlt": "Plano 23 de inundación pluvial del área de influencia de Trujillo, 2017. Riesgo medio en amarillo y alto en naranja.",
+      "authorityUrl": "https://www.gob.pe/munitrujillo"
     },
     {
       "id": "san-idelfonso-2015",
       "title": "Rutas de evacuación y zonas de refugio: San Idelfonso",
       "type": "evacuacion",
-      "scope": "Quebrada San Idelfonso, sector El Porvenir. Consultar el perímetro del plano.",
+      "scope": "Quebrada San Idelfonso, distrito de El Porvenir, provincia de Trujillo, La Libertad. El plano cubre el sector delimitado por la ANA.",
       "scopes": [
         "130102"
       ],
@@ -357,15 +417,15 @@
         },
         {
           "label": "Zona segura histórica",
-          "color": "#27814b"
+          "color": "#55b918"
         },
         {
           "label": "Poblados vulnerables",
-          "color": "#7fa742"
+          "color": "#6ddd2a"
         },
         {
           "label": "Puntos críticos",
-          "color": "#d53030"
+          "color": "#ea1111"
         },
         {
           "label": "Capital distrital",
@@ -380,14 +440,17 @@
           "color": "#d98529"
         }
       ],
-      "note": "Referencia histórica. Aplicabilidad actual sin confirmar. No se muestran rutas operativas; consulta las indicaciones de la autoridad local.",
+      "note": "La vigencia de las rutas y zonas de refugio de 2015 requiere confirmación de la autoridad local.",
       "source": {
         "entity": "ANA",
         "title": "Mapa de rutas de evacuación y zonas seguras de refugio · mapa 08",
         "url": "https://sigrid.cenepred.gob.pe/docs/PARA%20PUBLICAR/ANA/08_PV10SANIDELFONSO.pdf",
         "period": "Setiembre de 2015",
         "reviewed": "2026-12-11"
-      }
+      },
+      "image": "/plano-san-idelfonso-2015.webp",
+      "imageAlt": "Mapa 08 de la ANA, setiembre de 2015. Las flechas rojas indican recorridos históricos y los recuadros verdes identifican las zonas de refugio de ese estudio.",
+      "authorityUrl": "https://www.gob.pe/institucion/munielporvenir-lalibertad/institucional"
     }
   ],
   "centros": [
@@ -412,6 +475,234 @@
     }
   ],
   "cortes": [
+    {
+      "id": "cdc-2026-se48-peru",
+      "title": "Perú · acumulado de 2026 hasta la semana 48",
+      "year": 2026,
+      "week": 48,
+      "date": "2026-12-05",
+      "updated": "2026-12-11",
+      "classification": "Casos acumulados confirmados y probables",
+      "test": false,
+      "national": true,
+      "scopes": [
+        "1301",
+        "2001"
+      ],
+      "source": {
+        "entity": "CDC Perú · MINSA",
+        "title": "Sala situacional de enfermedades metaxénicas · Tabla de casos según años",
+        "url": "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/",
+        "reviewed": "2026-12-17",
+        "period": "Acumulado hasta el 5 de diciembre de 2026 (SE 48). Actualizado por CDC el 11 de diciembre."
+      },
+      "departments": {
+        "01": 3726,
+        "02": 6303,
+        "03": 13,
+        "04": 10,
+        "05": 93,
+        "06": 1335,
+        "07": 938,
+        "08": 951,
+        "09": 0,
+        "10": 2227,
+        "11": 1370,
+        "12": 2951,
+        "13": 31662,
+        "14": 27139,
+        "15": 18386,
+        "16": 6116,
+        "17": 3975,
+        "18": 1,
+        "19": 1538,
+        "20": 24785,
+        "21": 66,
+        "22": 12009,
+        "23": 0,
+        "24": 3774,
+        "25": 5507
+      },
+      "provinces": {
+        "1301": 22031,
+        "1302": 1057,
+        "1303": 2,
+        "1304": 1945,
+        "1305": 0,
+        "1306": 49,
+        "1307": 2177,
+        "1308": 40,
+        "1309": 14,
+        "1310": 1,
+        "1311": 46,
+        "1312": 4300,
+        "2001": 13019
+      },
+      "rows": [
+        {
+          "ubigeo": "130101",
+          "cases": 4518
+        },
+        {
+          "ubigeo": "130102",
+          "cases": 3748
+        },
+        {
+          "ubigeo": "130103",
+          "cases": 3570
+        },
+        {
+          "ubigeo": "130104",
+          "cases": 1047
+        },
+        {
+          "ubigeo": "130105",
+          "cases": 4729
+        },
+        {
+          "ubigeo": "130106",
+          "cases": 951
+        },
+        {
+          "ubigeo": "130107",
+          "cases": 451
+        },
+        {
+          "ubigeo": "130108",
+          "cases": 10
+        },
+        {
+          "ubigeo": "130109",
+          "cases": 481
+        },
+        {
+          "ubigeo": "130110",
+          "cases": 23
+        },
+        {
+          "ubigeo": "130111",
+          "cases": 357
+        },
+        {
+          "ubigeo": "130112",
+          "cases": 2146
+        },
+        {
+          "ubigeo": "200101",
+          "cases": 1839
+        },
+        {
+          "ubigeo": "200104",
+          "cases": 2593
+        },
+        {
+          "ubigeo": "200105",
+          "cases": 843
+        },
+        {
+          "ubigeo": "200107",
+          "cases": 442
+        },
+        {
+          "ubigeo": "200108",
+          "cases": 38
+        },
+        {
+          "ubigeo": "200109",
+          "cases": 903
+        },
+        {
+          "ubigeo": "200110",
+          "cases": 232
+        },
+        {
+          "ubigeo": "200111",
+          "cases": 299
+        },
+        {
+          "ubigeo": "200114",
+          "cases": 3598
+        },
+        {
+          "ubigeo": "200115",
+          "cases": 2232
+        }
+      ]
+    },
+    {
+      "id": "cdc-2026-se47-trujillo",
+      "title": "Semana 47 de 2026 · provincia de Trujillo",
+      "year": 2026,
+      "week": 47,
+      "date": "2026-11-28",
+      "classification": "Casos reportados (confirmados y probables)",
+      "test": false,
+      "scopes": [
+        "1301"
+      ],
+      "source": {
+        "entity": "CDC Perú · MINSA",
+        "title": "Sala de situación de dengue, La Libertad, página 59",
+        "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE47/dengue.pdf#page=59",
+        "period": "Semana epidemiológica 47 · del 22 al 28 de noviembre de 2026",
+        "reviewed": "2026-12-17"
+      },
+      "rows": [
+        {
+          "ubigeo": "130101",
+          "cases": 195
+        },
+        {
+          "ubigeo": "130102",
+          "cases": 42
+        },
+        {
+          "ubigeo": "130103",
+          "cases": 108
+        },
+        {
+          "ubigeo": "130104",
+          "cases": 57
+        },
+        {
+          "ubigeo": "130105",
+          "cases": 198
+        },
+        {
+          "ubigeo": "130106",
+          "cases": 13
+        },
+        {
+          "ubigeo": "130107",
+          "cases": null,
+          "reason": "El informe no desglosa este distrito"
+        },
+        {
+          "ubigeo": "130108",
+          "cases": null,
+          "reason": "El informe no desglosa este distrito"
+        },
+        {
+          "ubigeo": "130109",
+          "cases": null,
+          "reason": "El informe no desglosa este distrito"
+        },
+        {
+          "ubigeo": "130110",
+          "cases": null,
+          "reason": "El informe no desglosa este distrito"
+        },
+        {
+          "ubigeo": "130111",
+          "cases": null,
+          "reason": "El informe no desglosa este distrito"
+        },
+        {
+          "ubigeo": "130112",
+          "cases": 54
+        }
+      ]
+    },
     {
       "id": "prueba-2025-01",
       "title": "Escenario de prueba · semana 01 de 2025",

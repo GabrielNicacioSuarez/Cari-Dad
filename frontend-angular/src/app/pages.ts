@@ -2,33 +2,100 @@ import {Component,computed,effect,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {Api,Item,Marks,ZoneStore,limaDate,mapsUrl,slot} from './core/api';
-import {DataState,Empty,Icon,Notice,SourceBlock,Weather} from './shared/ui';
-import {GeoMap} from './shared/geo-map';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {exhaustMap, timer} from 'rxjs';
+import {Api,Item,Marks,ZoneStore,limaDate,slot} from './core/api';
+import {DataState,Empty,Icon,Notice,SourceBlock} from './shared/ui';
+import {DENGUE_CASE_BANDS, GeoMap} from './shared/geo-map';
+import {ZonePicker} from './shared/zone-picker';
 const UI=[CommonModule,FormsModule,RouterLink,DataState,Empty,Icon,Notice,SourceBlock];
 
-@Component({selector:'app-preparation',imports:[...UI,Weather],templateUrl:'./pages/preparation.html'})
+@Component({selector:'app-preparation',imports:UI,templateUrl:'./pages/preparation.html'})
 export class Preparation {
   api=inject(Api);marks=inject(Marks);guides=slot();context=slot();stage=signal('antes');
-  guide=computed(()=>this.guides().rows.find(x=>x.id===this.stage()));plan=computed(()=>this.guides().rows.find(x=>x.id==='plan'));ctx=computed(()=>this.context().rows[0]);
+  rainGuide=computed(()=>this.guides().rows.find(x=>x.id==='antes'));
+  guide=computed(()=>this.guides().rows.find(x=>x.id===this.stage()));plan=computed(()=>this.guides().rows.find(x=>x.id==='plan'));ctx=computed(()=>this.context().rows.find(row=>row.id==='enfen-01-2025'));
+  extraContext=computed(()=>this.context().rows.filter(row=>row.id!=='enfen-01-2025'));
+  extraGuides=computed(()=>this.guides().rows.filter(row=>row['topic']==='preparacion' &&
+    !['antes','durante','despues','plan'].includes(row.id)));
   count=computed(()=>[0,1,2].filter(i=>this.marks.plan()['agreement-'+i]).length);
   constructor(){this.api.load(this.guides,'guias');this.api.load(this.context,'contexto')}
-  goPlan(){document.getElementById('family-plan')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  goPlan(){const plan=document.getElementById('family-plan');plan?.focus({preventScroll:true});plan?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
-@Component({selector:'app-alerts',imports:UI,templateUrl:'./pages/alerts.html'})
+@Component({selector:'app-alerts',imports:[...UI,ZonePicker],templateUrl:'./pages/alerts.html'})
 export class Alerts {
-  api=inject(Api);zone=inject(ZoneStore);data=slot();tab=signal('actual');date=limaDate;
-  historic=computed(()=>this.data().rows.filter(a=>a['historical']||['Vencido','Retirado'].includes(a['status'])));
-  current=computed(()=>this.data().rows.filter(a=>!a['historical']&&!['Vencido','Retirado'].includes(a['status'])));
-  rows=computed(()=>this.tab()==='historial'?this.historic():this.current());
-  constructor(){effect(()=>{this.zone.zone();this.refresh()})}
-  refresh(){this.api.load(this.data,'avisos?ubigeo='+this.zone.code())}
+  readonly api = inject(Api);
+  readonly zone = inject(ZoneStore);
+  readonly data = slot();
+  readonly date = limaDate;
+  readonly enfen = slot();
+  readonly enfenUnverified = computed(() => this.enfen().cached || this.enfen()['state'] !== 'success');
+  private readonly areaCode = computed(() => this.zone.zone().prov || this.zone.zone().dep);
+  readonly current = computed(() => this.data().rows.filter(a => !a['historical'] &&
+    ['Vigente', 'Próximo'].includes(a['status']))
+    .sort((a, b) => String(b['issued'] ?? '').localeCompare(String(a['issued'] ?? '')) ||
+      Number(b['number'] ?? 0) - Number(a['number'] ?? 0))
+    .slice(0, 6));
+
+  constructor() {
+    effect(() => this.api.load(this.data, 'avisos?' + new URLSearchParams({ubigeo: this.areaCode()})));
+    timer(0, 60_000).pipe(
+      exhaustMap(() => this.api.request('enfen').catch(() => ({...this.enfen(), loading: false, state: 'error'}))),
+      takeUntilDestroyed()
+    ).subscribe(data => this.enfen.set(data));
+  }
+
+  scopeSummary(alert: Item) {
+    const zone = this.zone.zone();
+    if (zone.prov && zone.provName) return 'Incluye sectores de la provincia de ' + zone.provName + '.';
+    if (zone.dep && zone.depName) return 'Incluye sectores de ' + zone.depName + '.';
+    const provinces = new Set<string>();
+    for (const code of alert['scopes'] ?? []) {
+      if (/^\d{4}(\d{2})?$/.test(code)) provinces.add(code.slice(0, 4));
+    }
+    if (provinces.size) return provinces.size === 1 ? 'Incluye sectores de una provincia.'
+      : 'Incluye sectores de ' + provinces.size + ' provincias.';
+    return 'Consulta el ámbito para saber qué zonas incluye.';
+  }
+
+  eventIcon(alert: Item) {
+    if (/precipit|lluvi|lloviz|tormenta/i.test(alert.title)) return 'rain';
+    if (/temperatura|calor|radiaci/i.test(alert.title)) return 'sun';
+    if (/viento/i.test(alert.title)) return 'wind';
+    return 'bell';
+  }
 }
-@Component({selector:'app-maps',imports:[...UI,GeoMap],templateUrl:'./pages/maps.html'})
+@Component({selector:'app-maps',imports:[...UI,GeoMap,ZonePicker],templateUrl:'./pages/maps.html'})
 export class Maps {
-  api=inject(Api);zone=inject(ZoneStore);data=slot();geo=slot();type=signal('inundacion');view=signal('map');selected=signal('');
-  layer=computed(()=>this.data().rows.find(a=>a.id===this.selected())||this.data().rows[0]);
-  constructor(){this.api.load(this.geo,'geometria');effect(()=>{const type=this.type(),z=this.zone.zone();this.selected.set('');this.api.load(this.data,`mapas?tipo=${type}&ubigeo=${z.dist||z.prov||z.dep}`)})}
+  readonly api = inject(Api);
+  readonly zone = inject(ZoneStore);
+  readonly data = slot();
+  readonly geo = slot();
+  readonly type = signal<'inundacion' | 'evacuacion'>('inundacion');
+  readonly selected = signal('');
+  readonly plans = computed(() => this.data().rows.filter(plan => plan['type'] === this.type()));
+  readonly layer = computed(() => this.plans().find(plan => plan.id === this.selected()) ?? this.plans()[0]);
+  private readonly zoneCode = computed(() => this.zone.code());
+
+  constructor() {
+    this.api.load(this.geo, 'geometria');
+    effect(() => {
+      this.selected.set('');
+      this.api.load(this.data, 'mapas?' + new URLSearchParams({ ubigeo: this.zoneCode() }));
+    });
+    effect(() => {
+      for (const plan of this.data().rows) {
+        if (plan['image']) new Image().src = plan['image'];
+      }
+    });
+  }
+
+  selectType(type: 'inundacion' | 'evacuacion') {
+    if (type === this.type()) return;
+    this.selected.set('');
+    this.type.set(type);
+  }
+
   operational(a:Item|undefined){return !!(a&&a['type']==='evacuacion'&&a['applicabilityConfirmed']===true&&a['geojson']?.features?.length)}
 }
 @Component({selector:'app-backpack',imports:UI,templateUrl:'./pages/backpack.html'})
@@ -37,23 +104,112 @@ export class Backpack {
   categories=computed(()=>[...new Set(this.data().rows.map(a=>a['category']))]);
   count=computed(()=>this.data().rows.filter(a=>this.marks.bag()[a.id]).length);
   filtered=computed(()=>this.data().rows.filter(a=>(!this.category()||a['category']===this.category())&&(!this.pending()||!this.marks.bag()[a.id])));
+  readonly photoIds = new Set(["agua", "alimentos", "botiquin", "higiene", "linterna", "radio", "silbato", "manta", "documentos", "necesidades"]);
   constructor(){this.api.load(this.data,'mochila')}
   icon(a:Item){return ({Droplets:'water',Utensils:'food',Cross:'cross',Bath:'water',Flashlight:'light',Radio:'radio',Volume2:'bell',Shirt:'shirt',Files:'file',Accessibility:'heart'} as Record<string,string>)[a['icon']]||'bag'}
 }
 @Component({selector:'app-centers',imports:UI,templateUrl:'./pages/centers.html'})
 export class Centers {
-  api=inject(Api);zone=inject(ZoneStore);data=slot();mapsUrl=mapsUrl;
-  constructor(){effect(()=>{this.zone.zone();this.api.load(this.data,'centros?ubigeo='+this.zone.code())})}
-  boticas(){const z=this.zone.zone(),names=z.label.split(' / ');return mapsUrl('boticas '+(z.distName||names.at(-1))+', '+(z.provName||names.at(-2))+', Perú')}
+  readonly guidePhotos = new Set(['salud-consulta', 'salud-directorio', 'salud-orientacion']);
+  api=inject(Api);guides=slot();
+  healthGuides=computed(()=>this.guides().rows.filter(row=>row['topic']==='salud'));
+  constructor(){this.api.load(this.guides,'guias')}
 }
-@Component({selector:'app-dengue',imports:[...UI,GeoMap],templateUrl:'./pages/dengue.html'})
+@Component({selector:'app-dengue',imports:[...UI,GeoMap,ZonePicker],templateUrl:'./pages/dengue.html'})
 export class Dengue {
-  api=inject(Api);zone=inject(ZoneStore);data=slot();guides=slot();geo=slot();territories=slot();cuts=slot();cut=signal('prueba-2025-01');selected=signal('');
-  guide=computed(()=>this.guides().rows.find(a=>a.id==='dengue'));filtered=computed(()=>this.data().rows.filter(r=>!this.selected()||r['ubigeo']===this.selected()));
-  constructor(){this.api.load(this.guides,'guias');this.api.load(this.geo,'geometria');this.api.load(this.cuts,'cortes');effect(()=>{const z=this.zone.zone(),cut=this.cut();this.selected.set('');if(z.prov){this.api.load(this.data,`dengue?provincia=${z.prov}&ubigeo=${z.dist}&anio=2025&semana=1&corte=${cut}`);this.api.load(this.territories,`territorios?departamento=${z.dep}&provincia=${z.prov}`)}else this.data.set({rows:[]})})}
-  districtName(code:string){return this.territories()['districts']?.find((d:any)=>d.code===code)?.name||'Distrito del piloto'}
-  missingGeometry(){return this.geo()['features']&&this.data().rows.some(r=>!this.geo()['features'].some((f:any)=>f.properties.IDDIST===r['ubigeo']))}
-  attend(){window.dispatchEvent(new CustomEvent('m2-attend'))}
+  readonly api = inject(Api);
+  readonly zone = inject(ZoneStore);
+  readonly data = slot();
+  readonly guides = slot();
+  readonly geo = slot();
+  readonly territories = slot();
+  readonly cuts = slot();
+  readonly cutId = signal('');
+  readonly selected = signal('');
+  readonly guide = computed(() => this.guides().rows.find(a => a.id === 'dengue'));
+  readonly extraGuides = computed(() => this.guides().rows.filter(a => a.id !== 'dengue' && a['topic'] === 'dengue'));
+  readonly officialCuts = computed(() => this.cuts().rows.filter(cut => cut['test'] === false)
+    .sort((a, b) => b['year'] - a['year'] || b['week'] - a['week']));
+  readonly cut = computed(() => this.officialCuts().find(cut => cut.id === this.cutId()) ?? this.officialCuts()[0]);
+  readonly isNationalCut = computed(() => this.cut()?.['national'] === true);
+  readonly province = computed(() => {
+    const zone = this.zone.zone();
+    return zone.prov || (!this.isNationalCut() && (!zone.dep || zone.dep === '13') ? '1301' : '');
+  });
+  readonly districtCoverage = computed(() => this.cut()?.['scopes']?.includes(this.province()) === true);
+  readonly level = computed(() => {
+    if (!this.isNationalCut() || this.districtCoverage()) return 'distritos';
+    const {dep, prov} = this.zone.zone();
+    const provinces = this.cut()?.['provinces'] ?? {};
+    return prov in provinces || (!prov && dep === '13') ? 'provincias' : 'departamentos';
+  });
+  readonly broaderCoverage = computed(() => {
+    const {prov, dist} = this.zone.zone();
+    return this.isNationalCut() && !this.districtCoverage() && (!!dist || !!prov && this.level() === 'departamentos');
+  });
+  readonly mapRows = computed(() => {
+    const level = this.level();
+    if (level === 'distritos') return this.districtCoverage() ? this.data().rows : [];
+    const {dep, prov} = this.zone.zone();
+    const counts = this.cut()?.[level === 'provincias' ? 'provinces' : 'departments'] ?? {};
+    const scope = level === 'provincias' ? prov || dep : dep;
+    return Object.entries(counts).filter(([code]) => code.startsWith(scope))
+      .map(([code, cases]) => ({ubigeo: code, cases}));
+  });
+  readonly filtered = computed(() => this.mapRows().filter(row => !this.selected() || row['ubigeo'] === this.selected()));
+  readonly geometryLevel = computed(() => this.isNationalCut() ? this.level() : 'trujillo');
+  readonly mapGeometry = computed(() => {
+    const geometry = this.geo();
+    const codes = new Set(this.mapRows().map(row => row['ubigeo']));
+    return {...geometry, features: geometry['features']?.filter((feature: any) => codes.has(feature.properties.IDDIST)) ?? []};
+  });
+  readonly missingGeometry = computed(() => {
+    const codes = new Set(this.mapGeometry().features.map((feature: any) => feature.properties.IDDIST));
+    return !this.geo().loading && this.mapRows().some(row => row['cases'] != null && !codes.has(row['ubigeo']));
+  });
+  readonly tableLoading = computed(() => this.level() === 'distritos' && this.districtCoverage() && this.data().loading);
+  readonly legend = computed(() => {
+    const bands = DENGUE_CASE_BANDS;
+    if (!this.isNationalCut()) return bands;
+    if (this.level() === 'departamentos') {
+      return [bands[0], {...bands[1], max: 999, label: '1 a 999'},
+        {...bands[2], max: 9999, label: '1.000 a 9.999'}, {...bands[3], label: '10.000 o más'}, bands[4]];
+    }
+    return [bands[0], {...bands[1], max: 99, label: '1 a 99'},
+      {...bands[2], max: 999, label: '100 a 999'}, {...bands[3], label: '1.000 o más'}, bands[4]];
+  });
+
+  constructor() {
+    this.api.load(this.guides, 'guias');
+    this.api.load(this.cuts, 'cortes');
+    effect(() => this.api.load(this.geo, 'geometria?nivel=' + this.geometryLevel()));
+    effect(() => {
+      const cut = this.cut();
+      const province = this.province();
+      const {dep, dist} = this.zone.zone();
+      this.selected.set('');
+      const territoryParams = new URLSearchParams({departamento: dep || province.slice(0, 2), provincia: province});
+      this.api.load(this.territories, 'territorios?' + territoryParams);
+      if (!cut || !this.districtCoverage()) return;
+      this.api.load(this.data, 'dengue?' + new URLSearchParams({
+        provincia: province, ubigeo: dist, anio: String(cut['year']),
+        semana: String(cut['week']), corte: cut.id
+      }));
+    });
+  }
+
+  areaName(code: string) {
+    const key = code.length === 2 ? 'departments' : code.length === 4 ? 'provinces' : 'districts';
+    return this.territories()[key]?.find((area: any) => area.code === code)?.name ?? code;
+  }
+
 }
-@Component({selector:'app-health',imports:[...UI,Centers,Dengue],template:`<div class="page-title"><p class="badge"><app-icon name="heart"/> Cuidarnos también es prevenir</p><h1>Salud para <span>tu familia.</span></h1><p class="lead">Encuentra atención y conoce cómo prevenir el dengue.</p></div><div class="segmented health-tabs" aria-label="Secciones de salud"><button [class.selected]="tab()==='centros'" [attr.aria-pressed]="tab()==='centros'" (click)="tab.set('centros')"><app-icon name="cross"/> Dónde atenderme</button><button [class.selected]="tab()==='dengue'" [attr.aria-pressed]="tab()==='dengue'" (click)="tab.set('dengue')"><app-icon name="shield"/> Prevención y mapa de dengue</button></div>@if(tab()==='centros'){<app-centers/>}@else{<app-dengue/>}` ,host:{'(window:m2-attend)':'tab.set("centros")'}})
-export class Health {tab=signal('centros')}
+
+@Component({
+  selector: 'app-health',
+  imports: [...UI, Centers, Dengue],
+  templateUrl: './pages/health.html'
+})
+export class Health {
+  tab = signal<'guia' | 'dengue'>('guia');
+}

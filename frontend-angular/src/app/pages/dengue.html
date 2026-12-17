@@ -1,5 +1,76 @@
-<article class="panel"><h2>Prevención del dengue</h2><ul class="prevention-list">@for(t of guide()?.['items'];track $index){<li>{{t}}</li>}</ul><app-notice [warn]="true">Esta guía es informativa. Ante signos de alarma, busca atención médica inmediata.</app-notice><app-source [source]="guide()?.source"/><button class="btn-secondary" (click)="attend()">Dónde atenderme</button></article><div class="section-heading"><h2>Mapa y tabla de dengue</h2><span class="label-pill test">Datos de prueba</span></div><app-notice [warn]="true">Los conteos de este avance son sintéticos para las pruebas P01 y P02. No describen la situación epidemiológica del Perú. La importación de un corte oficial CDC sigue pendiente.</app-notice>
-<label for="cut">Periodo y cobertura de la demostración</label><select id="cut" [ngModel]="cut()" (ngModelChange)="cut.set($event)"><option value="prueba-2025-01">2025 · semana 01 · cobertura completa (prueba)</option><option value="prueba-incompleta">2025 · semana 01 · cobertura incompleta (prueba)</option></select>
-@if(!zone.zone().prov){<app-empty>Selecciona una provincia. La demostración de dengue está disponible en Trujillo.</app-empty>}@else{<app-data-state [data]="data()"/>@if(!data().loading&&!data().error&&!data().rows.length){<app-empty>Sin datos revisados de dengue para esta provincia y periodo.</app-empty>}}
-@if(data().rows.length){<div class="panel stats"><div><span>Total provincial · mismo periodo</span><strong>{{data()['total']??'No disponible'}}</strong></div><div><span>Clasificación y fecha de corte</span><strong>C · confirmados simulados</strong><span>Semana 01 de 2025 · corte 10/01/2025</span></div></div>@if(!data()['complete']){<app-notice [warn]="true">Porcentaje no disponible: la cobertura provincial es incompleta.</app-notice>}
-<div class="map-detail"><article class="panel map-panel"><app-geo-map [geometry]="geo()" [rows]="data().rows" [district]="zone.zone().dist" [colored]="true" (districtSelect)="selected.set($event)"/>@if(missingGeometry()){<app-notice [warn]="true">Hay distritos sin geometría en esta versión de límites. Sus valores están disponibles en la tabla; no se rellenan áreas inventadas.</app-notice>}<h3>Leyenda · casos de prueba</h3><ul class="legend">@for(l of [{color:'#e7f4ec',label:'0 casos'},{color:'#9ccbd9',label:'1–4'},{color:'#428eae',label:'5–7'},{color:'#17658c',label:'8 o más'},{color:'#aab4ba',label:'Sin dato'}];track l.label){<li><span [style.background]="l.color"></span>{{l.label}}</li>}</ul></article><article class="panel"><h3>Casos por distrito</h3>@if(selected()){<button class="link-btn" (click)="selected.set('')">Ver todos los distritos de la selección</button>}<div class="table-responsive"><table><caption>Conteos sintéticos · clasificación C · semana 01 de 2025. El porcentaje usa el total provincial antes de filtrar el distrito.</caption><thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">% provincial</th></tr></thead><tbody>@for(r of filtered();track r['ubigeo']){<tr><th scope="row">{{districtName(r['ubigeo'])}}</th><td>{{r['cases']===null?'Sin dato':r['cases']}}</td><td>{{r['percentage']==null?'No disponible':r['percentage'].toFixed(1)+' %'}}</td></tr>}</tbody></table></div><p>El porcentaje describe la distribución de casos en la provincia; no representa el riesgo individual.</p><p class="source"><strong>Origen de los valores: M2, escenario sintético P01/P02.</strong><br><a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue" target="_blank" rel="noopener">Conjunto oficial CDC para futura importación <app-icon name="external"/></a><br>Revisión: 11/12/2026 · los valores mostrados no proceden de este conjunto.</p></article></div>}
+<article class="panel"><h2>{{guide()?.title || 'Prevención del dengue'}}</h2><ul class="prevention-list">@for(t of guide()?.['items'];track $index){<li>{{t}}</li>}</ul><app-notice [warn]="true">Esta guía es informativa. Ante signos de alarma, busca atención médica inmediata.</app-notice><app-source [source]="guide()?.source"/><a class="btn-secondary" routerLink="/contactos" [queryParams]="{categoria: 'salud'}">Buscar atención en Contactos</a></article>
+@if(extraGuides().length){
+  <div class="two-col">@for(item of extraGuides();track item.id){
+    <article class="panel">
+      <h3>{{item.title}}</h3><ul class="prevention-list">@for(step of item['items'];track $index){<li>{{step}}</li>}</ul>
+      <app-source [source]="item.source"/>
+    </article>
+  }</div>
+}
+<div class="section-heading"><h2>Mapa y tabla de dengue</h2></div>
+<app-zone-picker [forDengue]="true" pilotLevel="province"/>
+<app-data-state [data]="cuts()"/>
+@if(cut(); as period){
+  <div class="panel">
+    <label for="cut">Corte oficial disponible</label>
+    <select id="cut" [ngModel]="period.id" (ngModelChange)="cutId.set($event)">
+      @for(option of officialCuts(); track option.id){<option [value]="option.id">{{option.title}}</option>}
+    </select>
+    <p><strong>{{period['classification']}}</strong> · Corte al {{period['date']?.split('-').reverse().join('/')}}.</p>
+    @if(period['national']){
+      <p>Cobertura departamental para todo el Perú. Detalle provincial de La Libertad y Piura (provincia de Piura), y distrital de las provincias de Trujillo y Piura.</p>
+    } @else {
+      <p>Casos de la semana seleccionada · provincia de Trujillo, La Libertad.</p>
+    }
+    <app-source [source]="period.source"/>
+  </div>
+  @if(level() === 'distritos' && districtCoverage()){
+    <app-data-state [data]="data()"/>
+  }
+  @if(broaderCoverage()){
+    <app-notice>Esta selección no tiene el desglose disponible en Cari-Dad. El mapa muestra el dato del territorio indicado en la tabla.</app-notice>
+  }
+  @if(!isNationalCut() && !districtCoverage()){
+    <app-empty>Este corte semanal solo contiene datos de la provincia de Trujillo.</app-empty>
+  } @else if(mapRows().length){
+    @if(!isNationalCut() && !data()['complete']){
+      <app-notice>Los distritos sin un conteo publicado aparecen como «Sin dato».</app-notice>
+    }
+    <div class="map-detail">
+      <article class="panel map-panel">
+        <h3>{{isNationalCut() ? 'Casos acumulados' : 'Casos de la semana'}}</h3>
+        @if(mapGeometry().features.length){
+          <app-geo-map [geometry]="mapGeometry()" [rows]="$any(mapRows())" [colored]="true"
+            [nationalBoundaries]="isNationalCut()" [caseBands]="legend()" (districtSelect)="selected.set($event)"/>
+          <ul class="legend" aria-label="Leyenda de casos">
+            @for(band of legend(); track band.label){<li><span [style.background]="band.color"></span>{{band.label}}</li>}
+          </ul>
+          <p class="map-caption">El color representa el conteo de casos, sin ajuste por población.</p>
+        }
+        @if(missingGeometry()){
+          <app-notice>La tabla incluye zonas cuyo límite no está disponible en el mapa.</app-notice>
+        }
+      </article>
+      <article class="panel">
+        <h3>Casos por {{level() === 'departamentos' ? 'departamento' : level() === 'provincias' ? 'provincia' : 'distrito'}}</h3>
+        @if(selected()){<button type="button" class="link-btn" (click)="selected.set('')">Ver todas las zonas de la selección</button>}
+        <div class="table-responsive">
+          <table>
+            <caption>{{isNationalCut() ? 'Acumulados hasta la SE' : 'Casos durante la SE'}} {{period['week']}} de {{period['year']}} · CDC Perú.</caption>
+            <thead><tr><th scope="col">{{level() === 'departamentos' ? 'Departamento' : level() === 'provincias' ? 'Provincia' : 'Distrito'}}</th><th scope="col">Casos</th></tr></thead>
+            <tbody>
+              @for(row of filtered(); track row['ubigeo']){
+                <tr><th scope="row">{{areaName(row['ubigeo'])}}</th><td>{{row['cases'] == null ? 'Sin dato' : (row['cases'] | number:'1.0-0')}}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  } @else if(!tableLoading() && !data().error){
+    <app-empty>No hay datos publicados para esta selección en el corte cargado.</app-empty>
+  }
+} @else if(!cuts().loading && !cuts().error){
+  <app-empty>El servidor aún no tiene un corte oficial cargado.</app-empty>
+}
+<p class="source"><a href="https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/" target="_blank" rel="noopener noreferrer">Consultar el visor oficial del CDC Perú <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span></a></p>

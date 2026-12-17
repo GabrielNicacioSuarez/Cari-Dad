@@ -22,7 +22,11 @@ export class ZoneStore {
   department(code:string,name:string){this.set({dep:code,prov:'',dist:'',label:'',depName:code?name:''})}
   province(code:string,name:string){this.set({...this.zone(),prov:code,dist:'',provName:code?name:'',distName:''})}
   district(code:string,name:string){this.set({...this.zone(),dist:code,distName:code?name:''})}
-  pilot(){this.set({dep:'13',prov:'1301',dist:'130101',depName:'LA LIBERTAD',provName:'TRUJILLO',distName:'TRUJILLO',label:''})}
+  pilot(level: 'district' | 'province' = 'district') {
+    const district = level === 'district';
+    this.set({dep:'13',prov:'1301',dist:district ? '130101' : '',
+      depName:'LA LIBERTAD',provName:'TRUJILLO',distName:district ? 'TRUJILLO' : '',label:''});
+  }
   code(){const z=this.zone();return z.dist||z.prov||z.dep}
 }
 @Injectable({providedIn:'root'})

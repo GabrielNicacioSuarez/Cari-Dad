@@ -659,6 +659,7 @@
         <button
           type="button"
           (click)="setFilter($any(tab.id))"
+          [attr.aria-pressed]="filter() === tab.id"
           [style.background]="filter() === tab.id ? '#203c32' : '#f4f8fb'"
           [style.color]="filter() === tab.id ? '#fff' : '#1b3648'"
           style="

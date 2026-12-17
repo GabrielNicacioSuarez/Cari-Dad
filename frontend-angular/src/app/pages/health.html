@@ -1,0 +1,24 @@
+<header class="page-title">
+  <h1>Salud para <span>tu familia</span></h1>
+  <p class="lead">Encuentra orientación para pedir atención y aprende a prevenir el dengue en casa.</p>
+</header>
+
+<section class="panel health-directory" aria-labelledby="health-directory-title">
+  <span class="card-icon"><app-icon name="cross"/></span>
+  <div>
+    <h2 id="health-directory-title">¿Buscas un hospital o centro de salud?</h2>
+    <p>Consulta el mapa y los teléfonos de los establecimientos de Trujillo. Activa el GPS en Contactos para ver primero los más cercanos.</p>
+  </div>
+  <a class="btn-primary" routerLink="/contactos" [queryParams]="{categoria: 'salud'}">Ver hospitales y centros de salud</a>
+</section>
+
+<div class="segmented health-tabs" role="group" aria-label="Contenido de salud">
+  <button type="button" [class.selected]="tab()==='guia'" [attr.aria-pressed]="tab()==='guia'" (click)="tab.set('guia')">
+    <app-icon name="info"/> Guía de atención
+  </button>
+  <button type="button" [class.selected]="tab()==='dengue'" [attr.aria-pressed]="tab()==='dengue'" (click)="tab.set('dengue')">
+    <app-icon name="shield"/> Prevención y mapa de dengue
+  </button>
+</div>
+
+@if(tab()==='guia'){<app-centers/>}@else{<app-dengue/>}

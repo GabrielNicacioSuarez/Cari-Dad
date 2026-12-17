@@ -97,6 +97,11 @@ export const routes: Routes = [
     title: "Fuentes y transparencia · Cari-Dad",
   },
   {
+    path: "gestion/prevencion",
+    loadComponent: () => import("./features/admin/prevention-admin").then((m) => m.PreventionAdmin),
+    title: "Editar Prevención · Cari-Dad",
+  },
+  {
     path: "gestion",
     loadComponent: () => import("./features/admin/admin").then((m) => m.Admin),
     title: "Acceso del equipo · Cari-Dad",

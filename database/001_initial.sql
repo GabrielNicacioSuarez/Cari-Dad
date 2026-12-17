@@ -10,4 +10,12 @@ CREATE TABLE IF NOT EXISTS sincronizacion (id text PRIMARY KEY, datos jsonb NOT 
 CREATE TABLE IF NOT EXISTS cuarentena_aviso (id text PRIMARY KEY, motivo text NOT NULL, datos jsonb, revisado_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS capa_mapa (id text PRIMARY KEY, datos jsonb NOT NULL);
 CREATE TABLE IF NOT EXISTS capa_distrito (capa_id text REFERENCES capa_mapa, ubigeo char(6) REFERENCES distrito, PRIMARY KEY(capa_id,ubigeo));
+CREATE TABLE IF NOT EXISTS prevencion_edicion (
+    tipo text NOT NULL,
+    id text NOT NULL,
+    revision integer NOT NULL,
+    editor text NOT NULL,
+    actualizado timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY(tipo,id)
+);
 COMMIT;

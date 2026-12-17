@@ -1,4 +1,83 @@
-<div class="page-title"><p class="badge"><app-icon name="map"/> Conoce la cobertura de tu zona</p><h1>Inundación <span>y evacuación.</span></h1><p class="lead">Consulta estudios y planos oficiales. Cada documento conserva su año y ámbito.</p></div>
-<div class="toolbar"><div class="segmented"><button [class.selected]="type()==='inundacion'" [attr.aria-pressed]="type()==='inundacion'" (click)="type.set('inundacion')">Inundación</button><button [class.selected]="type()==='evacuacion'" [attr.aria-pressed]="type()==='evacuacion'" (click)="type.set('evacuacion')">Evacuación</button></div><div class="segmented"><button [class.selected]="view()==='map'" [attr.aria-pressed]="view()==='map'" (click)="view.set('map')">Mapa y detalle</button><button [class.selected]="view()==='list'" [attr.aria-pressed]="view()==='list'" (click)="view.set('list')">Lista</button></div></div><app-data-state [data]="data()"/>
-@if(!data().loading&&!data().error&&!data().rows.length){<app-empty>Aún no contamos con un plano oficial para esta selección. Sin cartografía publicada en el catálogo de este módulo.</app-empty>}
-@if(layer();as a){<label for="sector">Sector o estudio disponible</label><select id="sector" [ngModel]="a.id" (ngModelChange)="selected.set($event)">@for(m of data().rows;track m.id){<option [value]="m.id">{{m.title}} · {{m['year']}}</option>}</select><div [class]="view()==='map'?'map-detail':'list-detail'">@if(view()==='map'){<div class="panel map-panel">@if(a['image']){<img class="official-plan" [src]="a['image']" alt="Mapa 23 de inundación pluvial del área de influencia de Trujillo, 2017. Riesgo medio amarillo y alto naranja. Consulta el PDF para ampliar."><a [href]="$any(a.source).url" target="_blank" rel="noopener">Ampliar plano oficial en PDF <app-icon name="external"/></a>}@else{<app-geo-map [geometry]="geo()" [district]="zone.zone().dist" [vector]="operational(a)?a['geojson']:null"/><app-notice [warn]="true">{{operational(a)?'Capa oficial con aplicabilidad confirmada. Consulta la autoridad y la fecha de confirmación de la ficha.':'Solo se muestran límites distritales referenciales. Las rutas del plano de 2015 no se dibujan como rutas actuales.'}}</app-notice>}</div>}<article class="panel"><span class="label-pill">{{a['historical']?'Referencia histórica':'Aplicabilidad confirmada'}} · {{a['year']}}</span><h2>{{a.title}}</h2><p><strong>Fenómeno:</strong> {{type()==='inundacion'?'Inundación pluvial':'Inundación y huaicos'}}</p><p><strong>Ámbito:</strong> {{a['scope']}}</p><p><strong>Documento:</strong> {{a['documentDate']}} · {{a['format']}}</p><app-notice [warn]="true">{{a['note']}}</app-notice><h3>Leyenda del plano histórico</h3><ul class="legend">@for(l of a['legend'];track l.label){<li><span [style.background]="l.color"></span>{{l.label}}</li>}</ul><app-source [source]="a.source"/><a class="btn-primary" [href]="$any(a.source).url" target="_blank" rel="noopener">Abrir plano oficial <app-icon name="external"/></a><p class="spaced"><a href="https://www.gob.pe/munitrujillo" target="_blank" rel="noopener">Consultar autoridad municipal <app-icon name="external"/></a></p></article></div>}
+<section class="hero prevention-feature" aria-labelledby="maps-title">
+  <div>
+    <h1 id="maps-title">Inundación <span>y evacuación.</span></h1>
+    <p class="lead">Explora los planos oficiales de inundación y evacuación disponibles para tu zona.</p>
+    <div class="map-hero-guide">
+      <h2>Cómo leer un plano</h2>
+      <p>Elige inundación o evacuación y revisa el área, la fecha y la leyenda del plano. En una emergencia, sigue las indicaciones vigentes de tu autoridad local.</p>
+    </div>
+    <div class="hero-actions"><a class="btn-primary" href="/prevencion/mapas#consulta-planos">Ir a los planos</a></div>
+  </div>
+  <figure>
+    <img src="/prevencion-leer-plano-foto.webp" width="960" height="640"
+      alt="Una familia consulta en la mesa un plano impreso con las calles de un barrio, un río y una leyenda de colores">
+    <figcaption>Plano ficticio · foto ilustrativa generada con IA</figcaption>
+  </figure>
+</section>
+<div id="consulta-planos" tabindex="-1">
+  <app-zone-picker pilotLevel="province"/>
+</div>
+<div class="toolbar">
+  <div class="segmented">
+    <button type="button" [class.selected]="type()==='inundacion'" [attr.aria-pressed]="type()==='inundacion'" (click)="selectType('inundacion')">Inundación</button>
+    <button type="button" [class.selected]="type()==='evacuacion'" [attr.aria-pressed]="type()==='evacuacion'" (click)="selectType('evacuacion')">Evacuación</button>
+  </div>
+</div>
+<app-data-state [data]="data()"/>
+@if(!data().loading && !data().error && !plans().length){
+  <app-empty>Aún no contamos con un plano oficial de {{type()==='inundacion'?'inundación':'evacuación'}} para {{zone.zone().label}}.</app-empty>
+  @if(zone.zone().dist && zone.zone().prov){
+    <button class="btn-secondary" type="button" (click)="zone.district('', '')">Ver planos de toda la provincia</button>
+  }
+}
+@if(layer(); as a){
+  <label for="sector">Sector o estudio disponible</label>
+  <select id="sector" [ngModel]="a.id" (ngModelChange)="selected.set($event)">
+    @for(m of plans(); track m.id){
+      <option [value]="m.id">{{m.title}} · {{m['year']}}</option>
+    }
+  </select>
+  <div [class]="(a['image'] || operational(a)) ? 'map-detail' : 'list-detail'">
+    @if(a['image']){
+      <figure class="panel map-panel official-plan-preview">
+        <h2>Plano oficial{{a['historical'] ? ' histórico' : ''}} · {{a['year']}}</h2>
+        <img class="official-plan" [src]="a['image']" [alt]="a['imageAlt'] || a.title">
+        <figcaption>
+          <a [href]="$any(a.source).url" target="_blank" rel="noopener noreferrer">Ampliar el plano en su publicación oficial <app-icon name="external"/></a>
+        </figcaption>
+      </figure>
+    } @else if(operational(a)){
+      <div class="panel map-panel">
+        <h2>Capa oficial con aplicabilidad confirmada</h2>
+        <app-geo-map [geometry]="geo()" [district]="zone.zone().dist" [vector]="a['geojson']"/>
+      </div>
+    }
+    <article class="panel">
+      <h2>Datos del plano</h2>
+      <div class="table-responsive">
+        <table>
+          <caption>{{a.title}}</caption>
+          <thead><tr><th scope="col">Dato</th><th scope="col">Información del estudio</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ámbito</th><td>{{a['scope']}}</td></tr>
+            <tr><th scope="row">Tipo de plano</th><td>{{type()==='inundacion' ? 'Inundación' : 'Evacuación'}}</td></tr>
+            <tr><th scope="row">Publicación</th><td>{{a['documentDate']}} · {{a['format']}}</td></tr>
+            <tr><th scope="row">Vigencia</th><td>{{a['historical'] ? 'Referencia histórica' : operational(a) ? 'Aplicabilidad confirmada' : 'Aplicabilidad sin confirmar'}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <app-notice [warn]="true">{{a['note']}}</app-notice>
+      @if(a['legend']?.length){
+        <h3>Leyenda del plano{{a['historical'] ? ' histórico' : ''}}</h3>
+        <ul class="legend">
+          @for(l of a['legend']; track l.label){<li><span [style.background]="l.color"></span>{{l.label}}</li>}
+        </ul>
+      }
+      <app-source [source]="a.source"/>
+      <a class="btn-primary" [href]="$any(a.source).url" target="_blank" rel="noopener noreferrer">Abrir plano oficial <app-icon name="external"/></a>
+      @if(a['authorityUrl']){
+        <p class="spaced"><a [href]="a['authorityUrl']" target="_blank" rel="noopener noreferrer">Consultar autoridad municipal <app-icon name="external"/></a></p>
+      }
+    </article>
+  </div>
+}

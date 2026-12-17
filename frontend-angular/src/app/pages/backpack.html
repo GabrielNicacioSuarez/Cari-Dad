@@ -1,5 +1,36 @@
-<div class="page-title"><p class="badge"><app-icon name="bag"/> Lo esencial a mano</p><h1>Mi mochila <span>de emergencia.</span></h1><p class="lead">Reúne lo necesario y adapta la mochila a las necesidades de tu familia.</p></div><div class="panel bag-progress"><span class="large-icon"><app-icon name="bag"/></span><div><h2>{{count()}} de {{data().rows.length}} artículos preparados</h2><p>Tu avance se conserva en este navegador.</p><div class="progress" role="progressbar" aria-label="Artículos preparados" [attr.aria-valuenow]="count()" aria-valuemin="0" [attr.aria-valuemax]="data().rows.length"><div [style.width.%]="data().rows.length?count()/data().rows.length*100:0"></div></div></div></div><app-data-state [data]="data()"/>
+<section class="hero prevention-feature" aria-labelledby="bag-title">
+  <div>
+    <h1 id="bag-title">Mi mochila <span>de emergencia</span></h1>
+    <p class="lead">Prepara lo esencial para las primeras 24 horas y marca los artículos que ya tienes.</p>
+    <div class="hero-actions"><a class="btn-primary" href="/prevencion/mochila#lista-mochila">Ir a la lista de artículos</a></div>
+  </div>
+  <figure>
+    <img src="/prevencion-mochila.webp" alt="Mochila abierta junto a agua, alimentos, una linterna y un botiquín" width="960" height="640">
+    <figcaption>Imagen ilustrativa generada con IA</figcaption>
+  </figure>
+</section>
+<section class="panel bag-guide" aria-labelledby="bag-guide-title">
+  <h2 id="bag-guide-title">Qué preparar y dónde guardarlo</h2>
+  <div class="bag-guide-grid">
+    <div><h3>Mochila para las primeras 24 horas</h3><p>Reúne agua, alimentos listos para consumir, linterna, radio, botiquín y lo que tu familia use a diario. Colócala en un lugar seguro y fácil de alcanzar.</p></div>
+    <div><h3>Caja de reserva para los días 2 a 4</h3><p>Guarda provisiones adicionales en un recipiente resistente y seco. Ajusta las cantidades a tu hogar y revisa las fechas de vencimiento.</p></div>
+    <div><h3>Adáptala a tu familia</h3><p>Revisa las necesidades de bebés, personas mayores, embarazadas o con discapacidad. Puedes reutilizar una mochila o un bolso en buen estado.</p></div>
+  </div>
+  <div class="actions bag-sources">
+    <a href="https://www.gob.pe/institucion/indeci/campa%C3%B1as/44189-combo-de-la-supervivencia" target="_blank" rel="noopener noreferrer">Campaña oficial de INDECI <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span></a>
+    <a href="https://www.gob.pe/institucion/indeci/informes-publicaciones/879233-triptico-el-combo-de-la-supervivencia" target="_blank" rel="noopener noreferrer">Tríptico de INDECI <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span></a>
+  </div>
+</section>
+<section id="lista-mochila" tabindex="-1" class="bag-checklist" aria-labelledby="bag-list-title">
+  <h2 id="bag-list-title">Lista de artículos</h2>
+<div class="panel bag-progress"><span class="large-icon"><app-icon name="bag"/></span><div><h2>{{count()}} de {{data().rows.length}} artículos preparados</h2><p>Tu avance se conserva en este navegador.</p><div class="progress" role="progressbar" aria-label="Artículos preparados" [attr.aria-valuenow]="count()" aria-valuemin="0" [attr.aria-valuemax]="data().rows.length"><div [style.width.%]="data().rows.length?count()/data().rows.length*100:0"></div></div></div></div><app-data-state [data]="data()"/>
 @if(marks.warning()){<app-notice [warn]="true">No se pudo guardar en el navegador. Las marcas se conservarán solo durante esta sesión.</app-notice>}
 <div class="toolbar bag-filters"><div><label for="category">Categoría</label><select id="category" [ngModel]="category()" (ngModelChange)="category.set($event)"><option value="">Todas las categorías</option>@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></div><label class="inline-check"><input type="checkbox" [checked]="pending()" (change)="pending.set(!pending())"> Ver solo pendientes</label></div>
-<div class="bag-grid">@for(a of filtered();track a.id){<article class="panel bag-item" [class.done]="marks.bag()[a.id]"><div class="item-art"><app-icon [name]="icon(a)"/></div><p class="eyebrow">{{a['category']}}</p><h3>{{a.title}}</h3><p>{{a['use']}}</p><p class="where">Dónde conseguirlo: {{a['where']}}. Orientativo; disponibilidad no confirmada.</p><label class="check-row"><input type="checkbox" [checked]="!!marks.bag()[a.id]" (change)="marks.toggle('bag',a.id)"><span>{{marks.bag()[a.id]?'Ya lo tenemos':'Marcar como preparado'}}</span></label><app-source [source]="a.source"/></article>}</div>
-@if(!filtered().length&&!data().loading&&!data().error){<app-notice>Completaste los artículos de este filtro. Puedes revisar otra categoría.</app-notice>}<p class="privacy"><app-icon name="offline"/> Después de la primera carga completa, esta lista y las guías estarán disponibles sin conexión. Los enlaces externos requieren internet.</p>
+<p class="filter-result" role="status">{{filtered().length}} {{filtered().length===1?'artículo':'artículos'}} en esta selección @if(pending()){· Solo pendientes}</p><div class="bag-grid">@for(a of filtered();track a.id){<article class="panel bag-item" [class.done]="marks.bag()[a.id]">@if(photoIds.has(a.id)){
+      <div class="bag-item-photo"><img [src]="'/mochila/'+a.id+'.webp'" alt="" loading="lazy" decoding="async"></div>
+    }@else{<div class="item-art"><app-icon [name]="icon(a)"/></div>}<p class="eyebrow">{{a['category']}}</p><h3>{{a.title}}</h3><p>{{a['use']}}</p>
+      @if(a['tip']){<p class="bag-item-tip">{{a['tip']}}</p>}<p class="where">Dónde conseguirlo: {{a['where']}}. Orientativo; disponibilidad no confirmada.</p><label class="check-row"><input type="checkbox" [checked]="!!marks.bag()[a.id]" (change)="marks.toggle('bag',a.id)"><span>{{marks.bag()[a.id]?'Ya lo tenemos':'Marcar como preparado'}}</span></label></article>}</div>
+@if(!filtered().length&&!data().loading&&!data().error&&data().rows.length){<div class="empty"><app-icon name="shield"/><h2>No quedan artículos en este filtro</h2><p>Prueba otra categoría o vuelve a ver la lista completa.</p><button class="btn-secondary" (click)="category.set('');pending.set(false)">Ver todos los artículos</button></div>}<p class="privacy"><app-icon name="offline"/> Después de la primera carga completa, esta lista y las guías estarán disponibles sin conexión. Los enlaces externos requieren internet.</p>
+
+  <p class="art-caption">Imágenes ilustrativas de los artículos generadas con IA.</p>
+</section>

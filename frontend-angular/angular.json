@@ -31,7 +31,7 @@
               "node_modules/@fontsource/atkinson-hyperlegible-next/latin-800.css",
               "node_modules/@fontsource/atkinson-hyperlegible-mono/latin-700.css",
               "src/styles.css",
-              "src/caridad.css","src/incidencias.css","src/clima.css","src/comunidad.css","src/accesibilidad.css"
+              "src/caridad.css","src/incidencias.css","src/clima.css","src/comunidad.css","src/accesibilidad.css","src/prevencion.css"
             ],
             "allowedCommonJsDependencies": [
               "leaflet"

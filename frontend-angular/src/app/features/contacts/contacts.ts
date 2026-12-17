@@ -8,7 +8,8 @@ import {
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { DomSanitizer } from "@angular/platform-browser";
 import {
   Api,
@@ -419,7 +420,9 @@ export class Contacts implements OnDestroy {
   });
 
   constructor() {
-    this.selectedPlace.set(this.places[0]);
+    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.setFilter(params.get("categoria") === "salud" ? "salud" : "todos");
+    });
   }
 
   ngOnDestroy() {

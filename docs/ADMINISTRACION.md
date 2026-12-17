@@ -47,6 +47,12 @@ El JAR de la demo es una compilación fija. El último comando sin -Jar utiliza 
 - Las publicaciones nuevas se añaden al final de la sección correspondiente. Noticias aparece en Ayuda en regiones, Alertas en los avisos y Chatbot en Orientación. Son fichas de texto con región y fuente. Los catálogos originales, las imágenes, números bancarios, teléfonos, mapas e instrucciones de IA siguen en sus módulos. La gestión no mueve dinero.
 - La API privada usa sesión y protección CSRF. El formulario público no necesita una cuenta. La sesión del servidor vence tras 25 minutos de inactividad. La vista privada se oculta 24 minutos después de su última carga de datos.
 
+## Editar las fichas de Prevención
+
+Con la aplicación compilada, PostgreSQL activo y sesión de administrador, abre **Gestión → Editar fichas de Prevención**. Elige una sección, abre una ficha o selecciona **Agregar ficha**. Indica entidad, título, enlace oficial HTTPS, periodo y fecha de revisión. **Guardar y publicar** actualiza la ficha pública en PostgreSQL.
+
+El panel incluye contexto de El Niño, preparación y salud, avisos, mapas, mochila y cortes de dengue. Los avisos sincronizados de SENAMHI se editan en su fuente. Los planos ingresados desde el panel se publican como referencias documentales. Los cortes manuales admiten los distritos de la provincia de Trujillo y distinguen el valor cero de la falta de desglose. Los directorios de atención se consultan desde Contactos.
+
 ## Antes de desplegar
 
 Valida el acceso real de Google y la persistencia en PostgreSQL. Configura HTTPS, cookies seguras, dominio, redirecciones y secretos en el servidor. Define límites de solicitudes y controles de abuso, aviso de privacidad, tiempo de conservación, copias de seguridad y un procedimiento de revisión de fuentes. El proyecto se entrega para desarrollo local. No uses información sensible durante las pruebas.
@@ -65,3 +71,15 @@ Referencias de integración de [Spring Security](https://docs.spring.io/spring-s
 | `cd_posts`, `cd_replies` | Foro Comunidad: reportes con lugar aproximado (~1 km) y respuestas | Público; moderan administradores y editores |
 
 Las tablas se crean solas al arrancar. `database/002_gestion_comunidad.sql` las describe y puede ejecutarse a mano. Sin PostgreSQL (modo `snapshot`) Comunidad funciona en modo demostración y guarda solo en el navegador.
+
+### Persistencia de Prevención
+
+| Datos | Dónde se guardan |
+|---|---|
+| Fichas de contexto, preparación, salud y mochila, con sus fuentes | PostgreSQL, en `contenido` y `fuente`. Las fichas editadas se conservan al iniciar y volver a cargar el catálogo. |
+| Avisos del SENAMHI y último comunicado verificado del ENFEN | PostgreSQL, en `aviso` y `sincronizacion`. |
+| Fechas, fuentes y ámbitos de los planos | PostgreSQL, en `capa_mapa`. Las imágenes y geometrías de referencia se distribuyen con el proyecto. |
+| Cortes, acumulados y detalle de dengue, y catálogo UBIGEO | PostgreSQL, en `corte_dengue`, `dengue_semanal` y `distrito`. |
+| Acuerdos marcados del plan familiar, artículos marcados y zona seleccionada | Las marcas se guardan en el navegador y se recuperan al volver al mismo sitio con el mismo perfil. La zona seleccionada se conserva en la sesión de la pestaña. |
+
+Git publica el código y el catálogo inicial. Los cambios hechos desde Gestión y las copias de avisos residen en la base del entorno que los recibió. Para recuperarlos o trasladarlos, hace falta una copia de PostgreSQL.

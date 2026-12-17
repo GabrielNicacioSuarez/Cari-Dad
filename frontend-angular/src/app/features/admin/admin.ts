@@ -199,6 +199,7 @@ export class Admin implements OnDestroy {
   readonly regions = ["Todo el Perú", ...departments];
   readonly menu = sections.map((name, i) => ({ name, icon: icons[i] }));
   readonly denied = location.search.includes("denegado");
+  readonly localDemoAvailable = ["127.0.0.1", "localhost"].includes(location.hostname);
   section = signal("Resumen");
   search = signal("");
   filter = signal("");
@@ -260,7 +261,7 @@ export class Admin implements OnDestroy {
       this.session.set(s);
       if (
         !s.enabled &&
-        ["127.0.0.1", "localhost"].includes(location.hostname) &&
+        this.localDemoAvailable &&
         new URLSearchParams(location.search).get("demo") === "1"
       ) {
         this.demo.set(true);

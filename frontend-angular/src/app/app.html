@@ -45,7 +45,7 @@
     >
   </div>
   @if(isPrevention()){
-  <nav class="shell main-nav" aria-label="Prevención e información">
+  <nav class="shell main-nav prevention-nav" aria-label="Prevención e información">
     @for(n of navigation;track n.path){<a
       [routerLink]="'/prevencion/'+n.path"
       routerLinkActive="active"
@@ -55,81 +55,15 @@
   </nav>
   }
 </header>
-<main id="main" class="page" tabindex="-1">
+<main id="main" class="page" [class.prevention-page]="isPrevention()" tabindex="-1">
   @if(!online()){<app-notice [warn]="true"
     >Sin conexión. Las fotos y las fuentes externas requieren internet. Los
     avisos guardados no tienen vigencia actual verificada.</app-notice
   >} @if(isPrevention()){
   <div class="breadcrumb-line">
     <a routerLink="/">Inicio</a
-    ><span>Prevención e información · módulo integrado</span>
+    ><span>Prevención ante El Niño</span>
   </div>
-  <section class="territory panel" aria-label="Elige tu territorio">
-    <div class="territory-title">
-      <span class="card-icon"><app-icon name="pin" /></span>
-      <div>
-        <strong>Tu zona, tu preparación</strong>
-        <p>Consulta por nombre. No necesitas códigos.</p>
-      </div>
-    </div>
-    <div class="territory-grid">
-      <div>
-        <label for="department">Departamento</label
-        ><select
-          id="department"
-          [ngModel]="zone.zone().dep"
-          (change)="selectDepartment($event)"
-        >
-          <option value="">Todo el Perú</option>
-          @for(o of departments()['departments']||[];track o.code){
-          <option [value]="o.code">{{o.name}}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label for="province">Provincia</label
-        ><select
-          id="province"
-          [disabled]="!zone.zone().dep"
-          [ngModel]="zone.zone().prov"
-          (change)="selectProvince($event)"
-        >
-          <option value="">Todas las provincias</option>
-          @for(o of provinces()['provinces']||[];track o.code){
-          <option [value]="o.code">{{o.name}}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label for="district">Distrito</label
-        ><select
-          id="district"
-          [disabled]="!zone.zone().prov"
-          [ngModel]="zone.zone().dist"
-          (change)="selectDistrict($event)"
-        >
-          <option value="">Todos los distritos</option>
-          @for(o of districts()['districts']||[];track o.code){
-          <option [value]="o.code">{{o.name}}</option>
-          }
-        </select>
-      </div>
-    </div>
-    <div class="territory-foot">
-      <span><strong>Zona activa:</strong> {{zone.zone().label}}</span
-      ><button class="link-btn pilot-link" (click)="zone.pilot()">
-        Explorar el piloto de Trujillo
-      </button>
-    </div>
-    <small
-      >Catálogo INEI 2022 · 1891 distritos. Los distritos creados después de
-      este corte requieren actualizar el catálogo.</small
-    >@if(departments().error||provinces().error||districts().error){<app-notice
-      [warn]="true"
-      >No se pudo actualizar el selector. Puedes continuar con las guías y la
-      mochila.</app-notice
-    >}
-  </section>
   }
   <router-outlet />
 <cd-publications [path]="currentUrl()"/>

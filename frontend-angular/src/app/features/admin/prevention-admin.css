@@ -1,0 +1,22 @@
+:host { display: block; padding: clamp(1rem, 4vw, 3rem); }
+.editor { width: min(100%, 52rem); margin-inline: auto; }
+.editor h1 { margin-block: 1rem; }
+.toolbar, .actions, .entry-list li { display: flex; gap: .8rem; flex-wrap: wrap; align-items: end; }
+.toolbar { margin-block: 1.25rem; }
+label { display: grid; gap: .3rem; font-weight: 650; }
+input, select, textarea, button { font: inherit; padding: .55rem .7rem; min-height: 44px; }
+input, select, textarea, button, fieldset, .entry-list li, .feedback {
+  border: 1px solid var(--border, #8b9bad);
+  border-radius: .55rem;
+}
+input, select, textarea, button { background: var(--surface, Canvas); color: inherit; }
+textarea { resize: vertical; }
+.primary { background: #124f88; border-color: #124f88; color: white; font-weight: 700; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .65; }
+fieldset { min-inline-size: 0; display: grid; gap: .85rem; padding: 1rem; margin: 0 0 1rem; }
+legend { font-weight: 750; }
+small { display: block; }
+.entry-list { list-style: none; display: grid; gap: .6rem; padding: 0; }
+.entry-list li { padding: .65rem .9rem; justify-content: space-between; align-items: center; }
+.feedback { padding: .8rem 1rem; }

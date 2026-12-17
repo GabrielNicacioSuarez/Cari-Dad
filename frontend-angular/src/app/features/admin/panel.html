@@ -19,7 +19,10 @@
     <a class="primary" href="/oauth2/authorization/google"
       >Acceder con Google ↗</a
     >
-    }@else{
+    } @else if(localDemoAvailable && session()){
+    <p>Explora Gestión con datos de ejemplo. Los cambios de la demostración duran hasta que recargues la página.</p>
+    <a class="primary" href="/gestion?demo=1">Entrar a la demo sin iniciar sesión</a>
+    } @else {
     <p>
       El acceso con Google todavía no está configurado. El panel privado
       permanece cerrado.
@@ -69,6 +72,9 @@
         </div>
       </div>
     </header>
+    @if(session()?.admin && !demo()){
+      <div class="notice"><a href="/gestion/prevencion">Editar fichas de Prevención →</a></div>
+    }
     @if(session()?.admin && (demo() || hasMap())){<div class="notice"><a href="/gestion/incidencias">Abrir incidencias con mapa, evidencias y revisión →</a> Los indicadores de esta pantalla corresponden al formulario básico.</div>}
     @if(demo()){
     <div class="notice">

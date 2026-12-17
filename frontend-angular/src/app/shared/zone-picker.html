@@ -1,0 +1,74 @@
+<section class="territory panel" [attr.aria-label]="forDengue ? 'Filtrar mapa de dengue' : 'Elige tu territorio'">
+  <details class="zone-picker" [open]="forDengue">
+    <summary>
+      <span class="card-icon"><app-icon name="pin"/></span>
+      <span class="zone-summary-copy">
+        <span class="zone-summary-label">{{forDengue ? 'Filtrar mapa de dengue' : 'Zona seleccionada'}}</span>
+        <strong>{{forDengue && !zone.zone().dep ? 'Todo el Perú' : selectedLabel()}}</strong>
+      </span>
+      <span class="zone-summary-action">
+        <span class="zone-action-closed">{{zone.zone().dep ? 'Cambiar zona' : 'Elegir zona'}}</span>
+        <span class="zone-action-open">Cerrar filtros</span>
+        <span class="zone-chevron" aria-hidden="true"></span>
+      </span>
+    </summary>
+    <div class="zone-picker-body">
+      @if(forDengue){
+        <p>Elige un departamento, provincia o distrito. El mapa y la tabla muestran el nivel de detalle disponible para el corte.</p>
+      } @else if(provinceOnly) {
+        <p>Elige un departamento o provincia. La coincidencia indica el ámbito general del aviso, que puede cubrir solo algunos sectores de la zona.</p>
+      } @else {
+        <div class="territory-title">
+          <span class="card-icon"><app-icon name="pin"/></span>
+          <div><strong>Elige una zona</strong><p>Elige departamento, provincia y distrito, en ese orden.</p></div>
+        </div>
+      }
+      <div class="territory-grid" [class.territory-province-only]="provinceOnly">
+        <div>
+          <label for="department">Departamento</label>
+          <select id="department" #departmentSelect [ngModel]="zone.zone().dep"
+            (change)="zone.department(departmentSelect.value, departmentSelect.selectedOptions[0].text)">
+            <option value="">Todo el Perú</option>
+            @for(option of departments()['departments'] || []; track option.code){
+              <option [value]="option.code">{{option.name}}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="province">Provincia</label>
+          <select id="province" #provinceSelect [disabled]="!zone.zone().dep || !!provinces().loading" [ngModel]="zone.zone().prov"
+            (change)="zone.province(provinceSelect.value, provinceSelect.selectedOptions[0].text)">
+            <option value="">Todas las provincias</option>
+            @for(option of (zone.zone().dep ? provinces()['provinces'] || [] : []); track option.code){
+              <option [value]="option.code">{{option.name}}</option>
+            }
+          </select>
+        </div>
+        @if(!provinceOnly){
+        <div>
+          <label for="district">Distrito</label>
+          <select id="district" #districtSelect [disabled]="!zone.zone().prov || !!districts().loading" [ngModel]="zone.zone().dist"
+            (change)="zone.district(districtSelect.value, districtSelect.selectedOptions[0].text)">
+            <option value="">Todos los distritos</option>
+            @for(option of (zone.zone().prov ? districts()['districts'] || [] : []); track option.code){
+              <option [value]="option.code">{{option.name}}</option>
+            }
+          </select>
+        </div>
+        }
+      </div>
+      @if(!provinceOnly){
+      <div class="territory-foot">
+        @if(!forDengue){<span><strong>Zona activa:</strong> {{zone.zone().label}}</span>}
+        <button class="link-btn pilot-link" type="button" (click)="zone.pilot(pilotLevel)">
+          {{forDengue ? 'Filtrar por provincia de Trujillo' : 'Explorar el piloto de Trujillo'}}
+        </button>
+      </div>
+      <small>Catálogo INEI 2022 · 1891 distritos. Los distritos creados después de este corte requieren actualizar el catálogo.</small>
+      }
+      @if(departments().error || (zone.zone().dep && provinces().error) || (!provinceOnly && zone.zone().prov && districts().error)){
+        <app-notice [warn]="true">No se pudo actualizar el selector de territorio.</app-notice>
+      }
+    </div>
+  </details>
+</section>
