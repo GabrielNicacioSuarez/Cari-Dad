@@ -13,7 +13,7 @@ class CaridadIntegrationTest {
         return HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+path)).method(method,HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.ofString());
     }
     @Test void deepLinksServeTheSameAngularShell()throws Exception{
-        for(String path:new String[]{"/","/actualidad","/prevencion/donaciones","/prevencion/emergencias","/donaciones","/contactos","/reportes","/reportes/basico","/seguimiento","/seguimiento/PRUEBA234567","/gestion/incidencias","/asistente","/transparencia","/gestion","/prevencion/mochila"}){
+        for(String path:new String[]{"/","/actualidad","/prevencion/donaciones","/prevencion/emergencias","/donaciones","/contactos","/reportes","/reportes/basico","/seguimiento","/seguimiento/PRUEBA234567","/gestion/incidencias","/asistente","/transparencia","/gestion","/prevencion/mochila","/prevencion/evacuacion","/clima","/comunidad"}){
             var response=request(path,"GET");assertEquals(200,response.statusCode(),path);assertTrue(response.body().contains("<app-root>"),path);assertTrue(response.body().contains("Cari-Dad"),path);
         }
     }

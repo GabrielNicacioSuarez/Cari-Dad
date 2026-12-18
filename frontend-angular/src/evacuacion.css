@@ -1,0 +1,15 @@
+.ev-warn{border-left:4px solid #b7452e;background:color-mix(in srgb,#b7452e 10%,var(--surface,#fff));padding:.75rem 1rem;border-radius:.5rem;margin:1rem 0}
+.ev-tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.ev-status{margin:0;flex:1 1 16rem}
+.ev-map{height:420px;border-radius:.75rem;overflow:hidden;margin:.75rem 0}
+.ev-legend{list-style:none;padding:0;margin:.5rem 0;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+.ev-dot{display:inline-block;width:.9rem;height:.9rem;border-radius:50%;vertical-align:-.1rem;margin-right:.35rem}
+.ev-help{background:#1f6f43}.ev-risk{background:#b23a48}.ev-me{background:#2a5db0}
+.ev-list{list-style:none;padding:0;margin:0;display:grid;gap:.9rem}
+.ev-list li{display:grid;gap:.15rem}
+.ev-note{font-size:.9rem;margin-top:1rem}
+.ev-steps{padding-left:1.25rem;display:grid;gap:.5rem}
+.ev-pin{background:none;border:0}
+.ev-pin-help span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1f6f43;color:#fff;font:700 18px/1 sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.ev-pin-me span{display:block;width:20px;height:20px;border-radius:50%;background:#2a5db0;border:3px solid #fff;box-shadow:0 0 0 3px #2a5db055}
+@media (max-width:640px){.ev-map{height:320px}}

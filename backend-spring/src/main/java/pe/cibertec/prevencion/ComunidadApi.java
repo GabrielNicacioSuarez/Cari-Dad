@@ -16,7 +16,7 @@ class ComunidadApi {
     private final GestionSecurity access;
     private final ComunidadClassifier ai;
     ComunidadApi(ComunidadStore store,GestionSecurity access,
-            @Value("${OLLAMA_URL:}") String ollama,@Value("${OLLAMA_MODEL:qwen3:4b}") String model){
+            @Value("${OLLAMA_URL:}") String ollama,@Value("${OLLAMA_MODEL:qwen3:1.7b}") String model){
         this.store=store;this.access=access;this.ai=new ComunidadClassifier(ollama,model);
     }
     record NewPost(String category,String title,String body,String alias,String place,Double lat,Double lng){}

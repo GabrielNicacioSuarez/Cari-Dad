@@ -6,6 +6,50 @@ Cari-Dad reúne guías de prevención, contactos de emergencia e información so
 
 **Para la primera revisión, usa datos ficticios.** La demostración funciona sin cuentas de Google, PostgreSQL ni modelos de IA. No envía avisos a autoridades, no gestiona pagos y no sustituye a un servicio de emergencias.
 
+## Resumen del proyecto (Desafío Legión · I Hackathon Cibertec Trujillo)
+
+**Problema.** Cuando llegan las lluvias de El Niño Costero, las familias de Trujillo y La Libertad no encuentran en un solo lugar qué hacer, dónde pedir ayuda ni qué zonas evitar. La información oficial está dispersa y casi no se consulta sin buena conexión.
+
+**Usuario objetivo.** Familias de zonas expuestas, adultos mayores y personas con conectividad limitada. La interfaz es responsive, de alto contraste y revisada con axe (0 problemas en 8 rutas).
+
+**Solución.** Una sola aplicación web instalable (PWA) que funciona con poca conexión.
+
+| Reto de las bases | Qué hace Cari-Dad | Ruta |
+|---|---|---|
+| 1. Información y alerta temprana | Avisos oficiales de SENAMHI y seguimiento de ENFEN con fecha de consulta; alertas por aumento de reportes en una zona; clima y sensación térmica. | `/prevencion/avisos`, `/clima`, `/comunidad` |
+| 2. Asistente de IA ciudadano | Asistente Solare (voz y navegación guiada) y la IA de Comunidad (categoría, resumen, consejo, moderación). | `/asistente`, `/comunidad` |
+| 3. Prevención y consejos | Preparación familiar, mochila de emergencia, contactos y tarjeta SOS sin conexión. | `/prevencion/*`, `/contactos` |
+| 4. Salud | Directorio de hospitales de Trujillo y prevención del dengue con datos del CDC Perú. Incluye avisos de que no reemplaza la atención médica. **Pendiente:** buscador de medicinas y precios (DIGEMID). | `/prevencion/salud` |
+| 5. Mapa de riesgos y evacuación | Planos oficiales de inundación y evacuación; mapa de ayuda cercana, zonas a evitar reportadas por la comunidad y rutas a pie. **Pendiente:** lista oficial de albergues (se mostrará solo con fuente). | `/prevencion/mapas`, `/prevencion/evacuacion` |
+| 6. Comunidad y reporte ciudadano | Foro con mapa geolocalizado, filtros, búsqueda, moderación y administración; reportes con fotos y seguimiento; donaciones con enlaces a las organizaciones. | `/comunidad`, `/reportes`, `/donaciones` |
+
+**Uso de IA (declaración).** Qwen3 y bge-m3 con Ollama local (Comunidad y reportes), un flujo n8n para el asistente Solare, Open-Meteo para el clima, imágenes ilustrativas marcadas como generadas con IA, y código escrito con apoyo de Claude. Detalle y límites en `/transparencia#uso-ia`. La IA no reemplaza fuentes oficiales ni indicación médica.
+
+**Fuentes.** SENAMHI, ENFEN, INDECI y CENEPRED (SIGRID), MINSA y CDC Perú, ANA, Open-Meteo y OpenStreetMap. El registro con fechas está en [docs/FUENTES.md](docs/FUENTES.md).
+
+**Plan de implementación.** (1) Piloto en Trujillo con la municipalidad y Defensa Civil para validar contactos y albergues. (2) Conectar SIGRID y los planos de CENEPRED como capas. (3) Alertas por mensaje a suscriptores. (4) Extender a otras provincias de La Libertad y Piura.
+
+## Cómo ejecutarlo con IA y base de datos
+
+La demo funciona sin nada de esto. Para el modo completo:
+
+```powershell
+$env:DB_PASSWORD = Read-Host 'Clave de PostgreSQL'   # escribe la clave en el prompt
+$env:OLLAMA_URL = 'http://localhost:11434'
+$env:OLLAMA_MODEL = 'qwen3:1.7b'                      # rápido; usa qwen3:4b si tu equipo lo permite
+ollama pull qwen3:1.7b
+.\INICIAR-CARIDAD.ps1
+```
+
+| Variable | Para qué sirve | Valor por defecto |
+|---|---|---|
+| `OLLAMA_URL` | Activa la IA de Comunidad. Sin ella se usan reglas automáticas. | vacío |
+| `OLLAMA_MODEL` | Modelo de Comunidad. | `qwen3:1.7b` |
+| `OLLAMA_CHAT_MODEL` | Modelo de reportes de incidencias. | `qwen3:4b` |
+| `DB_PASSWORD` | Clave de PostgreSQL. Nunca la guardes en el repositorio. | sin valor |
+
+**Sin conexión.** Al abrir la aplicación una vez con internet, el navegador guarda las páginas, las guías y los últimos datos públicos. Puedes instalarla desde el menú del navegador («Instalar Cari-Dad»).
+
 ## Elige cómo revisar el proyecto
 
 | Si quieres… | Necesitas | Abre en el navegador |
@@ -73,7 +117,10 @@ En la simulación, los casos con mapa se conservan en la pestaña. Las fotos sol
 - **Prevención** (`/prevencion`). Preparación familiar, mochila, avisos, mapas y dengue. La demo incluye avisos guardados, planos históricos y estadísticas simuladas.
 - **Donaciones y ayuda regional** (`/donaciones` y `/actualidad`). Enlaces a organizaciones, códigos QR, calculadora ilustrativa y noticias con sus fuentes.
 - **Contactos** (`/contactos`). Líneas nacionales, mapa piloto de Trujillo y tarjeta SOS. Los datos locales pendientes de confirmación son ejemplos.
-- **Orientación** (`/asistente`). Respuestas predefinidas. El chatbot generativo sigue pendiente.
+- **Comunidad** (`/comunidad`). Foro con mapa, categorías, filtros por tipo y fecha, búsqueda por palabras equivalentes, alertas por aumento de reportes y moderación asistida por IA.
+- **Clima** (`/clima`). Temperatura y sensación térmica de Open-Meteo con un consejo según el clima.
+- **Evacuación y ayuda** (`/prevencion/evacuacion`). Puntos de ayuda cercanos, zonas a evitar y ruta a pie.
+- **Asistente Solare** (`/asistente` y botón flotante). Chatbot con voz y navegación guiada. Detalle en [READMECHAT.md](READMECHAT.md).
 
 ## Dónde trabaja cada integrante
 
