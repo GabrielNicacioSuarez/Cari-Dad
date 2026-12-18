@@ -67,6 +67,11 @@ export const routes: Routes = [
     title: "Comunidad · Cari-Dad",
   },
   {
+    path: "prevencion/evacuacion",
+    loadComponent: () => import("./features/evacuation/evacuation").then((m) => m.Evacuation),
+    title: "Evacuación y puntos de ayuda · Cari-Dad",
+  },
+  {
     path: "clima",
     loadComponent: () => import("./features/weather/weather").then((m) => m.Weather),
     title: "Clima y sensación térmica · Cari-Dad",

@@ -66,13 +66,57 @@ import { stories, CARITAS_URL } from "../../content/editorial";
         </article>
       </div>
     </section>
+    <section class="panel" id="uso-ia" aria-labelledby="uso-ia-title">
+      <h2 id="uso-ia-title">Uso de inteligencia artificial</h2>
+      <p>
+        Declaramos qué partes de Cari-Dad usan IA y con qué límites. Ninguna
+        respuesta de IA es una alerta oficial ni una indicación médica.
+      </p>
+      <ul>
+        <li>
+          <strong>Comunidad (modelo local Qwen3 con Ollama).</strong> Sugiere la
+          categoría de un reporte, resume los reportes visibles, redacta un
+          consejo según el clima y ayuda a detectar datos personales u
+          ofensas. Si la IA no responde, se usan reglas automáticas. Un
+          reporte dudoso queda a la espera de revisión de una persona.
+        </li>
+        <li>
+          <strong>Reportes de incidencias.</strong> Qwen3 y bge-m3 (Ollama)
+          clasifican el caso y buscan reportes parecidos. Una persona revisa
+          antes de publicar o actuar.
+        </li>
+        <li>
+          <strong>Asistente Solare.</strong> Responde preguntas y guía la
+          navegación mediante un flujo en n8n. No lo uses para emergencias ni
+          para decisiones médicas. No escribas datos personales.
+        </li>
+        <li>
+          <strong>Clima.</strong> Los datos son de Open-Meteo. El texto del
+          consejo lo redacta la IA a partir de esos datos.
+        </li>
+        <li>
+          <strong>Imágenes.</strong> Las fotos marcadas como «ilustrativa
+          generada con IA» no muestran hechos reales.
+        </li>
+        <li>
+          <strong>Desarrollo.</strong> Parte del código y de las pruebas se
+          escribió con apoyo de Claude (Anthropic) y fue revisado por el
+          equipo.
+        </li>
+      </ul>
+      <p>
+        Los datos de avisos, clima y salud provienen de las fuentes oficiales
+        citadas arriba. La IA no inventa cifras: cuando falta un dato, la
+        página lo indica.
+      </p>
+    </section>
     <section class="panel">
       <h2>Qué está disponible en esta versión</h2>
       <p>
         Prevención integra el trabajo recibido: guías, avisos, mapas, mochila y
         salud. Sus datos sintéticos, planos históricos y cobertura piloto están
         señalados. En modo de prueba los reportes no se envían. Cuando el equipo habilita la recepción, el envío requiere confirmación y se guarda para revisión interna. La orientación
-        usa opciones predefinidas, no IA.
+        de la página «Asistente» usa opciones predefinidas. El asistente Solare y las funciones de Comunidad usan IA, como se explica en «Uso de inteligencia artificial».
       </p>
       <p>
         La administración y la autenticación todavía no están conectadas. No

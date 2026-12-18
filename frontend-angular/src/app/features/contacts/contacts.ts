@@ -22,7 +22,7 @@ import {
   haversineKm,
 } from "../../shared/qr";
 
-interface EmergencyPlace {
+export interface EmergencyPlace {
   id: string;
   type: "salud" | "policia" | "bomberos" | "servicios";
   typeLabel: string;
@@ -63,7 +63,7 @@ interface SosCardData {
   updatedAt?: number;
 }
 
-const DEFAULT_PLACES: EmergencyPlace[] = [
+export const DEFAULT_PLACES: EmergencyPlace[] = [
   {
     id: "hrdt",
     type: "salud",
