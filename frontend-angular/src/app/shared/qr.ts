@@ -576,7 +576,7 @@ export function buildEmergencyQrPayload(opts: {
 
   const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${fn.slice(0, 48)}`];
   if (icePhone) {
-    lines.push(`TEL;TYPE=CELL,ICE:${icePhone}`);
+    lines.push(`TEL;TYPE=CELL:${icePhone}`);
   }
   if (noteParts.length > 0) {
     lines.push(`NOTE:${noteParts.join(' | ')}`);
@@ -683,13 +683,13 @@ export function buildSosLockscreenDataUrl(opts: SosLockscreenOptions): string {
 
   cursorY += 40;
   ctx.fillStyle = '#D8E4EC';
-  let iceLine = 'CONTACTO FAMILIAR (ICE): Configurar en Prevención Perú';
+  let iceLine = 'CONTACTO DE EMERGENCIA: Configurar en Cari-Dad';
   if (iceName && icePhone) {
-    iceLine = `CONTACTO FAMILIAR (ICE): ${iceName} (${icePhone})`;
+    iceLine = `CONTACTO DE EMERGENCIA: ${iceName} (${icePhone})`;
   } else if (icePhone) {
-    iceLine = `CONTACTO FAMILIAR (ICE): ${icePhone}`;
+    iceLine = `CONTACTO DE EMERGENCIA: ${icePhone}`;
   } else if (iceName) {
-    iceLine = `CONTACTO FAMILIAR (ICE): ${iceName}`;
+    iceLine = `CONTACTO DE EMERGENCIA: ${iceName}`;
   }
   fitText(ctx, iceLine, innerMaxW, 24, 18, '600');
   ctx.fillText(iceLine, innerX, cursorY);
@@ -774,7 +774,7 @@ export function buildSosLockscreenDataUrl(opts: SosLockscreenOptions): string {
   });
 
   ctx.fillStyle = '#B33A2E';
-  const privacyText = 'Datos guardados solo en tu dispositivo.';
+  const privacyText = 'Descargable offline · Guardado opcional en tu cuenta.';
   fitText(ctx, privacyText, textMaxW, 21, 15, '700');
   ctx.fillText(privacyText, textX, card3Y + 365);
 
