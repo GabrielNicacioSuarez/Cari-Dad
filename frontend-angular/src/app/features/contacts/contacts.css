@@ -55,7 +55,7 @@ h2,h3,p{margin:0}
 .auth-tabs button,.chip{border-radius:999px;min-height:40px;padding:.4rem .85rem;font-size:.84rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface-alt);color:var(--ink)}
 :root[data-theme="dark"] .call-btn{color:#171212}
 :root[data-theme="dark"] .river-btn,:root[data-theme="dark"] .chip.active,:root[data-theme="dark"] .auth-tabs .active,:root[data-theme="dark"] .gps-inline-btn.active{background:var(--river);border-color:var(--river);color:#101c25}
-.search-row{display:flex;gap:.5rem;flex:1 1 260px;max-width:430px;min-width:0}
+.search-row{display:flex;gap:.5rem;flex:1 1 260px;max-width:430px;min-width:0}.search-row button{flex:0 0 auto;white-space:nowrap;min-height:46px}
 .directory-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1rem;align-items:start}
 .places-list{display:grid;gap:.75rem;min-width:0}
 .place-card{cursor:pointer}
