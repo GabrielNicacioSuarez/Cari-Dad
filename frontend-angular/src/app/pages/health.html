@@ -13,6 +13,20 @@
   <a class="btn-primary" routerLink="/contactos" [queryParams]="{categoria: 'salud'}">Ver hospitales y centros de salud</a>
 </section>
 
+<section class="panel" aria-labelledby="meds-title">
+  <h2 id="meds-title">Compra segura de medicinas</h2>
+  <p>Compara precios y comprueba que el producto esté autorizado en el sitio oficial del Estado. Cari-Dad no vende ni recomienda medicamentos, y no guarda precios propios para no mostrarte datos desactualizados.</p>
+  <ul class="prevention-list">
+    <li>Pregunta primero a tu médico o farmacéutico qué necesitas. No te automediques, sobre todo si hay fiebre, embarazo, niños o adultos mayores.</li>
+    <li>Compra solo en farmacias o boticas con autorización. Pide boleta y revisa la fecha de vencimiento y el empaque sellado.</li>
+    <li>Pregunta si existe una versión genérica del mismo medicamento.</li>
+    <li>Para el dengue, no tomes aspirina ni antiinflamatorios sin indicación médica.</li>
+  </ul>
+  <p class="spaced"><a class="btn-primary" href="https://www.gob.pe/42006-consultar-el-precio-de-los-medicamentos-en-el-observatorio-peruano-de-productos-farmaceuticos-del-digemid" target="_blank" rel="noopener noreferrer">Consultar precios en el Observatorio de DIGEMID <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span></a>
+  <a class="btn-secondary" href="https://www.openstreetmap.org/search?query=farmacia%20Trujillo%20La%20Libertad" target="_blank" rel="noopener noreferrer">Ver farmacias y boticas en el mapa <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span></a></p>
+  <app-source [source]="{entity:'Ministerio de Salud · DIGEMID',title:'Consultar el precio de los medicamentos en el Observatorio Peruano de Productos Farmacéuticos',url:'https://www.gob.pe/42006-consultar-el-precio-de-los-medicamentos-en-el-observatorio-peruano-de-productos-farmaceuticos-del-digemid',reviewed:'2026-12-18'}"/>
+</section>
+
 <div class="segmented health-tabs" role="group" aria-label="Contenido de salud">
   <button type="button" [class.selected]="tab()==='guia'" [attr.aria-pressed]="tab()==='guia'" (click)="tab.set('guia')">
     <app-icon name="info"/> Guía de atención

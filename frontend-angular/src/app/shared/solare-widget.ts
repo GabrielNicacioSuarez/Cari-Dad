@@ -31,7 +31,7 @@ interface QuickOption {
         class="cd-chat-link solare-launcher"
         #launcher
         (click)="openDrawer()"
-        aria-label="Abrir asistente Solare"
+        aria-label="Solare ¿Te ayudo? Abrir asistente"
       >
         <span class="solare-sun" aria-hidden="true">☀</span>
         <span class="solare-launcher-copy">
