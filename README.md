@@ -37,6 +37,32 @@ powershell -ExecutionPolicy Bypass -File .\INICIAR-CARIDAD.ps1 -ConBaseDeDatos
 
 Este modo usa la base `prevencion` en `127.0.0.1:55433`, guarda los archivos en `.runtime/pgdata` y reutiliza la base en los siguientes arranques. El script habilita la consulta automática de avisos de SENAMHI y comunicados de ENFEN. La autenticación local de esta instancia está pensada para desarrollo. Para detener PostgreSQL después de cerrar el servidor web, ejecuta `powershell -ExecutionPolicy Bypass -File .\DETENER-DEMO.ps1`.
 
+#### Consultar la base en pgAdmin 4
+
+1. Inicia Cari-Dad con `-ConBaseDeDatos` si la instancia local aún está detenida. Abre **pgAdmin 4** desde el menú Inicio de Windows.
+2. En el panel izquierdo **Object Explorer**, haz clic derecho en **Servers** y elige **Register → Server…**. En **General → Name**, escribe `Cari-Dad local`. Si ese nombre ya aparece debajo de **Servers**, puedes usar la conexión registrada.
+3. Abre la pestaña **Connection**, completa los campos y pulsa **Save**.
+
+| Campo en pgAdmin | Valor para la instancia local |
+| --- | --- |
+| Host name/address | `127.0.0.1` |
+| Port | `55433`, o el valor de `-DatabasePort` si se indicó otro |
+| Maintenance database | `prevencion` |
+| Username | `postgres` |
+| Password | En blanco para la instancia creada por el iniciador local |
+
+4. En **Object Explorer**, expande **Cari-Dad local → Databases → prevencion → Schemas → public → Tables**.
+5. Haz clic derecho en una tabla, por ejemplo `contenido`, y selecciona **View/Edit Data → First 100 Rows**. Busca las filas en **Data Output**, debajo del editor. Si faltan tablas después del primer arranque, haz clic derecho en **Tables → Refresh**.
+
+Para ver los títulos de las fichas sin abrir el JSON completo, abre **Query Tool** sobre la base `prevencion` y ejecuta esta consulta de lectura con **F5**.
+
+```sql
+SELECT tipo, id, datos->>'title' AS titulo
+FROM public.contenido
+ORDER BY tipo, id
+LIMIT 30;
+```
+
 ### Gestión con Google y persistencia
 
 Para editar contenido y publicar alertas desde el panel, compila primero la aplicación con el iniciador y detén el servidor web. Prepara una base PostgreSQL dedicada con autenticación por contraseña y configura un cliente web de Google OAuth. Registra como URI de redirección `http://localhost:3000/login/oauth2/code/google` para la configuración local predeterminada.
@@ -81,10 +107,52 @@ El corte acumulado de **dengue** incluido para 2026 llega a la semana epidemiol�
 
 ### Persistencia
 
-- **PostgreSQL de Cari-Dad.** Guarda catálogos, avisos de SENAMHI, el comunicado recuperado de ENFEN y estados de sincronización, cortes de dengue, fichas editadas, alertas de emergencia, publicaciones y reportes básicos de Gestión, Comunidad, directorio, cuentas ciudadanas y tarjetas SOS guardadas con cuenta. Consulta los esquemas [Prevención y Alertas](database/001_initial.sql), [Gestión y Comunidad](database/002_gestion_comunidad.sql) y [Ciudadanía y Contactos](database/003_ciudadanos_contactos.sql).
 - **Servicios separados.** Las incidencias avanzadas se guardan en su propia base PostGIS si el servicio está configurado. La base principal y la clave privada de enlace se configuran por separado.
 - **Navegador.** Los acuerdos del plan familiar, el progreso de la mochila y la zona guardada para Alertas se conservan en el almacenamiento del navegador. La caché de la PWA permite abrir guías y mochila tras una primera carga. Los mapas dependen de los recursos descargados. Las sesiones, las operaciones de Gestión y el listado de alertas activas requieren conexión.
 - **Cuentas.** El panel usa Google OAuth. Contactos usa registro e inicio de sesión por correo y contraseña, con hash BCrypt en la base. La sesión ciudadana se mantiene mediante una cookie HTTP-only.
+
+### Tablas de la base principal
+
+Estas son las tablas de la aplicación en el esquema `public` de `prevencion`. Los registros disponibles dependen del catálogo cargado y del uso de cada apartado.
+
+| Tabla | Módulo y apartado | Qué guarda |
+| --- | --- | --- |
+| `contenido` | Prevención → Preparación familiar, Mochila y catálogo editorial | Fichas por tipo e identificador. Incluye contexto, guías, definición del plan familiar y artículos de mochila, además de las fichas del catálogo inicial de avisos, planos, salud y cortes. |
+| `fuente` | Prevención → Referencias de las fichas | Entidad, título, enlace, periodo y fecha de revisión de las fuentes asociadas al catálogo. |
+| `distrito` | Prevención y Alertas → Filtros territoriales | Código UBIGEO, departamento, provincia y nombre de cada distrito del catálogo. |
+| `aviso` | Prevención → Avisos oficiales → SENAMHI | Avisos sincronizados, referencias históricas y fichas manuales del apartado. Incluye emisor, vigencia, ámbito y fuente en `datos`. |
+| `aviso_distrito` | Prevención → Avisos oficiales → Relación territorial | Relación disponible entre un aviso y un distrito. La sincronización y el filtro actuales consultan el ámbito en `aviso.datos`, por lo que esta tabla puede estar vacía. |
+| `sincronizacion` | Prevención → Avisos oficiales → SENAMHI y ENFEN | Estado y última consulta exitosa por fuente. El registro `enfen` incluye el último comunicado recuperado correctamente. |
+| `cuarentena_aviso` | Prevención → Avisos oficiales → Diagnóstico de SENAMHI | Motivo, fecha e información técnica de fallos en la consulta al canal de SENAMHI. |
+| `capa_mapa` | Prevención → Mapas y planos → Inundación y Evacuación | Fichas de estudios y planos, con tipo, ámbito, fecha y enlace oficial. |
+| `capa_distrito` | Prevención → Mapas y planos → Cobertura distrital | Relación entre cada plano y los distritos identificados explícitamente por UBIGEO en su ámbito. |
+| `corte_dengue` | Prevención → Salud → Mapa y tabla de dengue → Selector de corte | Metadatos del corte, fuente, año, semana, fecha, cobertura y totales agregados cuando están disponibles. |
+| `dengue_semanal` | Prevención → Salud → Mapa y tabla de dengue → Detalle distrital | Casos por distrito, corte, año y semana epidemiológica. Incluye el motivo cuando el valor está ausente. |
+| `prevencion_edicion` | Gestión → Prevención → Editor de fichas | Identificador, tipo, revisión, editor y fecha de las fichas editadas. El contenido se guarda en el catálogo y, según el tipo, en la tabla del apartado. |
+| `cd_emergency_alerts` | Alertas → Alertas distritales y Gestión → Alertas de emergencia | Distrito, sector, fenómeno, fase, riesgo, instrucciones de qué hacer, vencimiento, cierre y datos de edición de cada alerta. |
+| `cd_editors` | Gestión → Equipo | Correos autorizados para el rol de editor. |
+| `cd_items` | Gestión → Bandejas de contenidos y Reportes → Formulario básico | Ítems por sección, como noticias y donaciones, y envíos del formulario básico. Guarda título, región, descripción, fuente, estado y revisión. |
+| `cd_history` | Gestión → Historial | Acción administrativa registrada, cuenta que la realizó y fecha. |
+| `cd_posts` | Comunidad → Publicaciones y mapa de reportes | Publicación, categoría, alias, ubicación aproximada, fecha, estado y señales de moderación. |
+| `cd_replies` | Comunidad → Respuestas a publicaciones | Texto, alias, fecha, estado y señales de moderación de cada respuesta, asociada a su publicación. |
+| `cd_contacts` | Contactos → Directorio y mapa | Fichas de contacto con categoría, teléfono, dirección, territorio y coordenadas cuando existen. |
+| `cd_users` | Contactos → Registro e inicio de sesión ciudadano | Datos de cuenta y hash de la contraseña. |
+| `cd_sos_cards` | Contactos → Mis tarjetas SOS | Tarjetas SOS que la persona guarda vinculadas a su cuenta ciudadana. |
+
+[Esquema de Prevención y Alertas](database/001_initial.sql) · [Esquema de Gestión y Comunidad](database/002_gestion_comunidad.sql) · [Esquema de Ciudadanía y Contactos](database/003_ciudadanos_contactos.sql)
+
+### Tablas de la base del servicio de incidencias
+
+El flujo avanzado de `/reportes`, `/seguimiento` y `/gestion/incidencias` usa la base PostgreSQL con PostGIS del servicio opcional. El nombre predeterminado es `meteoro_ia`.
+
+| Tabla | Apartado | Qué guarda |
+| --- | --- | --- |
+| `incident_reports` | Reporte con mapa, Seguimiento y Gestión → Incidencias | Descripción, ubicación, código de seguimiento, categorías, prioridad, estado, mensaje público y datos de revisión. |
+| `incident_evidence` | Reporte con mapa → Fotos adjuntas | Identificador del reporte, nombre y tipo del archivo, fecha y referencia al archivo en almacenamiento. |
+| `incident_ai_analyses` | Gestión → Incidencias → Análisis asistido | Modelo, categoría y prioridad sugeridas, resumen, confianza y referencias a reportes relacionados. |
+| `incident_status_history` | Gestión → Incidencias → Historial de estados | Transiciones, notas, responsable y fecha de cada cambio de estado. |
+| `incident_report_embeddings` | Gestión → Incidencias → Búsqueda de reportes similares | Vectores semánticos de los reportes, modelo y número de dimensiones. |
+| `incident_ai_jobs` | Procesamiento de incidencias → Cola de análisis | Trabajo asociado a cada reporte, estado, intentos, fechas de ejecución y último error. |
 
 ### API principal
 
