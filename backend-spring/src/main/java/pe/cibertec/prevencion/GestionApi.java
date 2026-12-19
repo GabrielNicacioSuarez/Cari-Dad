@@ -25,23 +25,21 @@ class GestionApi {
     Map<String,Object> session(Authentication auth,CsrfToken csrf) {
         var mail=access.email(auth);
         boolean ok=access.allowed(mail);
-        return obj("enabled",access.enabled,"email",ok?mail:"","admin",ok&&access.admins.contains(mail),"token",csrf.getToken());
+        return obj("local",access.local,"enabled",access.enabled,"email",ok?mail:"","admin",ok&&access.admins.contains(mail),"token",csrf.getToken());
+    }
+    record Block(String id,boolean show){}
+    @GetMapping("/api/portada") List<String> hidden(){return access.enabled?store.hidden():List.of();}
+    @PostMapping("/api/gestion/visibilidad") void toggle(Authentication auth,@RequestBody Block b){
+        String actor=access.email(auth);if(!access.admins.contains(actor))throw new ResponseStatusException(FORBIDDEN);
+        check(b.id()!=null&&Set.of("atajos","historias","transparencia","preparacion").contains(b.id()));store.visibility(actor,b.id(),b.show());
     }
     @GetMapping("/api/publicaciones")
     List<?> published(){return access.enabled?store.published():List.of();}
     @GetMapping("/api/gestion/panel")
     Map<String,Object> panel(Authentication auth){
         var admin=access.admins.contains(access.email(auth));
-        return obj("items",store.items(),"history",admin?store.history():List.of(),
+        return obj("hidden",store.hidden(),"items",store.items(),"history",admin?store.history():List.of(),
             "admins",admin?access.admins:List.of(),"editors",admin?store.editors():List.of());
-    }
-    @PostMapping("/api/gestion/permisos")
-    void permission(@RequestBody Permission request,Authentication auth){
-        var actor=access.email(auth);
-        if(!access.admins.contains(actor))throw new ResponseStatusException(FORBIDDEN);
-        var email=field(request.email(),254).toLowerCase(Locale.ROOT);
-        check(email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") && !access.admins.contains(email));
-        store.permission(actor,email,request.add());
     }
     @PostMapping("/api/gestion/guardar")
     Map<String,Object> change(@RequestBody Item item,Authentication auth){
@@ -49,13 +47,13 @@ class GestionApi {
         var admin=access.admins.contains(actor);
         boolean report="Reportes".equals(item.section());
         var section=field(item.section(),30);
-        check(Set.of("Reportes","Donaciones","Prevención","Alertas","Noticias","Contactos","Chatbot").contains(section));
-        var status=field(item.status(),20);
+        check(Set.of("Portada","Comunidad","Clima","Reportes","Donaciones","Prevención","Alertas","Noticias","Contactos","Chatbot").contains(section));
+        var status=field(item.status(),20); if(section.equals("Portada"))check(item.title().length()<=65&&item.detail().length()<=210);
         check((report?Set.of("Pendiente","En revisión","Aprobado","Rechazado"):Set.of("Borrador","Publicado","Archivado")).contains(status));
         if(!admin && (status.equals("Publicado")||status.equals("Aprobado")||status.equals("Rechazado")))
             throw new ResponseStatusException(FORBIDDEN);
         String url=item.source()==null?"":item.source().trim();
-        if(!report && (!url.isEmpty()||status.equals("Publicado"))){
+        if(!report && (!section.equals("Portada")||!url.isEmpty()) && (!url.isEmpty()||status.equals("Publicado"))){
             try {
                 URI uri=URI.create(field(url,600));
                 check("https".equals(uri.getScheme()) && uri.getHost()!=null && uri.getUserInfo()==null);

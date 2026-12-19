@@ -1,105 +1,65 @@
-<section class="cd-hero">
-  <div class="cd-hero-copy">
-    <p class="eyebrow">Juntos ante El Niño · Perú</p>
-    <h1>
-      La ayuda comienza<br />con <em>un gesto de<br />solidaridad.</em>
+<section
+  class="pais"
+  [style.background-color]="config()?.tone"
+  [class.tinted]="!!config()"
+  [style.order]="-5"
+>
+  <div>
+    <div class="region-line">
+      <i></i> PERÚ &nbsp; / &nbsp; EL NIÑO Y LAS LLUVIAS
+    </div>
+    <h1 [class.custom]="cover()">
+      @if(cover();as c){ {{c.title}} }@else{Un Perú que<br /><em>se cuida.</em>}
     </h1>
-    <p class="lead">
-      Conoce cómo apoyar a las comunidades, encuentra información confiable y
-      prepárate para cuidar a quienes más quieres.
+    <p>
+      {{cover()?.detail || "Mira qué pasa en tu barrio, prepárate para las
+      lluvias y encuentra cómo ayudar a otras familias."}}
     </p>
     <div class="hero-actions">
-      <a class="btn-primary btn-lg" routerLink="/donaciones"
-        >Encuentra cómo ayudar</a
-      ><a class="btn-secondary" routerLink="/prevencion">Quiero prepararme</a>
-    </div>
-    <p class="cd-fine">
-      Tu aporte va directamente a la organización que elijas.
-    </p>
-  </div>
-  <div class="cd-hero-media">
-    <cd-photo
-      [src]="hero.image!"
-      [alt]="hero.alt!"
-      [credit]="hero.credit!"
-      [source]="hero.url"
-      [priority]="true"
-    />
-    <div class="cd-photo-message">
-      <span class="cd-heart" aria-hidden="true">♡</span>
-      <div>
-        <strong>Cuidarnos es una tarea compartida.</strong
-        ><span>Información que acerca a las personas.</span>
-      </div>
+      <a class="btn-primary" [routerLink]="config()?.path||'/comunidad'"
+        >{{config()?.action||"Explorar Comunidad"}} <span>↗</span></a
+      ><a class="btn-secondary" [routerLink]="config()?.link||'/prevencion'"
+        >{{config()?.secondary||"Cómo prepararme"}}</a
+      >
     </div>
   </div>
+  <a class="zone-card" [style.order]="1" routerLink="/alertas"
+    ><app-icon name="bell" /><span
+      ><small>Emergencias en Perú</small
+      ><strong
+        >{{count()===null?"Consultar por distrito":count()===0?"Sin alertas
+        publicadas":count()===1?"1 alerta activa":count()+" alertas
+        activas"}}</strong
+      ></span
+    ><b>↗</b></a
+  >
+  <img
+    fetchpriority="high"
+    [src]="config()?.image||'/cordillera.svg'"
+    style="object-fit: cover"
+    width="780"
+    height="610"
+    [alt]="config()?.alt||'Pueblo entre los Andes y un río'"
+  />
 </section>
-<div class="cd-values">
-  <div>
-    <span aria-hidden="true">♡</span>
-    <p>
-      <strong>Ayuda directa</strong>En canales oficiales de cada organización
-    </p>
-  </div>
-  <div>
-    <span aria-hidden="true">✓</span>
-    <p>
-      <strong>Fuentes a la vista</strong>Con fecha y contexto de cada
-      publicación
-    </p>
-  </div>
-  <div>
-    <span aria-hidden="true">⌂</span>
-    <p>
-      <strong>Prevención para todos</strong>Pequeños pasos para cuidar a tu
-      familia
-    </p>
-  </div>
-</div>
-<section class="cd-section">
+@if(!hidden().includes("atajos")){
+<nav
+  [style.order]="config()?.order==='Noticias primero'?-2:-3"
+  class="atajos"
+  aria-label="Acciones rápidas"
+>
+  @for(x of quick;track x.path){<a [routerLink]="x.path"
+    ><app-icon [name]="x.icon" /><span
+      ><small>{{x.label}}</small>{{x.name}}</span
+    ><b>↗</b></a
+  >}
+</nav>
+}@if(!hidden().includes("historias")){
+<section style="order: -3" class="cd-section">
   <div class="cd-heading">
     <div>
-      <p class="eyebrow">Hay una forma de empezar</p>
-      <h2>¿Qué necesitas hoy?</h2>
-    </div>
-    <p>
-      Encuentra el camino más útil para ti.<br />Estamos para ayudarte a
-      orientarte.
-    </p>
-  </div>
-  <div class="cd-three">
-    <a class="cd-path" routerLink="/donaciones"
-      ><span class="cd-path-icon" aria-hidden="true">♡</span>
-      <h3>Quiero ayudar</h3>
-      <p>
-        Conoce una campaña de donaciones y cómo colaborar en sus canales
-        oficiales.
-      </p>
-      <span class="cd-text-link">Explorar donaciones</span></a
-    ><a class="cd-path" routerLink="/prevencion"
-      ><span class="cd-path-icon" aria-hidden="true">⌂</span>
-      <h3>Quiero prepararme</h3>
-      <p>
-        Consulta guías, mochila, salud y avisos. Empieza por lo que puedes
-        organizar hoy.
-      </p>
-      <span class="cd-text-link">Ir a prevención</span></a
-    ><a class="cd-path" routerLink="/contactos"
-      ><span class="cd-path-icon" aria-hidden="true">✚</span>
-      <h3>Necesito orientación</h3>
-      <p>
-        Encuentra contactos de emergencia y servicios oficiales para buscar
-        atención.
-      </p>
-      <span class="cd-text-link">Ver contactos útiles</span></a
-    >
-  </div>
-</section>
-<section class="cd-section">
-  <div class="cd-heading">
-    <div>
-      <p class="eyebrow">Personas ayudando a personas</p>
-      <h2>La solidaridad se hace presente.</h2>
+      <p class="eyebrow">Historias del Perú</p>
+      <h2>Ayuda en las regiones</h2>
     </div>
     <a class="cd-text-link" routerLink="/actualidad"
       >Ver ayuda por departamento</a
@@ -107,17 +67,17 @@
   </div>
   <p class="cd-section-intro">
     Acciones documentadas por organizaciones y entidades públicas. Son sus
-    iniciativas; Cari-Dad las reúne para que puedas conocerlas.
+    iniciativas. Cari-Dad las reúne para que puedas conocerlas.
   </p>
   <div class="cd-three">
     @for(s of featured;track s.id){
     <article class="cd-story">
-      <cd-photo
+      @if(s.image){<cd-photo
         [src]="s.image!"
         [alt]="s.alt!"
         [credit]="s.credit!"
         [source]="s.url"
-      />
+      />}
       <div class="cd-story-body">
         <span class="label-pill"
           >{{s.archival?'Archivo · febrero 2026':s.departments[0]}}</span
@@ -137,6 +97,7 @@
     }
   </div>
 </section>
+}@if(!hidden().includes("transparencia")){
 <section class="cd-trust">
   <div>
     <p class="eyebrow">Una ayuda transparente</p>
@@ -164,6 +125,7 @@
     </li>
   </ol>
 </section>
+}@if(!hidden().includes("preparacion")){
 <section class="cd-section cd-community">
   <div>
     <p class="eyebrow">Prepararnos también es ayudar</p>
@@ -187,3 +149,4 @@
     >
   </div>
 </section>
+}

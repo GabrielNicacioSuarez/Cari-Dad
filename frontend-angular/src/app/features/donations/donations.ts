@@ -1,3 +1,5 @@
+import { Catalog } from "../../core/catalog";
+import { inject as useCatalog } from "@angular/core";
 import {
   Component,
   OnDestroy,
@@ -111,108 +113,14 @@ export class Donations {
   waterLiters = computed(() => Math.round(this.impactAmount() * 0.8));
   foodRations = computed(() => Math.floor(this.impactAmount() / 12.5));
   hygieneSummary = computed(() => Math.floor(this.impactAmount() / 50));
-  readonly organizations: VerifiedOrg[] = [
-    {
-      id: "caritas",
-      name: "Cáritas del Perú",
-      focus: "Campaña ante El Niño",
-      description: "Consulta qué bienes reciben y cómo coordinar una entrega.",
-      url: "https://www.caritas.org.pe/fenomeno-el-nino/",
-      legalName: "Campaña ante El Niño",
-      accounts: [
-        {
-          number: "996 379 390",
-          label: "Yape o Plin",
-        },
-      ],
-    },
-    {
-      id: "banco",
-      name: "Banco de Alimentos Perú",
-      focus: "Apoyo alimentario",
-      description:
-        "Conoce cómo contribuir al rescate y distribución de alimentos.",
-      url: "https://bancodealimentosperu.org/donaciones",
-      legalName: "Apoyo alimentario",
-      accounts: [],
-    },
-    {
-      id: "cruz",
-      name: "Cruz Roja Peruana",
-      focus: "Acción humanitaria",
-      description:
-        "Revisa las alternativas de donación que ofrece la organización.",
-      url: "https://www.cruzroja.org.pe/donar/",
-      legalName: "Acción humanitaria",
-      accounts: [],
-    },
-    {
-      id: "adra",
-      name: "ADRA Perú",
-      focus: "Voluntariado",
-      description:
-        "Consulta cómo participar con tu tiempo en actividades solidarias.",
-      url: "https://adra.org.pe/voluntariado/",
-      legalName: "Voluntariado",
-      accounts: [],
-    },
-  ];
-  readonly dropoffs: DropoffPoint[] = [
-    {
-      id: "acopio-caritas",
-      entity: "Cáritas Trujillo",
-      name: "Sede Central Cáritas Trujillo",
-      address: "Jr. Mariscal de Orbegoso 675, Centro Histórico, Trujillo",
-      schedule: "Lun–Sáb 8:30 a. m. – 6:00 p. m.",
-      priorityNeeds:
-        "Agua embotellada, arroz, menestras, conservas de pescado y pañales.",
-      lat: -8.1128,
-      lng: -79.0277,
-    },
-    {
-      id: "acopio-cruz-roja",
-      entity: "Cruz Roja Filial La Libertad",
-      name: "Local Cruz Roja Peruana · Trujillo",
-      address: "Av. Jesús de Nazareth 320, Trujillo",
-      schedule: "Lun–Dom 9:00 a. m. – 5:00 p. m.",
-      priorityNeeds:
-        "Repelente contra mosquitos, alcohol, gasas, jabón y bidones limpios.",
-      lat: -8.1068,
-      lng: -79.0352,
-    },
-    {
-      id: "acopio-coliseo",
-      entity: "Defensa Civil / MPT",
-      name: "Coliseo Gran Chimú (Punto Logístico)",
-      address: "Av. Manuel Vera Enríquez, Trujillo",
-      schedule: "8:00 a. m. – 7:00 p. m. (en activación de emergencia)",
-      priorityNeeds:
-        "Frazadas, carpas, botas de jebe, palas y alimentos no perecibles.",
-      lat: -8.1022,
-      lng: -79.0309,
-    },
-    {
-      id: "acopio-porvenir",
-      entity: "Parroquia El Buen Pastor · Cáritas",
-      name: "Centro de Acopio El Porvenir",
-      address: "Av. Pumacahua Cdra. 11, El Porvenir",
-      schedule: "9:00 a. m. – 5:00 p. m.",
-      priorityNeeds: "Agua potable, leche evaporada, avena y útiles de aseo.",
-      lat: -8.0815,
-      lng: -79.0028,
-    },
-    {
-      id: "acopio-victor-larco",
-      entity: "Defensa Civil Víctor Larco",
-      name: "Centro Cívico Víctor Larco Herrera",
-      address: "Av. Víctor Larco 1218, Buenos Aires",
-      schedule: "8:30 a. m. – 5:30 p. m.",
-      priorityNeeds: "Sacos de polipropileno, agua sellada y kits de limpieza.",
-      lat: -8.1342,
-      lng: -79.0436,
-    },
-  ];
-
+  cat = inject(Catalog);
+  get organizations(): VerifiedOrg[] {
+    return this.cat.list("org", orgs);
+  }
+  get dropoffs(): DropoffPoint[] {
+    return this.cat.list("point", points);
+  }
+  campaign = computed(() => this.organizations.find((o) => o.id === "caritas"));
   sortedDropoffs = computed(() => {
     const coords = this.dropoffCoords();
     const list = this.dropoffs.map((p) => {
@@ -244,13 +152,20 @@ export class Donations {
   dropoffMapUrl = computed(() => {
     const target =
       this.selectedDropoff() || this.sortedDropoffs()[0] || this.dropoffs[0];
+    if (!target) return null;
     return this.sanitizer.bypassSecurityTrustResourceUrl(
       `https://maps.google.com/maps?q=${encodeURIComponent(`${target.lat},${target.lng}`)}&z=15&output=embed`,
     );
   });
 
   constructor() {
-    this.selectedDropoff.set(this.dropoffs[0]);
+    effect(() => {
+      const list = this.dropoffs;
+      this.selectedDropoff.update(
+        (prev) => list.find((p) => p.id === prev?.id) ?? list[0] ?? null,
+      );
+      this.verificationResult.set(null);
+    });
   }
 
   downloadVerifiedQrCard(org: VerifiedOrg) {
@@ -330,3 +245,105 @@ export class Donations {
     return mapsUrl(`${point.name}, ${point.address}, Perú`);
   }
 }
+
+export const orgs: VerifiedOrg[] = [
+  {
+    id: "caritas",
+    name: "Cáritas del Perú",
+    focus: "Campaña ante El Niño",
+    description: "Consulta qué bienes reciben y cómo coordinar una entrega.",
+    url: "https://www.caritas.org.pe/fenomeno-el-nino/",
+    legalName: "Campaña ante El Niño",
+    accounts: [
+      {
+        number: "996 379 390",
+        label: "Yape o Plin",
+      },
+    ],
+  },
+  {
+    id: "banco",
+    name: "Banco de Alimentos Perú",
+    focus: "Apoyo alimentario",
+    description:
+      "Conoce cómo contribuir al rescate y distribución de alimentos.",
+    url: "https://bancodealimentosperu.org/donaciones",
+    legalName: "Apoyo alimentario",
+    accounts: [],
+  },
+  {
+    id: "cruz",
+    name: "Cruz Roja Peruana",
+    focus: "Acción humanitaria",
+    description:
+      "Revisa las alternativas de donación que ofrece la organización.",
+    url: "https://www.cruzroja.org.pe/donar/",
+    legalName: "Acción humanitaria",
+    accounts: [],
+  },
+  {
+    id: "adra",
+    name: "ADRA Perú",
+    focus: "Voluntariado",
+    description:
+      "Consulta cómo participar con tu tiempo en actividades solidarias.",
+    url: "https://adra.org.pe/voluntariado/",
+    legalName: "Voluntariado",
+    accounts: [],
+  },
+];
+export const points: DropoffPoint[] = [
+  {
+    id: "acopio-caritas",
+    entity: "Cáritas Trujillo",
+    name: "Sede Central Cáritas Trujillo",
+    address: "Jr. Mariscal de Orbegoso 675, Centro Histórico, Trujillo",
+    schedule: "Lun–Sáb 8:30 a. m. – 6:00 p. m.",
+    priorityNeeds:
+      "Agua embotellada, arroz, menestras, conservas de pescado y pañales.",
+    lat: -8.1128,
+    lng: -79.0277,
+  },
+  {
+    id: "acopio-cruz-roja",
+    entity: "Cruz Roja Filial La Libertad",
+    name: "Local Cruz Roja Peruana · Trujillo",
+    address: "Av. Jesús de Nazareth 320, Trujillo",
+    schedule: "Lun–Dom 9:00 a. m. – 5:00 p. m.",
+    priorityNeeds:
+      "Repelente contra mosquitos, alcohol, gasas, jabón y bidones limpios.",
+    lat: -8.1068,
+    lng: -79.0352,
+  },
+  {
+    id: "acopio-coliseo",
+    entity: "Defensa Civil / MPT",
+    name: "Coliseo Gran Chimú (Punto Logístico)",
+    address: "Av. Manuel Vera Enríquez, Trujillo",
+    schedule: "8:00 a. m. – 7:00 p. m. (en activación de emergencia)",
+    priorityNeeds:
+      "Frazadas, carpas, botas de jebe, palas y alimentos no perecibles.",
+    lat: -8.1022,
+    lng: -79.0309,
+  },
+  {
+    id: "acopio-porvenir",
+    entity: "Parroquia El Buen Pastor · Cáritas",
+    name: "Centro de Acopio El Porvenir",
+    address: "Av. Pumacahua Cdra. 11, El Porvenir",
+    schedule: "9:00 a. m. – 5:00 p. m.",
+    priorityNeeds: "Agua potable, leche evaporada, avena y útiles de aseo.",
+    lat: -8.0815,
+    lng: -79.0028,
+  },
+  {
+    id: "acopio-victor-larco",
+    entity: "Defensa Civil Víctor Larco",
+    name: "Centro Cívico Víctor Larco Herrera",
+    address: "Av. Víctor Larco 1218, Buenos Aires",
+    schedule: "8:30 a. m. – 5:30 p. m.",
+    priorityNeeds: "Sacos de polipropileno, agua sellada y kits de limpieza.",
+    lat: -8.1342,
+    lng: -79.0436,
+  },
+];

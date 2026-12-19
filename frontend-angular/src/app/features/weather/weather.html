@@ -1,66 +1,99 @@
+@if(featured();as c){
+<div class="cd-info">
+  <strong>Ciudad destacada · {{c.name}} </strong> {{cat.one("weather").detail}}
+  <button class="btn-secondary" (click)="service.select(c.id)">
+    Ver pronóstico en {{cat.unit()}}
+  </button>
+</div>
+}
 <header class="cd-page-heading">
   <p class="eyebrow">Clima en el Perú</p>
   <h1>Cómo está el tiempo hoy</h1>
   <p class="lead">
     Temperatura, sensación térmica y pronóstico de cinco días para las capitales
-    de cada departamento. La página cambia de ambiente según el tiempo de tu ciudad.
+    de cada departamento. La página cambia de ambiente según el tiempo de tu
+    ciudad.
   </p>
 </header>
 
 @if (service.current(); as w) {
-  <section class="wx-hero panel" [attr.data-mood]="service.mood()" aria-labelledby="wx-main">
-    <div class="wx-hero-main">
-      <p class="wx-place" id="wx-main">{{ w.city.name }}, {{ w.city.department }}</p>
-      <p class="wx-temp">
-        <span>{{ w.current.temperature | number: "1.0-0" }}°</span>
-        <small>{{ describe(w.current.code, w.current.isDay) }}</small>
+<section
+  class="wx-hero panel"
+  [attr.data-mood]="service.mood()"
+  aria-labelledby="wx-main"
+>
+  <div class="wx-hero-main">
+    <p class="wx-place" id="wx-main">
+      {{ w.city.name }}, {{ w.city.department }}
+    </p>
+    <p class="wx-temp">
+      <span>{{ cat.temp(w.current.temperature) | number: "1.0-0" }}°</span>
+      <small>{{ describe(w.current.code, w.current.isDay) }}</small>
+    </p>
+    <p class="wx-feels">
+      Sensación térmica
+      <strong
+        >{{ cat.temp(w.current.apparent) | number: "1.0-0"
+        }}{{cat.unit()}}</strong
+      >
+      · {{ comfortOf(w.current.apparent).label }}
+    </p>
+    <p class="wx-tip">{{ comfortOf(w.current.apparent).tip }}</p>
+    @if (advice().text) {
+    <aside class="wx-advice" aria-label="Consejo para hoy">
+      <strong>Consejo para hoy</strong>
+      <p>{{ advice().text }}</p>
+      <small>
+        @if (advice().ai) { Redactado por IA con el clima y los reportes de la
+        comunidad; puede equivocarse. } @else { Orientación general; no
+        reemplaza indicaciones de salud ni avisos oficiales. }
+      </small>
+      @if (nearbyList().length) {
+      <p class="wx-near">
+        Cerca de {{ w.city.name }} esta semana: @for (x of nearbyList(); track
+        x.c.id) {
+        <span class="wx-near-chip"
+          >{{ x.c.glyph }} {{ x.n }} {{ x.c.label.toLowerCase() }}</span
+        >
+        }
+        <a routerLink="/comunidad">Ver en el mapa</a>
       </p>
-      <p class="wx-feels">
-        Sensación térmica
-        <strong>{{ w.current.apparent | number: "1.0-0" }}°C</strong>
-        · {{ comfortOf(w.current.apparent).label }}
-      </p>
-      <p class="wx-tip">{{ comfortOf(w.current.apparent).tip }}</p>
-      @if (advice().text) {
-        <aside class="wx-advice" aria-label="Consejo para hoy">
-          <strong>Consejo para hoy</strong>
-          <p>{{ advice().text }}</p>
-          <small>
-            @if (advice().ai) { Redactado por IA con el clima y los reportes de la comunidad; puede equivocarse. }
-            @else { Orientación general; no reemplaza indicaciones de salud ni avisos oficiales. }
-          </small>
-          @if (nearbyList().length) {
-            <p class="wx-near">
-              Cerca de {{ w.city.name }} esta semana:
-              @for (x of nearbyList(); track x.c.id) { <span class="wx-near-chip">{{ x.c.glyph }} {{ x.n }} {{ x.c.label.toLowerCase() }}</span> }
-              <a routerLink="/comunidad">Ver en el mapa</a>
-            </p>
-          }
-        </aside>
       }
-      <dl class="wx-stats">
-        <div><dt>Humedad</dt><dd>{{ w.current.humidity | number: "1.0-0" }}%</dd></div>
-        <div><dt>Viento</dt><dd>{{ w.current.windKmh | number: "1.0-0" }} km/h</dd></div>
-        <div><dt>Lluvia hoy</dt><dd>{{ w.days[0]?.rainChance ?? 0 }}%</dd></div>
-      </dl>
-    </div>
-    <ol class="wx-days" aria-label="Pronóstico de los próximos días">
-      @for (d of w.days; track d.date) {
-        <li>
-          <span class="wx-day">{{ weekday(d.date) }}</span>
-          <app-icon [name]="iconFor(d.code)" />
-          <span class="wx-range">{{ d.max | number: "1.0-0" }}° <small>{{ d.min | number: "1.0-0" }}°</small></span>
-          <span class="wx-rain">{{ d.rainChance }}% lluvia</span>
-        </li>
-      }
-    </ol>
-  </section>
+    </aside>
+    }
+    <dl class="wx-stats">
+      <div>
+        <dt>Humedad</dt>
+        <dd>{{ w.current.humidity | number: "1.0-0" }}%</dd>
+      </div>
+      <div>
+        <dt>Viento</dt>
+        <dd>{{ w.current.windKmh | number: "1.0-0" }} km/h</dd>
+      </div>
+      <div>
+        <dt>Lluvia hoy</dt>
+        <dd>{{ w.days[0]?.rainChance ?? 0 }}%</dd>
+      </div>
+    </dl>
+  </div>
+  <ol class="wx-days" aria-label="Pronóstico de los próximos días">
+    @for (d of w.days; track d.date) {
+    <li>
+      <span class="wx-day">{{ weekday(d.date) }}</span>
+      <app-icon [name]="iconFor(d.code)" />
+      <span class="wx-range"
+        >{{ cat.temp(d.max) | number: "1.0-0" }}°
+        <small>{{ cat.temp(d.min) | number: "1.0-0" }}°</small></span
+      >
+      <span class="wx-rain">{{ d.rainChance }}% lluvia</span>
+    </li>
+    }
+  </ol>
+</section>
 } @else if (service.loading()) {
-  <p class="loading" role="status">Consultando el clima…</p>
-}
-
-@if (service.error()) {
-  <p class="notice warn" role="alert">{{ service.error() }}</p>
+<p class="loading" role="status">Consultando el clima…</p>
+} @if (service.error()) {
+<p class="notice warn" role="alert">{{ service.error() }}</p>
 }
 
 <section class="panel wx-filters" aria-label="Buscar y filtrar ciudades">
@@ -77,16 +110,28 @@
   </div>
   <div>
     <label for="wx-region">Región</label>
-    <select id="wx-region" [ngModel]="region()" (ngModelChange)="region.set($event)">
+    <select
+      id="wx-region"
+      [ngModel]="region()"
+      (ngModelChange)="region.set($event)"
+    >
       <option value="">Todas</option>
-      @for (r of regions; track r) { <option [value]="r">{{ r }}</option> }
+      @for (r of regions; track r) {
+      <option [value]="r">{{ r }}</option>
+      }
     </select>
   </div>
   <div>
     <label for="wx-cond">Tiempo</label>
-    <select id="wx-cond" [ngModel]="condition()" (ngModelChange)="condition.set($event)">
+    <select
+      id="wx-cond"
+      [ngModel]="condition()"
+      (ngModelChange)="condition.set($event)"
+    >
       <option value="">Cualquiera</option>
-      @for (c of conditions; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+      @for (c of conditions; track c.value) {
+      <option [value]="c.value">{{ c.label }}</option>
+      }
     </select>
   </div>
   <div>
@@ -98,50 +143,65 @@
       <option value="rain">Mayor probabilidad de lluvia</option>
     </select>
   </div>
-  <button type="button" class="btn-secondary" (click)="clear()">Limpiar filtros</button>
+  <button type="button" class="btn-secondary" (click)="clear()">
+    Limpiar filtros
+  </button>
 </section>
 
 <p class="help wx-count" role="status">
   {{ results().length }} {{ results().length === 1 ? "ciudad" : "ciudades" }}
-  @if (condition() && loadedCount() < cities.length) { · el filtro de tiempo solo incluye las ciudades ya consultadas ({{ loadedCount() }} de {{ cities.length }}) }
+  @if (condition() && loadedCount() < cities.length) { · el filtro de tiempo
+  solo incluye las ciudades ya consultadas ({{ loadedCount() }} de {{
+  cities.length }}) }
 </p>
 
 <ul class="wx-grid">
-  @for (c of results(); track c.id) {
-    @let w = weatherOf(c.id);
-    <li>
-      <button
-        type="button"
-        class="wx-card"
-        [class.is-selected]="service.cityId() === c.id"
-        [attr.aria-pressed]="service.cityId() === c.id"
-        (click)="service.select(c.id)"
+  @for (c of results(); track c.id) { @let w = weatherOf(c.id);
+  <li>
+    <button
+      type="button"
+      class="wx-card"
+      [class.is-selected]="service.cityId() === c.id"
+      [attr.aria-pressed]="service.cityId() === c.id"
+      (click)="service.select(c.id)"
+    >
+      <span class="wx-card-top">
+        <strong>{{ c.name }}</strong>
+        <small>{{ c.department }} · {{ c.region }}</small>
+      </span>
+      @if (w) {
+      <span class="wx-card-temp"
+        >{{ cat.temp(w.current.temperature) | number: "1.0-0" }}°</span
       >
-        <span class="wx-card-top">
-          <strong>{{ c.name }}</strong>
-          <small>{{ c.department }} · {{ c.region }}</small>
-        </span>
-        @if (w) {
-          <span class="wx-card-temp">{{ w.current.temperature | number: "1.0-0" }}°</span>
-          <span class="wx-card-desc">{{ describe(w.current.code, w.current.isDay) }}</span>
-          <span class="wx-card-feels" [attr.data-comfort]="comfortOf(w.current.apparent).level">
-            Sensación {{ w.current.apparent | number: "1.0-0" }}° · {{ comfortOf(w.current.apparent).label }}
-          </span>
-        } @else {
-          <span class="wx-card-desc">Consultando…</span>
-        }
-      </button>
-    </li>
+      <span class="wx-card-desc"
+        >{{ describe(w.current.code, w.current.isDay) }}</span
+      >
+      <span
+        class="wx-card-feels"
+        [attr.data-comfort]="comfortOf(w.current.apparent).level"
+      >
+        Sensación {{ cat.temp(w.current.apparent) | number: "1.0-0" }}° · {{
+        comfortOf(w.current.apparent).label }}
+      </span>
+      } @else {
+      <span class="wx-card-desc">Consultando…</span>
+      }
+    </button>
+  </li>
   } @empty {
-    <li class="wx-empty">
-      <p>No hay ciudades con esos filtros.</p>
-      <button type="button" class="btn-secondary" (click)="clear()">Limpiar filtros</button>
-    </li>
+  <li class="wx-empty">
+    <p>No hay ciudades con esos filtros.</p>
+    <button type="button" class="btn-secondary" (click)="clear()">
+      Limpiar filtros
+    </button>
+  </li>
   }
 </ul>
 
 <p class="help">
-  Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.
-  Son pronósticos de un modelo, no avisos oficiales. Para alertas por lluvias consulta los
-  <a href="/prevencion/avisos">avisos oficiales de SENAMHI</a>.
+  Datos de
+  <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"
+    >Open-Meteo</a
+  >. Son pronósticos de un modelo, no avisos oficiales. Para alertas por lluvias
+  consulta los <a href="/prevencion/avisos">avisos oficiales de SENAMHI</a>.
 </p>

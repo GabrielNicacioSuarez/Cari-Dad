@@ -11,10 +11,11 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 class GestionStore {
-    private final JdbcTemplate db;
-    GestionStore(ObjectProvider<JdbcTemplate> provider) {
-        db=provider.getIfAvailable();
+    final JdbcTemplate db;
+    GestionStore(ObjectProvider<JdbcTemplate> provider, org.springframework.core.env.Environment env) {
+        db=LocalPanel.database(provider.getIfAvailable(),env);
         if(db==null) return;
+        db.execute("CREATE TABLE IF NOT EXISTS cd_sections(block_id varchar(24) PRIMARY KEY, visible boolean NOT NULL)");
         db.execute("CREATE TABLE IF NOT EXISTS cd_editors(email varchar(254) PRIMARY KEY)");
         db.execute("""
             CREATE TABLE IF NOT EXISTS cd_items(
@@ -23,6 +24,11 @@ class GestionStore {
                 status varchar(20) NOT NULL, updated bigint NOT NULL, revision integer NOT NULL)
             """);
         db.execute("CREATE TABLE IF NOT EXISTS cd_history(actor varchar(254), event varchar(250), updated bigint)");
+    }
+    List<String> hidden(){return db.queryForList("SELECT block_id FROM cd_sections WHERE visible=false",String.class);}
+    @Transactional public synchronized void visibility(String actor,String block,boolean show){
+        if(db.update("UPDATE cd_sections SET visible=? WHERE block_id=?",show,block)==0)db.update("INSERT INTO cd_sections(block_id,visible) VALUES(?,?)",block,show);
+        audit(actor,(show?"Mostrar ":"Ocultar ")+block);
     }
     boolean ready(){return db!=null;}
     boolean editor(String email) {
@@ -38,7 +44,7 @@ class GestionStore {
     List<Map<String,Object>> published(){
         return db.queryForList("SELECT section,title,region,detail,source,updated FROM cd_items WHERE status='Publicado' AND section<>'Reportes' ORDER BY updated DESC");
     }
-    private void audit(String email,String event) {
+    void audit(String email,String event) {
         db.update("INSERT INTO cd_history(actor,event,updated) VALUES (?,?,?)",email,event,System.currentTimeMillis());
     }
     @Transactional

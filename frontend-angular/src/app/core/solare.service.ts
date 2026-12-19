@@ -1,3 +1,5 @@
+import { Catalog } from "./catalog";
+import { effect } from "@angular/core";
 import { Injectable, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 
@@ -38,6 +40,7 @@ const KNOWN_ROUTES: Record<string, string> = {
 
 @Injectable({ providedIn: "root" })
 export class SolareService {
+  cat = inject(Catalog);
   private router = inject(Router);
 
   readonly isOpen = signal(false);
@@ -93,6 +96,13 @@ export class SolareService {
     }
   }
 
+  private greeting = this.messages()[0].text;
+  private syncWelcome = effect(() => {
+    const text = this.cat.one("chat")?.welcome || this.greeting;
+    this.messages.update((ms) =>
+      ms.map((m) => (m.id.startsWith("welcome") ? { ...m, text } : m)),
+    );
+  });
   clearConversation(): void {
     this.stopSpeaking();
     this.sessionId = this.generateSessionId();
@@ -105,7 +115,9 @@ export class SolareService {
       {
         id: "welcome-" + Date.now(),
         sender: "bot",
-        text: "Empezamos de nuevo. ¿En qué te puedo orientar hoy?",
+        text:
+          this.cat.one("chat")?.welcome ||
+          "Empezamos de nuevo. ¿En qué te puedo orientar hoy?",
         timestamp: new Date(),
       },
     ]);
@@ -134,7 +146,7 @@ export class SolareService {
 
   async sendMessage(rawText: string): Promise<void> {
     const text = rawText.trim();
-    if (!text || this.loading()) return;
+    if (!this.cat.enabled() || !text || this.loading()) return;
 
     const userMsg: SolareMessage = {
       id: "u-" + Date.now(),
@@ -144,6 +156,23 @@ export class SolareService {
     };
 
     this.messages.update((list) => [...list, userMsg]);
+    const faq = this.cat
+      .list("faq")
+      .find((q) => q.question.toLowerCase() === text.toLowerCase());
+    if (faq || this.cat.one("chat")?.mode === "Solo preguntas frecuentes") {
+      this.messages.update((ms) => [
+        ...ms,
+        {
+          id: "local-" + Date.now(),
+          text:
+            faq?.answer ||
+            "Elige una pregunta frecuente en la página del asistente.",
+          sender: "bot",
+          timestamp: new Date(),
+        },
+      ]);
+      return;
+    }
     this.loading.set(true);
 
     try {
@@ -245,14 +274,18 @@ export class SolareService {
       return;
     }
 
-    const rec = new (SpeechRec as new () => {
-      lang: string;
-      interimResults: boolean;
-      onresult: (e: { results?: Array<Array<{ transcript?: string }>> }) => void;
-      onerror: () => void;
-      onend: () => void;
-      start: () => void;
-    })();
+    const rec = new (
+      SpeechRec as new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: (e: {
+          results?: Array<Array<{ transcript?: string }>>;
+        }) => void;
+        onerror: () => void;
+        onend: () => void;
+        start: () => void;
+      }
+    )();
 
     rec.lang = "es-PE";
     rec.interimResults = false;
@@ -336,17 +369,19 @@ export class SolareService {
     });
 
     const navRegex = /\[\[NAV:([^|\]]+)(?:\|([^\]]+))?\]\]/g;
-    cleanText = cleanText.replace(navRegex, (_, rawPath: string, rawLabel?: string) => {
-      const path = rawPath.trim().startsWith("/")
-        ? rawPath.trim()
-        : `/${rawPath.trim()}`;
-      const label =
-        rawLabel?.trim() || KNOWN_ROUTES[path] || "Abrir sección";
-      if (!actions.some((a) => a.path === path)) {
-        actions.push({ path, label });
-      }
-      return "";
-    });
+    cleanText = cleanText.replace(
+      navRegex,
+      (_, rawPath: string, rawLabel?: string) => {
+        const path = rawPath.trim().startsWith("/")
+          ? rawPath.trim()
+          : `/${rawPath.trim()}`;
+        const label = rawLabel?.trim() || KNOWN_ROUTES[path] || "Abrir sección";
+        if (!actions.some((a) => a.path === path)) {
+          actions.push({ path, label });
+        }
+        return "";
+      },
+    );
 
     cleanText = cleanText.replace(/\n{3,}/g, "\n\n").trim();
 
@@ -383,7 +418,9 @@ export class SolareService {
       return {
         cleanText:
           "En caso de emergencia inmediata en Perú, llama gratis a:\n• 105: Policía Nacional (PNP)\n• 116: Bomberos Voluntarios\n• 106: Ambulancia SAMU\n• 115: Defensa Civil (INDECI)\n\nSi hay cables caídos, aléjate 10 metros. Toca el botón de abajo para ver hospitales y comisarías cercanas.",
-        actions: [{ path: "/contactos", label: "Ir a Contactos de Emergencia" }],
+        actions: [
+          { path: "/contactos", label: "Ir a Contactos de Emergencia" },
+        ],
         autoNavPath: wantsAutoNav ? "/contactos" : null,
       };
     }
@@ -489,7 +526,9 @@ export class SolareService {
     if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
       return "solare-" + crypto.randomUUID();
     }
-    return "solare-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
+    return (
+      "solare-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9)
+    );
   }
 
   private readLargeText(): boolean {

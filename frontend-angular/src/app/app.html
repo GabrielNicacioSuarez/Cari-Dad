@@ -1,15 +1,33 @@
-@if(currentUrl().startsWith("/gestion")){<router-outlet/>}@else{<a class="skip-link" href="#main" (click)="skip($event)">Saltar al contenido</a>
+@if(currentUrl().startsWith("/gestion")||currentUrl().startsWith("/admin")){<router-outlet />}@else{<a
+  class="skip-link"
+  href="#main"
+  (click)="skip($event)"
+  >Saltar al contenido</a
+>
 <aside class="cd-topline" aria-label="Accesos rápidos">
-  <span><a routerLink="/comunidad">Comunidad: reportes en el mapa</a></span
-  >@if(weather.current(); as w){<a class="wx-chip" routerLink="/clima" [attr.aria-label]="'Clima en '+w.city.name+': '+(w.current.temperature|number:'1.0-0')+' grados, sensación térmica '+(w.current.apparent|number:'1.0-0')">{{w.city.name}} {{w.current.temperature|number:'1.0-0'}}°C<span class="wx-chip-detail"> · sensación {{w.current.apparent|number:'1.0-0'}}° · {{describeWeather(w.current.code,w.current.isDay)}}</span></a>}<a routerLink="/contactos">Necesito ayuda</a>
+  <span><a routerLink="/comunidad">● Perú / Red ciudadana</a></span
+  >@if(weather.current(); as w){<a
+    class="wx-chip"
+    routerLink="/clima"
+    [attr.aria-label]="'Clima en '+w.city.name+': '+(cat.temp(w.current.temperature)|number:'1.0-0')+' grados, sensación térmica '+(cat.temp(w.current.apparent)|number:'1.0-0')"
+    >{{w.city.name}}
+    {{cat.temp(w.current.temperature)|number:'1.0-0'}}{{cat.unit()}}<span
+      class="wx-chip-detail"
+    >
+      · sensación {{cat.temp(w.current.apparent)|number:'1.0-0'}}° ·
+      {{describeWeather(w.current.code,w.current.isDay)}}</span
+    ></a
+  >}<a routerLink="/contactos">Emergencias ↗</a>
 </aside>
-<header class="site-header">
+<header cdGlassNav class="site-header">
   <div class="shell header-inner">
-    <a class="brand" routerLink="/" aria-label="Cari-Dad Informar. Conectar. Acompañar. Ir al inicio"
-      ><span class="brand-mark" aria-hidden="true">♡</span
-      ><span class="brand-copy"
-        ><strong>Cari-Dad</strong
-        ><small>Informar. Conectar. Acompañar.</small></span
+    <a
+      class="brand"
+      routerLink="/"
+      aria-label="Cari-Dad Informar. Conectar. Acompañar. Ir al inicio"
+      ><img src="/sello.svg" width="46" height="46" alt="" /><span
+        class="brand-copy"
+        ><strong>Cari-Dad</strong></span
       ></a
     ><button
       class="cd-menu"
@@ -17,10 +35,10 @@
       [attr.aria-expanded]="menuOpen()"
       aria-controls="main-navigation"
     >
-      Menú
+      {{menuOpen()?"Cerrar":"Menú"}}
     </button>
     <nav
-      id="main-navigation"
+      id="main-navigation" (click)="menuOpen.set(false)"
       class="cd-navigation"
       [class.is-open]="menuOpen()"
       aria-label="Principal"
@@ -31,7 +49,7 @@
         [routerLinkActiveOptions]="{exact:n.path==='/'}"
         ariaCurrentWhenActive="page"
         >{{n.title}}</a
-      >}
+      >} <a class="donar-movil" routerLinkActive="active" routerLink="/donaciones">Donaciones</a>
     </nav>
     <button
       type="button"
@@ -41,11 +59,14 @@
     >
       <app-icon [name]="theme()==='light'?'moon':'sun'" /></button
     ><a class="btn-primary cd-header-donate" routerLink="/donaciones"
-      >Quiero ayudar</a
+      >Donar ♡</a
     >
   </div>
   @if(isPrevention()){
-  <nav class="shell main-nav prevention-nav" aria-label="Prevención e información">
+  <nav
+    class="shell main-nav prevention-nav"
+    aria-label="Prevención e información"
+  >
     @for(n of navigation;track n.path){<a
       [routerLink]="'/prevencion/'+n.path"
       routerLinkActive="active"
@@ -55,23 +76,26 @@
   </nav>
   }
 </header>
-<main id="main" class="page" [class.prevention-page]="isPrevention() || isCitizenAlerts()" tabindex="-1">
+<main
+  id="main"
+  class="page"
+  [class.prevention-page]="isPrevention() || isCitizenAlerts()"
+  tabindex="-1"
+>
   @if(!online()){<app-notice [warn]="true"
     >Sin conexión. Las fotos y las fuentes externas requieren internet. Los
     avisos guardados no tienen vigencia actual verificada.</app-notice
   >} @if(isPrevention()){
   <div class="breadcrumb-line">
-    <a routerLink="/">Inicio</a
-    ><span>Prevención ante El Niño</span>
+    <a routerLink="/">Inicio</a><span>Prevención ante El Niño</span>
   </div>
   }
-  <router-outlet />
-<cd-publications [path]="currentUrl()"/>
+  <cd-publications [path]="currentUrl()" /><router-outlet />
 </main>
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="footer-brand">
-      <span class="brand-mark brand-mark-small" aria-hidden="true">♡</span>
+      <img width="46" height="46" src="/sello.svg" alt="" />
       <div>
         <strong>Cari-Dad</strong>
         <p>
@@ -103,5 +127,4 @@
     </p>
   </div>
 </footer>
-<app-solare-widget />
-}
+@if(cat.enabled()){<app-solare-widget />} }

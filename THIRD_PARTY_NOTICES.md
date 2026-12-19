@@ -11,3 +11,7 @@ El diseño visual de referencia es Meteoro IA de Gabriel Nicacio Suárez, commit
 - Iconos: SVG sencillos de trazo del módulo. Ilustración meteorológica original adaptada a la paleta.
 
 Las fuentes oficiales, leyendas históricas, miniatura de CENEPRED y condiciones de sus recursos se registran en `docs/FUENTES.md`. No se atribuyen los conteos sintéticos de dengue al CDC.
+
+## Tipografías de la versión 6
+
+Nunito y Outfit se sirven desde el paquete local de Fontsource. Consulta las licencias SIL Open Font License incluidas en docs/licencias.

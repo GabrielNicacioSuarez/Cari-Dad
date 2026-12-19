@@ -18,21 +18,17 @@
     donar'][i]}}</button
   >}
 </div>
-@if(tab()==='canales'){
+@if(tab()==='canales'){ @if(campaign();as c){
 <div class="cd-two cd-donation-feature">
   <div>
     <span class="label-pill">Campaña publicada · canal externo</span>
-    <h2>Cáritas del Perú</h2>
-    <h3>Mira con el Corazón</h3>
-    <p>
-      Su campaña ante El Niño reúne apoyo para kits y respuesta humanitaria.
-      Consulta en su sitio las necesidades, las modalidades y los canales
-      disponibles.
-    </p>
+    <h2>{{c.name}}</h2>
+    <h3>{{c.focus}}</h3>
+    <p>{{c.description}}</p>
     <div class="actions">
       <a
         class="btn-primary"
-        [href]="url"
+        [href]="c.url"
         target="_blank"
         rel="noopener noreferrer"
         >Consultar campaña oficial</a
@@ -41,22 +37,24 @@
       >
     </div>
     <p class="cd-fine">
-      Fuente revisada el 11/12/2026. La campaña muestra una actualización del
-      04/11/2026. Confirma sus condiciones actuales antes de aportar.
+      Comprueba las condiciones y el dominio de la organización antes de
+      aportar.
     </p>
   </div>
-  <cd-photo
+  @if(c.name==="Cáritas del Perú"){<cd-photo
     [src]="photo.image"
     [alt]="photo.alt"
     [credit]="photo.credit"
     [source]="photo.url"
-  />
+  />}
 </div>
+@if(c.name==="Cáritas del Perú"){
 <div class="cd-info">
   La fotografía es de archivo de 2017. Ilustra antecedentes de la organización y
   no una entrega actual ni realizada por Cari-Dad.
 </div>
 
+}}
 <section class="cd-section">
   <h2>Organizaciones y voluntariado</h2>
   <p>
@@ -102,8 +100,14 @@
   <p aria-live="polite">
     Elige una alternativa con el mismo presupuesto. Hasta
     <strong>{{waterLiters()}} L de agua</strong>,
-    <strong>{{foodRations()}} {{foodRations() === 1 ? "ración" : "raciones"}}</strong> o
-    <strong>{{hygieneSummary()}} {{hygieneSummary() === 1 ? "kit" : "kits"}} de higiene</strong>.
+    <strong
+      >{{foodRations()}} {{foodRations() === 1 ? "ración" : "raciones"}}</strong
+    >
+    o
+    <strong
+      >{{hygieneSummary()}} {{hygieneSummary() === 1 ? "kit" : "kits"}} de
+      higiene</strong
+    >.
   </p>
   <small
     >Simulación con precios ficticios de S/ 1,25 por litro, S/ 12,50 por ración
@@ -129,7 +133,9 @@
   <p role="status">{{gpsMessage()}}</p>
   <div class="cd-two">
     <div style="display: grid; gap: 0.5rem">
-      @for(point of sortedDropoffs();track point.id){
+      @if(!dropoffs.length){
+      <p>No hay centros publicados.</p>
+      } @for(point of sortedDropoffs();track point.id){
       <button
         class="btn-secondary"
         [attr.aria-pressed]="selectedDropoff()?.id===point.id"
@@ -261,4 +267,3 @@
   </p>
 </section>
 }
-

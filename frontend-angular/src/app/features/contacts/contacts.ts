@@ -1,3 +1,5 @@
+import {Catalog} from "../../core/catalog";
+import {inject as useCatalog} from "@angular/core";
 import {
   Component,
   OnDestroy,
@@ -356,7 +358,9 @@ export class Contacts implements OnDestroy {
   gpsFeedback = signal("");
   gpsWarn = signal(false);
 
-  places = signal<EmergencyPlace[]>(DEFAULT_PLACES);
+  cat=useCatalog(Catalog);
+  rawPlaces=signal<EmergencyPlace[]>(DEFAULT_PLACES);
+  places=computed<EmergencyPlace[]>(()=>this.cat.list("place",this.rawPlaces()));
   contactsSource = signal<"postgres" | "pilot">("pilot");
 
   filter = signal<"todos" | "salud" | "policia" | "bomberos" | "servicios">("todos");
@@ -546,7 +550,7 @@ export class Contacts implements OnDestroy {
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data?.contacts) && data.contacts.length > 0) {
-        this.places.set(data.contacts as EmergencyPlace[]);
+        this.rawPlaces.set(data.contacts as EmergencyPlace[]);
         this.contactsSource.set(data.source === "postgres" ? "postgres" : "pilot");
       }
     } catch {

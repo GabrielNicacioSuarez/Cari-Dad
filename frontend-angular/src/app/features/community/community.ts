@@ -16,12 +16,12 @@ import {
   localSummary,
 } from "../../core/community";
 
-@Component({
+@Component({providers:[CommunityService],
   imports: [FormsModule, DatePipe],
   templateUrl: "./community.html",
 })
 export class Community implements OnInit, OnDestroy {
-  protected readonly service = inject(CommunityService);
+  protected readonly managing=location.pathname==="/admin/comunidad";protected readonly service = inject(CommunityService);
   protected readonly categories = CATEGORIES;
   protected readonly categoryOf = categoryOf;
   protected readonly flagsOf = flagsOf;

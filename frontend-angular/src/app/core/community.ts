@@ -254,7 +254,7 @@ export class CommunityService {
       try {
         const s = await (await fetch("/api/sesion", { cache: "no-store" })).json();
         this.token = s.token ?? "";
-        this.admin.set(!!s.email);
+        this.admin.set(!!s.admin && location.pathname==="/admin/comunidad");
       } catch {
         /* sin servidor */
       }

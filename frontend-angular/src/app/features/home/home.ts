@@ -1,12 +1,78 @@
+import { Catalog } from "../../core/catalog";
+import { inject as useCatalog } from "@angular/core";
+import { effect, computed } from "@angular/core";
+import { Icon } from "../../shared/ui";
+import { signal } from "@angular/core";
 import { Component } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { EditorialPhoto } from "../../shared/editorial-photo";
 import { stories } from "../../content/editorial";
 @Component({
-  imports: [RouterLink, EditorialPhoto],
+  styles: [
+    ":host{display:flex;flex-direction:column}.tinted{padding-inline:4%;border-radius:28px;overflow:hidden}.tinted img{max-height:510px;border-radius:20px}",
+  ],
+  imports: [RouterLink, EditorialPhoto, Icon],
   templateUrl: "./home.html",
 })
 export class Home {
-  hero = stories[0];
-  featured = [stories[0], stories[1], stories[6]];
+  count = signal<number | null>(null);
+  hidden = signal<string[]>([]);
+  cat = useCatalog(Catalog);
+  config = computed(() => this.cat.one("home"));
+  cover = computed(() => this.config() || this.previous());
+  previous = signal<{ title: string; detail: string } | null>(null);
+  constructor() {
+    effect(() => {
+      this.cat.tick();
+      this.reload();
+    });
+  }
+  reload() {
+    fetch("/api/alertas-emergencia", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((x) => this.count.set(x?.rows?.length ?? null))
+      .catch(() => this.count.set(null));
+    fetch("/api/portada", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((x) => {
+        if (Array.isArray(x)) this.hidden.set(x);
+      })
+      .catch(() => {});
+    fetch("/api/publicaciones", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((rows) =>
+        this.previous.set(
+          rows.find((x: { section: string }) => x.section === "Portada") ||
+            null,
+        ),
+      )
+      .catch(() => {});
+  }
+  quick = [
+    {
+      icon: "bell",
+      name: "Alertas en tu zona",
+      label: "Prevención",
+      path: "/alertas",
+    },
+    { icon: "sun", name: "Clima local", label: "Pronóstico", path: "/clima" },
+    {
+      icon: "bag",
+      name: "Mi mochila",
+      label: "Preparación",
+      path: "/prevencion/mochila",
+    },
+    {
+      icon: "cross",
+      name: "Emergencias",
+      label: "Contactos",
+      path: "/contactos",
+    },
+  ];
+  get featured() {
+    return this.cat
+      .news()
+      .filter((s) => s.image || "revision" in s)
+      .slice(0, 3);
+  }
 }

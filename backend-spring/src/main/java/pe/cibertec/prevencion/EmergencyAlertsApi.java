@@ -31,9 +31,12 @@ class EmergencyAlertsApi {
 
     private final JdbcTemplate db;
     private final GestionSecurity security;
+    private final GestionStore store;
 
-    EmergencyAlertsApi(ObjectProvider<JdbcTemplate> provider, GestionSecurity security) {
-        db = provider.getIfAvailable();
+    EmergencyAlertsApi(ObjectProvider<JdbcTemplate> provider, GestionSecurity security,GestionStore store) {
+        this.store=store;
+        db=store.db;
+        if(security.local)LocalDistricts.install(db);
         this.security = security;
     }
 
@@ -79,22 +82,24 @@ class EmergencyAlertsApi {
         if (draft.hours() < 1 || draft.hours() > 24) throw invalid("La alerta debe vencer entre 1 y 24 horas.");
 
         if (draft.revision() == 0) {
-            db.update("""
+            int added=db.update("""
                     INSERT INTO cd_emergency_alerts(id,ubigeo,phenomenon,title,sector,detail,instructions,phase,risk,
                         updated_at,expires_at,updated_by)
-                    VALUES(?,?,?,?,?,?,?,?,?,now(),now() + make_interval(hours => ?),?)
-                    ON CONFLICT(id) DO NOTHING
-                    """, id, district, phenomenon, title, sector, detail, instructions, phase, risk, draft.hours(), editor);
+                    VALUES(?,?,?,?,?,?,?,?,?,now(),?,?)
+                    ON CONFLICT DO NOTHING
+                    """, id, district, phenomenon, title, sector, detail, instructions, phase, risk, new java.sql.Timestamp(System.currentTimeMillis()+draft.hours()*3600000L), editor);
+            if(added==0)return obj("id",id);
         } else {
             int changed = db.update("""
                     UPDATE cd_emergency_alerts SET ubigeo=?,phenomenon=?,title=?,sector=?,detail=?,instructions=?,
-                        phase=?,risk=?,updated_at=now(),expires_at=now() + make_interval(hours => ?),
+                        phase=?,risk=?,updated_at=now(),expires_at=?,
                         updated_by=?,revision=revision+1
                     WHERE id=? AND revision=? AND closed_at IS NULL
-                    """, district, phenomenon, title, sector, detail, instructions, phase, risk, draft.hours(), editor,
+                    """, district, phenomenon, title, sector, detail, instructions, phase, risk, new java.sql.Timestamp(System.currentTimeMillis()+draft.hours()*3600000L), editor,
                     id, draft.revision());
             if (changed == 0) throw conflict();
         }
+        store.audit(editor,"Emergencia · "+risk+" · "+title);
         return obj("id", id);
     }
 
@@ -106,6 +111,7 @@ class EmergencyAlertsApi {
                 WHERE id=? AND revision=? AND closed_at IS NULL
                 """, editor, id, draft.revision());
         if (changed == 0) throw conflict();
+        store.audit(editor,"Cierre de emergencia · "+id);
         return obj("id", id);
     }
 

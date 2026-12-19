@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 610">
+<defs>
+<pattern id="field" width="29" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)"><path stroke="#9ee1b6" d="M0 0h29" stroke-width="7"/></pattern>
+<pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle r=".65" cx="2" cy="2" fill="#15244a" opacity=".24"/></pattern>
+<g id="casa"><path fill="#ffedc1" d="M0 32 33 5l32 27v52H0z"/><path fill="#ff9665" d="M65 32h58v52H65z"/><path fill="#fd5040" d="M33 2h61l36 32H65z"/><path fill="none" stroke="#24315e" stroke-width="6" d="M-6 36 33 2l35 33"/><path fill="#182b59" d="M22 51h18v33H22zM77 48h14v16H77zM102 48h14v16h-14z"/></g>
+<g id="tree"><path fill="#0d6369" d="M0 0C-37 0-19-103 0-138 22-87 31 0 0 0"/><path fill="none" stroke="#16274a" stroke-width="5" d="M0 15v-107m0 72-13-24M0-39l13-28"/></g>
+<g id="cloud" fill="#fff6e5"><path d="M0 0q0-16 24-16 10-30 41-18 26-49 61-4 22-6 31 19 29-1 39 19Z"/><rect y="9" x="35" width="140" height="5" rx="3"/></g>
+<g id="bird"><path d="M0 0q14-1 21 12Q24-2 43-6" fill="none" stroke="#122850" stroke-width="5" stroke-linecap="round"/></g>
+<clipPath id="arch"><path d="M25 536V311a365 303 0 0 1 730 0v225Q392 675 25 536"/></clipPath>
+</defs>
+<g clip-path="url(#arch)">
+<path fill="#90dfe2" d="M0 0h780v610H0z"/>
+<circle cx="444" cy="179" r="139" fill="#ffeb9d"/><circle cx="444" cy="179" r="114" fill="#ffc744"/>
+<use href="#cloud" transform="translate(504 118) scale(.92)"/><use href="#cloud" transform="translate(65 177) scale(1.25)"/>
+<path fill="#608ed4" d="m0 286 122-78 114 40 115-84 62 47 163-67 204 139v204H0"/>
+<path fill="#24459a" d="M0 211 98 166l74 51 66-84 92 93 66 62 77 20 118-124 68-41 121 47v310H0"/>
+<path fill="#fff7df" d="m172 217 66-84 70 71-52-21-8 15-22-24-14 25-7-6zM591 184l68-41 71 27-53 1-17 13-12-16z"/>
+<path fill="#112b61" d="m238 133 92 93 66 62 62 35-144-51zM650 172l-10 163-210 10z"/>
+<path fill="#3ba494" d="M0 209q152 0 370 142Q595 200 780 228v400H0"/>
+<path fill="#8bce8c" d="M0 235Q164 243 327 352L0 447Z"/>
+<path fill="url(#field)" d="M0 235Q164 243 327 352L0 447Z"/>
+<path d="M780 256q-160-9-398 105M780 287q-200 0-355 84M780 321q-126-3-250 38" fill="none" stroke="#92d290" stroke-width="13"/>
+<path fill="#11616b" d="M0 369q219-95 395 6Q582 298 780 340v290H0"/>
+<path fill="#54c7dd" d="M360 329q211 12 45 68Q261 439 519 467q151 15 199 156H171q-146-128 123-206 248-71 66-88"/>
+<path stroke="#daf7dd" stroke-width="6" stroke-linecap="round" fill="none" d="M338 401h66m-182 77h99m-61 16h116m9 64h129m-77 20h109M353 464h33"/>
+<use href="#tree" transform="translate(168 341) scale(.8)"/><use href="#tree" transform="translate(204 328) scale(.56)"/>
+<use href="#casa" transform="translate(206 276) scale(.69)"/><use href="#casa" transform="translate(131 309) scale(.8)"/>
+<use href="#casa" transform="translate(295 306) scale(.42)"/>
+<use href="#tree" transform="translate(594 348) scale(.55)"/><use href="#casa" transform="translate(490 313) scale(.53)"/><use href="#casa" transform="translate(557 324) scale(.74)"/>
+<path d="M230 383q99-31 211 17l-5 18q-105-46-206-15z" fill="#ffae54"/>
+<path d="M220 380q110-33 225 18m-190-22v-32m167 48v-33M255 346q92 42 167 15" stroke="#15244a" stroke-width="6" fill="none"/>
+<path d="M0 373q198-42 266 39Q127 463 213 630H0" fill="#ffc34a"/>
+<path d="M0 438q132-51 216-9Q108 521 290 626H0" fill="#ef7041"/>
+<path d="M780 382q-185 2-301 48 141 17 215 192h86" fill="#89c978"/>
+<use href="#tree" transform="translate(705 415) scale(1.15)"/><use href="#tree" transform="translate(670 440) scale(.8)"/>
+<use href="#casa" transform="translate(532 367) scale(1.04)"/>
+<use href="#tree" transform="translate(84 476) scale(1.35)"/><use href="#casa" transform="translate(45 396) scale(1.1)"/>
+<path fill="#122850" d="M0 441q52-8 79 77-2-88 43-96 25 52-9 111 48-56 105-40-14 35-49 48 84-1 136 69H0zm780-17q-66 6-81 88-19-42-58-57-12 22 18 66-60-31-102 2l74 39q-54 0-94 48h243"/>
+<path fill="url(#grain)" d="M0 0h780v610H0z"/></g>
+<use href="#bird" transform="translate(268 72) scale(.9)"/><use href="#bird" transform="translate(316 48) scale(.6)"/><use href="#bird" transform="translate(589 67) scale(.7)"/>
+<use href="#cloud" transform="translate(0 237) scale(.8)"/><use href="#cloud" transform="translate(643 222) scale(.69)"/>
+</svg>

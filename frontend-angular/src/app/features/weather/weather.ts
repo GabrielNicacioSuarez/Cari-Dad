@@ -1,3 +1,5 @@
+import {Catalog} from "../../core/catalog";
+import {inject as useCatalog} from "@angular/core";
 import { DecimalPipe } from "@angular/common";
 import { Component, OnInit, computed, effect, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
@@ -22,6 +24,8 @@ type Sort = "name" | "hot" | "cold" | "rain";
   templateUrl: "./weather.html",
 })
 export class Weather implements OnInit {
+  cat=inject(Catalog);
+  featured=computed(()=>CITIES.find(c=>c.id===this.cat.one("weather")?.city));
   protected readonly service = inject(WeatherService);
   private readonly community = inject(CommunityService);
   protected readonly cities = CITIES;

@@ -20,19 +20,20 @@ import static org.springframework.http.HttpMethod.*;
 class GestionSecurity {
     private final GestionStore store;
     final Set<String> admins;
-    final boolean enabled;
+    final boolean enabled,local;
     private final String id, secret;
     GestionSecurity(GestionStore store, @Value("${CARIDAD_ADMINS:}") String list,
-            @Value("${GOOGLE_CLIENT_ID:}") String id, @Value("${GOOGLE_CLIENT_SECRET:}") String secret) {
+            @Value("${GOOGLE_CLIENT_ID:}") String id, @Value("${GOOGLE_CLIENT_SECRET:}") String secret,org.springframework.core.env.Environment env) {
         this.store=store;
         this.id=id.trim();
-        this.secret=secret.trim();
-        admins=Arrays.stream(list.toLowerCase(Locale.ROOT).split(",")).map(String::trim)
+        local=LocalPanel.active(env);this.secret=local?env.getProperty("CARIDAD_LOCAL_PASSWORD"):secret.trim();
+        admins=local?Set.of("admin"):Arrays.stream(list.toLowerCase(Locale.ROOT).split(",")).map(String::trim)
             .filter(s->s.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")).collect(Collectors.toUnmodifiableSet());
-        enabled=store.ready() && !admins.isEmpty() && !this.id.isBlank() && !this.secret.isBlank();
+        enabled=local||store.ready() && !admins.isEmpty() && !this.id.isBlank() && !this.secret.isBlank();
     }
 
     String email(Authentication auth) {
+        if(local && auth!=null && auth.isAuthenticated() && auth.getAuthorities().stream().anyMatch(x->x.getAuthority().equals("ROLE_LOCAL_ADMIN")))return "admin";
         if(!enabled || auth==null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof OidcUser user)) return "";
         return verified(user);
     }
@@ -43,7 +44,7 @@ class GestionSecurity {
         return token.getEmail().trim().toLowerCase(Locale.ROOT);
     }
     boolean allowed(String email) {
-        return enabled && !email.isBlank() && (admins.contains(email) || store.editor(email));
+        return enabled && !email.isBlank() && admins.contains(email);
     }
 
     @Bean @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication SecurityFilterChain web(HttpSecurity http) throws Exception {
@@ -57,17 +58,17 @@ class GestionSecurity {
         http.exceptionHandling(e->e.authenticationEntryPoint((req,res,ex)->res.setStatus(401)));
         http.logout(l->l.logoutUrl("/gestion/salir").logoutSuccessHandler((req,res,a)->res.setStatus(204))
             .invalidateHttpSession(true).deleteCookies("JSESSIONID"));
-        if(enabled) {
+        if(local){LocalPanel.login(http,secret);}else if(enabled) {
             var registration=CommonOAuth2Provider.GOOGLE.getBuilder("google").clientId(id).clientSecret(secret)
                 .scope("openid","email").build();
             var repo=new InMemoryClientRegistrationRepository(registration);
             var loader=new OidcUserService();
-            http.oauth2Login(o->o.clientRegistrationRepository(repo).loginPage("/gestion")
+            http.oauth2Login(o->o.clientRegistrationRepository(repo).loginPage("/admin")
                 .userInfoEndpoint(u->u.oidcUserService(request->{
                     var user=loader.loadUser(request);
                     if(!allowed(verified(user))) throw new OAuth2AuthenticationException(new OAuth2Error("access_denied"));
                     return user;
-                })).defaultSuccessUrl("/gestion",true).failureUrl("/gestion?denegado=1"));
+                })).defaultSuccessUrl("/admin",true).failureUrl("/admin?denegado=1"));
         }
         return http.build();
     }

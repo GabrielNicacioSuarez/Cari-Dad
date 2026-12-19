@@ -1,8 +1,8 @@
 :host {
   display: block;
-  background: #f8f6ef;
-  color: #233d33;
-  --ink: #233d33;
+  background: var(--mist) fixed;
+  color: #10394b;
+  --ink: #10394b;
   --ink-soft: #54675f;
   --surface: white;
   --line: #e3e4d9;
@@ -16,7 +16,9 @@
   min-height: 100vh;
 }
 aside {
-  background: #193e32;
+  background:
+    linear-gradient(170deg, #164f64ed, #0b6575ee),
+    url("/cordillera.svg") center/cover;
   color: white;
   padding: 32px 18px;
   display: flex;
@@ -28,14 +30,14 @@ aside {
   gap: 10px;
   align-items: center;
   color: inherit;
-  font: bold 30px Georgia;
+  font: bold 30px var(--cd-serif);
   text-decoration: none;
 }
 .logo b,
 .account b {
   display: grid;
   place-items: center;
-  background: #b4432d;
+  background: #086675;
   color: white;
   width: 42px;
   height: 42px;
@@ -50,7 +52,7 @@ th {
   color: #64766c;
 }
 aside .over {
-  color: #b2c9bd;
+  color: #bfe8f2;
   margin: 16px 12px 0;
 }
 nav {
@@ -60,7 +62,7 @@ nav {
 button,
 a {
   font-weight: 650;
-  color: #973921;
+  color: #0a626e;
 }
 button {
   border: 0;
@@ -71,7 +73,7 @@ button {
   font-size: 14px;
 }
 button:hover {
-  background: #f5eade;
+  background: #e0f3f5;
 }
 aside button,
 .exit a {
@@ -85,7 +87,7 @@ aside button,
 }
 aside button:hover,
 aside button.active {
-  background: #355b4d;
+  background: #ffffff26;
   color: #fff;
 }
 aside button.active {
@@ -93,7 +95,7 @@ aside button.active {
 }
 nav span {
   margin-left: auto;
-  background: #ffdfc8;
+  background: #8befe1;
   color: #873822;
   border-radius: 20px;
   padding: 1px 8px;
@@ -123,8 +125,8 @@ header,
 }
 h1,
 h2 {
-  font: bold clamp(28px, 3vw, 42px)/1.2 Georgia;
-  color: #203c31;
+  font: bold clamp(28px, 3vw, 42px)/1.2 var(--cd-serif);
+  color: #10394b;
   margin: 6px 0;
 }
 h2 {
@@ -151,8 +153,8 @@ small {
   justify-content: flex-start;
   padding: 12px 16px;
   border-radius: 10px;
-  background: #faeadb;
-  color: #783720;
+  background: #fff8daaa;
+  color: #55471c;
   margin-top: 18px;
   font-size: 14px;
 }
@@ -173,7 +175,7 @@ small {
   border: 1px solid #e3e4d9;
   border-radius: 18px;
   padding: clamp(16px, 1.6vw, 26px);
-  box-shadow: 0 3px 12px #203c3105;
+  box-shadow: 0 3px 12px #10394b05;
   min-width: 0;
 }
 .metrics button {
@@ -185,11 +187,11 @@ small {
   cursor: default;
 }
 .metrics button:enabled:hover {
-  border-color: #a7472e;
+  border-color: #0d818a;
 }
 .metrics app-icon {
   float: right;
-  color: #a93b29;
+  color: #065863;
 }
 .metrics strong {
   display: block;
@@ -263,14 +265,14 @@ th:last-child {
 .track div {
   height: 100%;
   border-radius: 10px;
-  background: #39735b;
+  background: #137986;
 }
 .bars:first-of-type .track div {
-  background: #bd5036;
+  background: #066675;
 }
 .primary {
   display: inline-block;
-  background: #a93e29;
+  background: #086675;
   color: white;
   border-radius: 10px;
   padding: 12px 18px;
@@ -318,7 +320,7 @@ label {
   place-items: center;
   min-height: 100vh;
   padding: 22px;
-  background: linear-gradient(145deg, #17372d 42%, #25523e);
+  background: linear-gradient(145deg, #111c48, #214d95);
 }
 .gate {
   max-width: 460px;
@@ -394,5 +396,82 @@ p {
   td,
   th {
     font-size: 13px;
+  }
+}
+
+:host {
+  --glass: #ffffffb8;
+  --rim: #fff;
+  --surface: #f7fdff;
+  --ink: #10394b;
+  --mist: linear-gradient(130deg, #ebf7fa, #bde1eb 55%, #e3f7f6);
+  font-family: Nunito, sans-serif;
+}
+.workspace {
+  gap: 6px;
+  padding: 14px;
+}
+.workspace aside {
+  border-radius: 26px;
+  box-shadow: 0 14px 35px #14526928;
+}
+.desk {
+  padding: clamp(12px, 2.8vw, 44px);
+  min-width: 0;
+}
+.gate,
+.box,
+.metrics button {
+  background: #ffffffc4;
+  backdrop-filter: blur(20px);
+  border: 1px solid white;
+  box-shadow: 0 12px 32px #194e6512;
+  border-radius: 24px;
+}
+.entry {
+  background:
+    linear-gradient(120deg, #0a354eba, #5fc1c140),
+    url("/cordillera.svg") center/cover;
+}
+.entry .gate {
+  background: #ffffffdb;
+}
+.aviso-local {
+  border-radius: 15px;
+}
+aside button.active {
+  box-shadow: inset 4px 0 #93f7ea;
+}
+@media (max-width: 850px) {
+  .workspace {
+    padding: 7px;
+  }
+  .desk {
+    padding: 14px 6px;
+  }
+}
+.section-select {
+  display: none;
+}
+@media (max-width: 850px) {
+  aside nav {
+    display: none;
+  }
+  .section-select {
+    display: block;
+    border-radius: 14px;
+    width: 100%;
+    font-weight: 800;
+    background: #f0ffff;
+    color: #075268;
+    padding: 10px 15px;
+  }
+  aside .logo {
+    font-size: 24px;
+  }
+}
+@media (max-width: 355px) {
+  .exit {
+    position: static;
   }
 }

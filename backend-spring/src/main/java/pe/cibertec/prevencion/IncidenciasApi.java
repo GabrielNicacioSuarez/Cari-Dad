@@ -29,12 +29,12 @@ class IncidenciasApi {
         this.key=key.trim();
         root="http://127.0.0.1:"+port+"/api/v1";
     }
-    boolean active(){return access.enabled && !key.isEmpty();}
+    boolean active(){return !access.local && access.enabled && !key.isEmpty();}
     @GetMapping("/api/incidencias/config")
     Map<String,Object> config(Authentication auth,CsrfToken csrf) {
         String email=access.email(auth);
         boolean admin=access.admins.contains(email);
-        return Json.obj("live",active(),"configured",access.enabled,"admin",admin,"email",admin?email:"","token",csrf.getToken());
+        return Json.obj("live",active(),"configured",access.enabled&&!access.local,"admin",admin,"email",admin?email:"","token",csrf.getToken());
     }
     @PostMapping(value="/api/incidencias/reports",consumes="application/json")
     ResponseEntity<byte[]> create(@RequestBody byte[] data) {

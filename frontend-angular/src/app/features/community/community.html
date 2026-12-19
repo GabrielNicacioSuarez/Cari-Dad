@@ -1,6 +1,7 @@
+@if(managing){<div class="mod-nav"><a href="/admin">← Panel de administración</a> / Moderar Comunidad</div>}@else{<div class="community-tools"><a href="/incidencia">Registrar incidencia privada ↗</a><a href="/seguimiento">Seguir mi caso →</a></div>}
 <header class="cd-page-heading">
   <p class="eyebrow">Comunidad</p>
-  <h1>Lo que está pasando en tu zona</h1>
+  <h1>{{managing?"Moderar publicaciones":"El pulso de tu barrio"}}</h1>
   <p class="lead">
     Vecinos de todo el país avisan de cortes de luz, problemas de agua, huaicos, vías bloqueadas
     y casos de dengue. Filtra por tipo y fecha, o cuenta lo que ves. Esta página es informativa:

@@ -1,11 +1,11 @@
 <section class="page admin-page" aria-labelledby="admin-title">
   @if(api.loggedIn()){
-    @if(api.link.demo){<p class="cd-info">Prueba local con datos ficticios de esta pestaña. Los cambios no llegan a ninguna autoridad. <a href="/reportes">Crear ejemplo</a> · <a href="/seguimiento">Consultar código</a></p>}<div class="admin-head">
+    @if(api.link.demo){<p class="cd-info">Prueba local con datos ficticios de esta pestaña. Los cambios no llegan a ninguna autoridad. <a href="/incidencia">Crear ejemplo</a> · <a href="/seguimiento">Consultar código</a></p>}<div class="admin-head">
       <div>
         <h1 id="admin-title">Panel de revisión</h1>
         <p class="lead">Confirma la información, revisa las sugerencias disponibles y actualiza el estado. El ciudadano verá tu mensaje en su seguimiento.</p>
       </div>
-      <a class="btn-secondary" [href]="api.link.demo?'/gestion?demo=1':'/gestion'">← Volver a gestión</a>
+      <a class="btn-secondary" [href]="api.link.demo?'/admin':'/gestion'">← Volver a gestión</a>
     </div>
 
     <div class="admin-filters" role="tablist" aria-label="Filtrar por estado">

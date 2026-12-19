@@ -56,7 +56,7 @@ export const topics = [
 
 @Component({
   imports: [RouterLink, FormsModule],
-  template: `<header class="cd-page-heading">
+  template: `@if(!solare.cat.enabled()){<p class="cd-info">Solare está en pausa. Consulta el directorio de <a routerLink="/contactos">contactos</a>.</p>}@else{<header class="cd-page-heading">
       <p class="eyebrow">Asistente ciudadano · Guía fácil</p>
       <h1>Conversa con <span>Solare</span></h1>
       <p class="lead">
@@ -64,7 +64,7 @@ export const topics = [
         toca una tarjeta. Te explico sin términos difíciles y te llevo directo a
         la sección que necesites.
       </p>
-    </header>
+    </header><div class="actions">@for(q of solare.cat.list("faq");track q.id){<button class="btn-secondary" (click)="solare.sendMessage(q.question)">{{q.question}}</button>}</div>
 
     <div
       class="cd-assistant panel solare-full"
@@ -210,7 +210,7 @@ export const topics = [
         Solare orienta sobre el uso de Cari-Dad y canales oficiales. En caso de
         emergencia inmediata llama al 105 (PNP), 116 (Bomberos) o 106 (SAMU).
       </p>
-    </div>`,
+    </div>}`,
 })
 export class Assistant {
   solare = inject(SolareService);

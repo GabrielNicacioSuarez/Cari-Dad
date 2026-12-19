@@ -1,0 +1,163 @@
+<section class="studio" [attr.data-kind]="kind()" [style.--tint]="area()[4]">
+  <header>
+    <div>
+      <small>CARI-DAD &nbsp; / &nbsp; {{section()}}</small>
+      <h2>{{area()[0]}}</h2>
+      <p>{{area()[1]}}</p>
+    </div>
+    <div class="s-tools">
+      @if(kind()==='alert'){<a
+        class="primary"
+        href="/gestion/alertas-emergencia"
+        >Gestionar emergencias →</a
+      ><a href="/alertas" target="_blank">Alertas por distrito ↗</a
+      >}@if(kind()==='board'){<a class="primary" href="/admin/comunidad"
+        >Moderar comunidad →</a
+      >}
+      <a [href]="kind()==='bag'?'/prevencion/mochila':area()[3]" target="_blank"
+        >{{kind()==='alert'?'Ver avisos preventivos ↗':'Ver en la web ↗'}}</a
+      >
+    </div>
+  </header>
+  @if(message()){
+  <p role="status" class="s-note">{{message()}}</p>
+  } @if(!loading()){
+  <div class="s-bar">
+    @for(k of area()[2].split(' ');track k){<button
+      [class.primary]="kind()===k"
+      (click)="choose(k)"
+    >
+      {{types[k][0]}}</button
+    >} @if(!draft()){ @if(!single()){<input
+      aria-label="Buscar"
+      placeholder="Buscar en esta lista"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />} @if(!single()||!list().length){<button class="primary" (click)="open()">
+      {{single()?'Configurar':'＋ Crear'}} {{types[kind()][1]}}</button
+    >} }
+  </div>
+  @if(draft();as r){
+  <form #editor="ngForm" (ngSubmit)="editor.valid && save(r)" class="s-editor">
+    <h3>{{r.revision?'Editar':'Preparar'}} {{types[kind()][1]}}</h3>
+    @for(key of fields();track key){
+    <label
+      [class.wide]="['detail','answer','welcome','description','summary','url'].includes(key)"
+      >{{labels[key]}} @if(choices[key]){<select
+        [attr.name]="key"
+        [name]="key"
+        [(ngModel)]="r.data[key]"
+      >
+        @for(v of choices[key];track v){
+        <option [value]="v">{{display(key,v)}}</option>
+        }</select
+      >} @else if(['detail','description','summary','answer','welcome'].includes(key)){<textarea
+        rows="4"
+        [attr.name]="key"
+        [name]="key"
+        required
+        maxlength="1800"
+        [(ngModel)]="r.data[key]"
+      ></textarea
+      >} @else if(key==='lat'||key==='lng'){<input
+        type="number"
+        step="any"
+        [min]="key==='lat'?-90:-180"
+        [max]="key==='lat'?90:180"
+        required
+        [attr.name]="key"
+        [name]="key"
+        [(ngModel)]="r.data[key]"
+      />} @else{<input
+        [attr.name]="key"
+        [name]="key"
+        [type]="key==='expires'?'date':key==='tone'?'color':key==='url'?'url':'text'"
+        [required]="!['image','notes','credit','alt'].includes(key)"
+        [maxlength]="key==='title'?120:600"
+        [(ngModel)]="r.data[key]"
+      />} </label
+    >} @if(kind()==='home'){
+    <div class="s-preview" [style.background-color]="r.data['tone']">
+      <h2>{{r.data['title']}}</h2>
+      <p>{{r.data['detail']}}</p>
+      <b>{{r.data['action']}} ↗　 {{r.data['secondary']}}</b>
+    </div>
+    } @if(r.data['image']){<img
+      class="s-photo"
+      [src]="r.data['image']"
+      alt="Vista previa"
+      referrerpolicy="no-referrer"
+    />}
+    <div class="s-bar">
+      <label
+        ><input type="checkbox" name="visible" [(ngModel)]="r.visible" />
+        Visible en la web</label
+      >
+      <button type="button" (click)="draft.set(null)">Cancelar</button>
+      <button class="primary" [disabled]="busy()||editor.invalid">
+        {{r.visible?'Guardar y publicar':'Guardar oculto'}}
+      </button>
+    </div>
+  </form>
+  }@else{ @if(kind()==='alert'){
+  <div class="s-note">
+    Prioridad de lectura　<b>Urgente</b>　→　Atención　→　Informativa
+  </div>
+  } @if(kind()==='guide'){
+  <div class="s-note">
+    Cada guía aparece en su tema. Elige entre Preparación, Salud, Mapas y
+    Evacuación.
+  </div>
+  }
+  <div class="s-list">
+    @for(x of matches();track x.id){
+    <article [class.dim]="x.visible===false">
+      @if(x.image){<img [src]="x.image" alt="" referrerpolicy="no-referrer" />}
+      <div class="s-text">
+        <small
+          >{{x.visible===false?'OCULTO':x.expires <
+          today?'VENCIDO':x.revision?'PUBLICADO':'ORIGINAL'}} ·
+          {{x.focus||x.category||x.entity||x.typeLabel||x.topic||x.quantity||x.level||x.mode||x.unit||types[kind()][1]}}</small
+        >
+        <h3>{{title(x)}}</h3>
+        @switch(kind()){ @case('point'){
+        <p>{{x.address}} · {{x.schedule}}</p>
+        <b>{{x.priorityNeeds}}</b>} @case('place'){<strong
+          >{{x.phone}} · {{x.district}}</strong
+        >
+        <p>{{x.address}} · {{x.hours}}</p>
+        } @case('news'){
+        <p>{{x.entity}} · {{x.date}}</p>
+        } @case('alert'){<b>{{x.region}} · Hasta {{x.expires}}</b>
+        <p>{{x.detail}}</p>
+        } @case('home'){
+        <p>{{x.detail}}</p>
+        <b>{{x.action}} ↗　{{x.secondary}}</b>} @case('weather'){<strong
+          >{{x.unit}}</strong
+        >
+        <p>{{x.detail}}</p>
+        } @default{
+        <p>{{x.description||x.detail||x.answer}}</p>
+        } } @if(x.url){<a
+          [href]="x.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Revisar enlace ↗</a
+        >}
+      </div>
+      <div class="s-tools">
+        <button (click)="open(x)">Editar</button
+        ><button [disabled]="busy()" (click)="toggle(x)">
+          {{x.visible===false?'Mostrar':'Ocultar'}}
+        </button>
+      </div>
+    </article>
+    }@empty{
+    <p class="s-note">
+      {{query()?'Sin coincidencias.':'Aún no hay contenido personalizado. Usa el
+      botón de arriba para empezar.'}}
+    </p>
+    }
+  </div>
+  } }
+</section>
