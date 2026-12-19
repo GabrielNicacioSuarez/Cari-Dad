@@ -15,7 +15,7 @@ const TILES = `${VERSION}-tiles`;
 const MAX_TILES = 250;
 
 // Solo estos datos públicos se guardan para uso sin conexión.
-const PUBLIC_API = /^\/api\/(guias|mochila|centros|contexto|territorios|avisos|mapas|dengue|cortes|enfen|geometria|config|publicaciones|comunidad\/posts)(\/|$)/;
+const PUBLIC_API = /^\/api\/(v1\/prevencion\/)?(guias|mochila|centros|contexto|territorios|avisos|mapas|dengue|cortes|enfen|geometria|config|publicaciones|catalogo|alertas-emergencia|portada|limites-distritales-inei-2024|comunidad\/posts)(\/|$|\?)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
