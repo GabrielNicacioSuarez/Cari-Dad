@@ -25,3 +25,7 @@ backend-spring/.mvn/wrapper/maven-wrapper.jar
 .DS_Store
 Thumbs.db
 meteoro-evidence/
+
+datos/
+*.mv.db
+*.trace.db

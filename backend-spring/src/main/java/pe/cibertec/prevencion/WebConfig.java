@@ -18,7 +18,7 @@ class WebConfig {
 }
 @Controller
 class SpaController {
-    @GetMapping({"/","/prevencion","/prevencion/","/prevencion/preparacion","/prevencion/avisos","/alertas","/prevencion/mapas","/prevencion/mochila","/prevencion/evacuacion","/prevencion/salud","/prevencion/donaciones","/prevencion/emergencias","/donaciones","/contactos","/comunidad","/clima","/actualidad","/reportes","/asistente","/transparencia","/gestion","/gestion/prevencion","/gestion/alertas-emergencia","/gestion/incidencias","/reportes/basico","/seguimiento","/seguimiento/{code}","/panel"})
+    @GetMapping({"/","/prevencion","/prevencion/","/prevencion/preparacion","/prevencion/avisos","/alertas","/gestion/alertas-emergencia","/prevencion/mapas","/prevencion/mochila","/prevencion/evacuacion","/prevencion/salud","/prevencion/donaciones","/prevencion/emergencias","/donaciones","/contactos","/comunidad","/clima","/actualidad","/incidencia","/reportes","/asistente","/transparencia","/admin","/admin/comunidad","/gestion","/gestion/prevencion","/gestion/incidencias","/reportes/basico","/seguimiento","/seguimiento/{code}","/panel"})
     String index(){return "forward:/index.html";}
 }
 @RestControllerAdvice(assignableTypes=PreventionController.class)

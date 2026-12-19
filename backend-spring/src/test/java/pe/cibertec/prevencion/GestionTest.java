@@ -70,13 +70,24 @@ class GestionTest {
         web.perform(post("/api/gestion/guardar").with(google("admin@example.org",true))).andExpect(status().isForbidden());
         web.perform(get("/oauth2/authorization/google")).andExpect(status().is3xxRedirection()).andExpect(header().string("Location",startsWith("https://accounts.google.com/")));
     }
+    @Test void coverWorkflow() throws Exception{
+        var admin=google("admin@example.org",true);
+        var item=Json.obj("section","Portada","title","Mi barrio","region","Perú","detail","Contenido visible de prueba","source","","status","Publicado");
+        String save="/api/gestion/guardar";
+        var response=web.perform(post(save).with(admin).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isOk()).andReturn();
+        item.put("id",Json.parse(response.getResponse().getContentAsString()).get("id"));
+        item.put("revision",1);item.put("title","Barrio editado");
+        web.perform(post(save).with(admin).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isOk());
+        web.perform(get("/api/publicaciones")).andExpect(content().string(containsString("Barrio editado")));
+        item.put("revision",2);item.put("status","Archivado");
+        web.perform(post(save).with(admin).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isOk());
+        web.perform(get("/api/publicaciones")).andExpect(content().string(not(containsString("Barrio editado"))));
+    }
     @Test void editorialFlow()throws Exception{
         var admin=google("admin@example.org",true);
         var editor=google("editor@example.org",true);
         String permission=Json.encode(Json.obj("email","editor@example.org","add",true));
         String path="/api/gestion/permisos";
-        web.perform(post(path).with(admin).with(csrf()).contentType("application/json").content(permission)).andExpect(status().isOk());
-        web.perform(post(path).with(editor).with(csrf()).contentType("application/json").content(permission)).andExpect(status().isForbidden());
         var item=Json.obj("section","Noticias","title","Ejemplo","region","Piura","detail","Resumen de prueba","source","https://www.gob.pe/","status","Publicado");
         String save="/api/gestion/guardar";
         web.perform(post(save).with(editor).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isForbidden());
@@ -84,10 +95,10 @@ class GestionTest {
         web.perform(post("/api/v1/reports").with(csrf()).contentType("application/json").content(Json.encode(item).replace("Ejemplo","Reservado"))).andExpect(status().isOk());
         web.perform(get("/api/publicaciones")).andExpect(content().string(containsString("Ejemplo"))).andExpect(content().string(not(containsString("Reservado"))));
         web.perform(get("/api/gestion/incidencias/reports").with(editor)).andExpect(status().isForbidden());
-        web.perform(get("/api/gestion/panel").with(editor)).andExpect(status().isOk()).andExpect(content().string(containsString("Reservado")));
-        web.perform(post(path).with(admin).with(csrf()).contentType("application/json").content(permission.replace("true","false"))).andExpect(status().isOk());
+        web.perform(get("/api/gestion/panel").with(admin)).andExpect(status().isOk()).andExpect(content().string(containsString("Reservado")));
         web.perform(get("/api/gestion/incidencias/reports").with(editor)).andExpect(status().isForbidden());
         web.perform(get("/api/gestion/panel").with(editor)).andExpect(status().isForbidden());
     }
 }
+
 

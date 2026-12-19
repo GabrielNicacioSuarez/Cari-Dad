@@ -1,6 +1,6 @@
 <section class="editor">
-  <a routerLink="/gestion">← Volver a Gestión</a>
-  <h1>Alertas de emergencia</h1>
+  <a href="/admin?seccion=Alertas">← Volver al panel</a>
+  <h1>Alertas de emergencia</h1><p>Publica solo información comprobada. Cada actualización renueva el plazo indicado. <a href="/alertas" target="_blank">Ver alertas públicas ↗</a></p>
   @if(error()) { <p class="feedback" role="alert">{{error()}}</p> }
   @if(message()) { <p class="feedback" role="status">{{message()}}</p> }
   @if(loading()) { <p role="status">Cargando…</p> }

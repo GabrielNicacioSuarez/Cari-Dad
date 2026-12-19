@@ -3,7 +3,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, exhaustMap, firstValueFrom, map, of, startWith, switchMap, timeout, timer } from 'rxjs';
+import { fromEvent,filter,merge,catchError, exhaustMap, firstValueFrom, map, of, startWith, switchMap, timeout, timer } from 'rxjs';
 import { Zone, ZoneStore, limaDate } from '../core/api';
 import { EmergencyAlert, phenomena, riskLevels, stages } from '../core/emergency-alerts';
 import { districtAt, DistrictBoundary } from '../core/district-location';
@@ -74,7 +74,7 @@ export class PersonalAlerts {
         return of(result);
       }
       const loading: Feed = {rows: [], state: 'loading'};
-      return timer(0, 30_000).pipe(
+      return merge(timer(0, 30_000),fromEvent<StorageEvent>(window,"storage").pipe(filter(e=>e.key==="cd-alerts")),fromEvent(window,"focus")).pipe(
         exhaustMap(() => this.http.get<{rows: EmergencyAlert[]}>('/api/alertas-emergencia', {params: {ubigeo}}).pipe(
           map(({rows}): Feed => ({rows, state: 'ready'})),
           catchError(() => of<Feed>({rows: [], state: 'error'}))

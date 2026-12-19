@@ -97,6 +97,7 @@ export class EmergencyAlertsAdmin {
     this.busy.set(true);
     try {
       this.message.set(await operation(token));
+      try{localStorage.setItem("cd-alerts",String(Date.now()))}catch{}
       try {
         await this.load();
       } catch {

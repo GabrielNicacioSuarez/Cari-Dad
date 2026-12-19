@@ -1,3 +1,13 @@
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+async function adminOnly() {
+  const router = inject(Router);
+  try {
+    const s = await (await fetch("/api/sesion", { cache: "no-store" })).json();
+    if (s.admin) return true;
+  } catch {}
+  return router.parseUrl("/admin");
+}
 import { resolveConnection } from "./incidencias/core/connection";
 import { Routes } from "@angular/router";
 // Entradas independientes para que cada integrante conserve su módulo.
@@ -34,11 +44,6 @@ export const routes: Routes = [
     title: "Avisos oficiales · Cari-Dad",
   },
   {
-    path: "alertas",
-    loadComponent: () => import("./pages/personal-alerts").then((m) => m.PersonalAlerts),
-    title: "Alertas para tu zona · Cari-Dad",
-  },
-  {
     path: "prevencion/mapas",
     loadComponent: () => import("./pages").then((m) => m.Maps),
     title: "Mapas y planos · Cari-Dad",
@@ -73,12 +78,14 @@ export const routes: Routes = [
   },
   {
     path: "prevencion/evacuacion",
-    loadComponent: () => import("./features/evacuation/evacuation").then((m) => m.Evacuation),
+    loadComponent: () =>
+      import("./features/evacuation/evacuation").then((m) => m.Evacuation),
     title: "Evacuación y puntos de ayuda · Cari-Dad",
   },
   {
     path: "clima",
-    loadComponent: () => import("./features/weather/weather").then((m) => m.Weather),
+    loadComponent: () =>
+      import("./features/weather/weather").then((m) => m.Weather),
     title: "Clima y sensación térmica · Cari-Dad",
   },
   {
@@ -107,22 +114,53 @@ export const routes: Routes = [
     title: "Fuentes y transparencia · Cari-Dad",
   },
   {
-    path: "gestion/prevencion",
-    loadComponent: () => import("./features/admin/prevention-admin").then((m) => m.PreventionAdmin),
-    title: "Editar Prevención · Cari-Dad",
+    path: "alertas",
+    loadComponent: () =>
+      import("./pages/personal-alerts").then((m) => m.PersonalAlerts),
+    title: "Alertas para tu zona · Cari-Dad",
   },
   {
     path: "gestion/alertas-emergencia",
-    loadComponent: () => import("./features/admin/emergency-alerts-admin").then((m) => m.EmergencyAlertsAdmin),
-    title: "Gestionar alertas de emergencia · Cari-Dad",
+    canActivate: [adminOnly],
+    loadComponent: () =>
+      import("./features/admin/emergency-alerts-admin").then(
+        (m) => m.EmergencyAlertsAdmin,
+      ),
+    title: "Emergencias · Cari-Dad",
+  },
+  {
+    path: "gestion/prevencion",
+    canActivate: [adminOnly],
+    loadComponent: () =>
+      import("./features/admin/prevention-admin").then(
+        (m) => m.PreventionAdmin,
+      ),
+    title: "Editar Prevención · Cari-Dad",
   },
   {
     path: "gestion",
+    redirectTo: "admin",
+    pathMatch: "full",
+  },
+  {
+    path: "admin/comunidad",
+    canActivate: [adminOnly],
+    loadComponent: () =>
+      import("./features/community/community").then((m) => m.Community),
+    title: "Moderación · Cari-Dad",
+  },
+  {
+    path: "admin",
     loadComponent: () => import("./features/admin/admin").then((m) => m.Admin),
     title: "Acceso del equipo · Cari-Dad",
   },
   {
     path: "reportes",
+    redirectTo: "comunidad",
+    pathMatch: "full",
+  },
+  {
+    path: "incidencia",
     title: "Reportar incidencia · Cari-Dad",
     canActivate: [() => resolveConnection(false)],
     loadComponent: () =>
@@ -151,7 +189,7 @@ export const routes: Routes = [
   {
     path: "gestion/incidencias",
     title: "Revisar incidencias · Cari-Dad",
-    canActivate: [() => resolveConnection(true)],
+    canActivate: [adminOnly, () => resolveConnection(true)],
     loadComponent: () =>
       import("./incidencias/features/admin/admin-page").then(
         (m) => m.AdminPage,

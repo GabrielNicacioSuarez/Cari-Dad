@@ -23,7 +23,7 @@ public class PreventionStore implements ApplicationRunner {
     @SuppressWarnings("unchecked") private static List<Map<String,Object>> readTerritories(){return MAPPER.readValue(resource("pilot/territorios.json"),List.class);}
     public PreventionStore(ObjectProvider<JdbcTemplate> provider,@Value("${app.data-mode}") String mode,@Value("${app.seed}") boolean seed) {
         if(!Set.of("postgres","snapshot").contains(mode))throw new IllegalArgumentException("DATA_MODE debe ser postgres o snapshot");
-        jdbc=provider.getIfAvailable();this.mode=mode;this.seed=seed;
+        jdbc="snapshot".equals(mode)?null:provider.getIfAvailable();this.mode=mode;this.seed=seed;
     }
     @Override
     public void run(ApplicationArguments args) {
@@ -145,3 +145,4 @@ public class PreventionStore implements ApplicationRunner {
     public JdbcTemplate database(){return jdbc;}
     public void health(){if(jdbc!=null)jdbc.queryForObject("SELECT 1",Integer.class);}
 }
+

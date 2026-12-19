@@ -1,14 +1,38 @@
 @if(loading()){
 <main><p class="gate">Comprobando acceso…</p></main>
-} @else if(!session()?.email){
+} @else if(!session()?.admin){
 <main class="entry">
   <section class="gate">
-    <a class="logo" href="/"><b>♡</b> Cari-Dad</a>
-    <p class="over">Acceso del equipo</p>
-    <h1>Administración</h1>
+    <a class="logo" href="/"
+      ><img src="/sello.svg" width="40" height="40" alt="" /> Cari-Dad</a
+    >
+    <p class="over">Acceso exclusivo · Administración</p>
+    <h1>Gestión de Cari-Dad</h1>
     @if(msg()){
     <p role="alert">{{msg()}}</p>
-    <a href="/gestion">Recargar</a>} @else if(session()?.enabled){
+    <a href="/admin">Recargar</a>} @else if(session()?.local){
+    <form ngNoForm method="post" action="/admin/entrar">
+      <label
+        >Usuario<input
+          name="username"
+          autocomplete="username"
+          value="admin"
+          required /></label
+      ><label
+        >Clave de esta sesión local<input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required /></label
+      ><input type="hidden" name="_csrf" [value]="session()?.token" /><button
+        class="primary"
+      >
+        Entrar al panel</button
+      >@if(denied){
+      <p role="alert">Datos incorrectos.</p>
+      }
+    </form>
+    }@else if(session()?.enabled){
     <p>Continúa con la cuenta de Google autorizada por el equipo.</p>
     @if(denied){
     <p role="alert">
@@ -19,9 +43,6 @@
     <a class="primary" href="/oauth2/authorization/google"
       >Acceder con Google ↗</a
     >
-    } @else if(localDemoAvailable && session()){
-    <p>Explora Gestión con datos de ejemplo. Los cambios de la demostración duran hasta que recargues la página.</p>
-    <a class="primary" href="/gestion?demo=1">Entrar a la demo sin iniciar sesión</a>
     } @else {
     <p>
       El acceso con Google todavía no está configurado. El panel privado
@@ -34,8 +55,22 @@
 }@else{
 <div class="workspace">
   <aside>
-    <a class="logo" href="/"><b>♡</b> Cari-Dad</a>
+    <a class="logo" href="/"
+      ><img src="/sello.svg" width="40" height="40" alt="" /> Cari-Dad</a
+    >
     <p class="over">Administración</p>
+    <select
+      class="section-select"
+      aria-label="Apartado del panel"
+      [ngModel]="section()"
+      (ngModelChange)="go($event)"
+    >
+      @for(m of menu;track m.name){
+      <option [value]="m.name">
+        {{m.name==="Reportes"?"Casos básicos":m.name}}
+      </option>
+      }
+    </select>
     <nav aria-label="Gestión">
       @for(m of menu;track m.name;let i=$index){ @if(i<8 || session()?.admin){
       <button
@@ -44,17 +79,14 @@
         (click)="go(m.name)"
         [disabled]="busy()"
       >
-        <app-icon
-          [name]="m.icon"
-        />{{m.name}}@if(i===1&&pending()){<span>{{pending()}}</span>}
+        <app-icon [name]="m.icon" />{{m.name==='Reportes'?'Casos
+        básicos':m.name}}@if(i===1&&pending()){<span>{{pending()}}</span>}
       </button>
       }}
     </nav>
     <div class="exit">
       <a href="/" target="_blank" rel="noopener">Ver sitio público ↗</a
-      ><button (click)="logout()">
-        <app-icon name="lock" />{{demo()?'Salir de la demo':'Cerrar sesión'}}
-      </button>
+      ><button (click)="logout()"><app-icon name="lock" />Cerrar sesión</button>
     </div>
   </aside>
   <div class="desk" role="main">
@@ -72,37 +104,59 @@
         </div>
       </div>
     </header>
-    @if(session()?.admin && !demo()){
-      <div class="notice"><a href="/gestion/prevencion">Editar fichas de Prevención →</a></div>
-      <div class="notice"><a href="/gestion/alertas-emergencia">Publicar o cerrar alertas de emergencia →</a></div>
-    }
-    @if(session()?.admin && (demo() || hasMap())){<div class="notice"><a href="/gestion/incidencias">Abrir incidencias con mapa, evidencias y revisión →</a> Los indicadores de esta pantalla corresponden al formulario básico.</div>}
-    @if(demo()){
-    <div class="notice">
-      <app-icon name="info" /> Demostración local · Datos ficticios. Los cambios
-      se pierden al recargar y no se publican.
+    @if(summary()){
+    <div class="acciones-admin">
+      <a href="/admin/comunidad">Moderar Comunidad ↗</a>@if(session()?.local ||
+      hasMap()){<a href="/gestion/incidencias">Incidencias privadas ↗</a
+      >}@if(!session()?.local){<a href="/gestion/prevencion"
+        >Fichas de prevención ↗</a
+      >}<a href="/" target="_blank">Ver portada ↗</a>
     </div>
+    } @if(session()?.local){
+    <p class="aviso-local">
+      Prueba local · No uses datos personales ni cuentas reales.
+    </p>
     } @if(msg()){
     <p class="notice" role="status">{{msg()}}</p>
     } @if(summary()){
     <div class="metrics">
-      @for(k of ['Reportes','Pendientes','Publicaciones','Borradores'];track
+      @for(k of ['Comunidad','Pendientes','Publicaciones','Borradores'];track
       k;let i=$index){
       <button
-        (click)="go(i<2?'Reportes': 'Noticias',i===1?'Pendiente':'')"
+        (click)="i===0?moderate():go('Reportes','Pendiente')"
         [disabled]="i>1"
       >
         <app-icon [name]="['pin','bell','copy','bag'][i]" /><span>{{k}}</span
         ><strong
-          >{{[reports().length,pending(),published(),drafts()][i]}}</strong
+          >{{[communityCount()??'—',pending(),published(),drafts()][i]}}</strong
         >
         <small
-          >{{['Recibidos en total','Por revisar','Visibles en la web','En
+          >{{['Últimos 300 casos','Formulario básico','Fichas visibles','En
           preparación'][i]}}</small
         ></button
       >}
     </div>
-    } @if(draft();as x){
+    } @if(custom()){<cd-studio
+      [section]="section()"
+      [post]="write"
+      (saved)="refresh()"
+    />@if(section()==="Portada"){
+    <section class="box">
+      <h2>Secciones de la portada</h2>
+      @for(b of blocks;track b[0]){
+      <div class="line">
+        {{b[1]}}<button
+          [disabled]="busy()"
+          (click)="block(b[0],!!state().hidden?.includes(b[0]))"
+        >
+          {{state().hidden?.includes(b[0])?"Mostrar":"Ocultar"}}
+        </button>
+      </div>
+      }
+    </section>
+    } @if(hasNotes()){<button (click)="legacy.set(!legacy())">
+      Notas anteriores · {{legacy()?"Cerrar":"Ver"}}</button
+    >}} @if(!custom()||legacy()){@if(draft();as x){
     <form class="box form" #entry="ngForm" (ngSubmit)="entry.valid&&change(x)">
       <h2>{{x.id?'Revisar registro':'Crear contenido'}}</h2>
       @if(section()==='Reportes'){
@@ -116,7 +170,7 @@
           name="title"
           required
           minlength="2"
-          maxlength="120"
+          [attr.maxlength]="section()==='Portada'?65:120"
           [(ngModel)]="x.title"
           [readonly]="section()==='Reportes'"
       /></label>
@@ -134,13 +188,18 @@
         >Descripción<textarea
           name="detail"
           rows="5"
-          maxlength="1200"
+          [attr.maxlength]="section()==='Portada'?210:1200"
           required
           [(ngModel)]="x.detail"
           [readonly]="section()==='Reportes'"
         ></textarea>
       </label>
-      @if(section()!=='Reportes'){
+      @if(section()==='Portada'){
+      <p>
+        La última portada publicada define el título y la descripción de Inicio.
+        Al ocultarla se recupera la anterior.
+      </p>
+      }@else if(section()!=='Reportes'){
       <label
         >Fuente oficial (obligatoria al publicar)<input
           name="source"
@@ -161,7 +220,7 @@
         >Estado<select name="status" [(ngModel)]="x.status">
           @for(st of statusList();track
           st){@if(session()?.admin||!['Publicado','Aprobado','Rechazado'].includes(st)){
-          <option>{{st}}</option>
+          <option>{{st==="Archivado"?"Oculto":st}}</option>
           }}
         </select></label
       >
@@ -174,47 +233,6 @@
         </button>
       </div>
     </form>
-    }@else if(section()==='Equipo'){
-    <section class="box">
-      <h2>Accesos del equipo</h2>
-      <p>
-        Los administradores se configuran en el servidor. Los editores pueden
-        revisar reportes y preparar contenido. Solo un administrador puede
-        publicar.
-      </p>
-      <form class="row" #team="ngForm" (ngSubmit)="team.valid&&change()">
-        <label
-          >Correo de Google<input
-            required
-            email
-            type="email"
-            name="mail"
-            maxlength="254"
-            [(ngModel)]="mail" /></label
-        ><button class="primary" [disabled]="busy()||team.invalid">
-          Añadir editor
-        </button>
-      </form>
-      @for(person of state().admins;track person){
-      <div class="line">{{person}} <strong>Administrador</strong></div>
-      } @for(person of state().editors;track person){
-      <div class="line">
-        {{person}} · Editor @if(confirmRemoval()===person){<button
-          (click)="confirmRemoval.set('')"
-        >
-          Cancelar</button
-        ><button
-          class="primary"
-          [disabled]="busy()"
-          (click)="change(undefined,person)"
-        >
-          Confirmar retiro</button
-        >} @else{<button (click)="confirmRemoval.set(person)">
-          Retirar acceso</button
-        >}
-      </div>
-      }
-    </section>
     }@else if(section()==='Historial'){
     <section class="box">
       <h2>Últimos cambios</h2>
@@ -232,7 +250,7 @@
       <section class="box">
         <div class="row">
           <h2>
-            {{summary()?'Reportes recientes':section()==='Reportes'?'Bandeja de
+            {{summary()?'Reportes básicos':section()==='Reportes'?'Bandeja de
             revisión':'Contenido del equipo'}}
           </h2>
           @if(summary()){<button (click)="go('Reportes')">Ver todos →</button
@@ -283,14 +301,19 @@
                 </td>
                 <td>
                   <span class="pill" [attr.data-state]="x.status"
-                    >{{x.status}}</span
+                    >{{x.status==="Archivado"?"Oculto":x.status}}</span
                   >
                 </td>
                 <td>
                   @if(!session()?.admin&&['Publicado','Aprobado','Rechazado'].includes(x.status)){Solo
                   lectura}@else{<button (click)="edit(x)">
                     {{x.section==='Reportes'?'Revisar':'Editar'}} →</button
-                  >}
+                  >@if(x.status==='Publicado'||x.status==='Archivado'){<button
+                    [disabled]="busy()"
+                    (click)="toggleVisibility(x)"
+                  >
+                    {{x.status==='Publicado'?'Ocultar':'Mostrar'}}</button
+                  >}}
                 </td>
               </tr>
               }
@@ -303,7 +326,7 @@
       </section>
       @if(summary()){
       <section class="box">
-        <h2>Reportes por región</h2>
+        <h2>Casos básicos por región</h2>
         <p>Hasta cinco zonas con más registros</p>
         @for(g of grouped();track g[0]){
         <div class="bars">
@@ -318,7 +341,7 @@
       </section>
       }
     </div>
-    }
+    } }
   </div>
 </div>
 }

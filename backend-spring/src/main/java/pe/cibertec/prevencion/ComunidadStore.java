@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 @Service
 class ComunidadStore {
     private final JdbcTemplate db;
-    ComunidadStore(ObjectProvider<JdbcTemplate> provider){
-        db=provider.getIfAvailable();
+    ComunidadStore(ObjectProvider<JdbcTemplate> provider, org.springframework.core.env.Environment env){
+        db=LocalPanel.database(provider.getIfAvailable(),env);
         if(db==null) return;
         db.execute("""
             CREATE TABLE IF NOT EXISTS cd_posts(

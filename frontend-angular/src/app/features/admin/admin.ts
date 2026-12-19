@@ -1,3 +1,6 @@
+import { Catalog } from "../../core/catalog";
+import { inject as useCatalog } from "@angular/core";
+import { Studio } from "./studio";
 import { Component, signal, computed, OnDestroy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { DatePipe } from "@angular/common";
@@ -16,12 +19,14 @@ export interface Entry {
   updated: number;
 }
 interface Panel {
+  hidden?: string[];
   items: Entry[];
   editors: string[];
   admins: string[];
   history: { event: string; actor: string; updated: number }[];
 }
 interface Session {
+  local: boolean;
   enabled: boolean;
   admin: boolean;
   email: string;
@@ -37,7 +42,9 @@ const sections = [
   "Noticias",
   "Contactos",
   "Chatbot",
-  "Equipo",
+  "Portada",
+  "Comunidad",
+  "Clima",
   "Historial",
 ];
 const icons = [
@@ -49,148 +56,19 @@ const icons = [
   "copy",
   "cross",
   "info",
-  "lock",
+  "home",
+  "pin",
+  "sun",
   "refresh",
 ];
-function example(): Panel {
-  const rows = [
-    [
-      "Reportes",
-      "Agua en la vía principal",
-      "Piura",
-      "Pendiente",
-      "El agua acumulada dificulta el paso cerca de la plaza.",
-    ],
-    [
-      "Reportes",
-      "Interrupción de agua",
-      "Tumbes",
-      "En revisión",
-      "Vecinos informan un corte en el suministro de agua.",
-    ],
-    [
-      "Reportes",
-      "Desborde de quebrada",
-      "La Libertad",
-      "Pendiente",
-      "Revisar el estado de la vía con la municipalidad.",
-    ],
-    [
-      "Reportes",
-      "Camino vecinal bloqueado",
-      "Piura",
-      "Aprobado",
-      "Material acumulado en el camino.",
-    ],
-    [
-      "Reportes",
-      "Corte de energía",
-      "Lambayeque",
-      "Pendiente",
-      "No hay energía en varias manzanas.",
-    ],
-    [
-      "Reportes",
-      "Aniego en el mercado",
-      "Piura",
-      "En revisión",
-      "Se solicita contrastar el aviso con la municipalidad.",
-    ],
-    [
-      "Reportes",
-      "Corte de agua duplicado",
-      "Tumbes",
-      "Rechazado",
-      "Caso repetido.",
-    ],
-    [
-      "Reportes",
-      "Puente cerrado",
-      "Cajamarca",
-      "Aprobado",
-      "Cierre temporal del acceso.",
-    ],
-    [
-      "Donaciones",
-      "Campaña de kits familiares",
-      "Todo el Perú",
-      "Publicado",
-      "Consultar la campaña y sus condiciones en la fuente.",
-    ],
-    [
-      "Donaciones",
-      "Acopio de alimentos",
-      "Tumbes",
-      "Borrador",
-      "Confirmar el punto de entrega.",
-    ],
-    [
-      "Prevención",
-      "Plan familiar",
-      "Todo el Perú",
-      "Publicado",
-      "Revisar el plan en familia.",
-    ],
-    [
-      "Alertas",
-      "Seguimiento de lluvias",
-      "Piura",
-      "Borrador",
-      "Contrastar el aviso y su vigencia.",
-    ],
-    [
-      "Noticias",
-      "Entrega de agua segura",
-      "Tumbes",
-      "Publicado",
-      "Jornada de apoyo a familias.",
-    ],
-    [
-      "Contactos",
-      "Directorio regional",
-      "Piura",
-      "Borrador",
-      "Verificar la lista de sedes.",
-    ],
-    [
-      "Chatbot",
-      "¿Dónde puedo colaborar?",
-      "Todo el Perú",
-      "Borrador",
-      "Consulta la sección Cómo ayudar.",
-    ],
-  ];
-  const items = rows.map(([section, title, region, status, detail], i) => ({
-    id: "DEMO-" + (101 + i),
-    section,
-    title,
-    region,
-    status,
-    detail,
-    revision: 1,
-    source: section === "Reportes" ? "" : "https://www.gob.pe/",
-    updated: Date.now() - (i + 1) * 3600000,
-  }));
-  return {
-    items,
-    admins: ["diego@example.org"],
-    editors: ["editor@example.org"],
-    history: items
-      .slice(0, 5)
-      .map((x) => ({
-        actor: "diego@example.org",
-        event: x.section + " · " + x.status + " · " + x.id,
-        updated: x.updated,
-      })),
-  };
-}
 @Component({
-  imports: [FormsModule, DatePipe, Icon],
+  imports: [Studio, FormsModule, DatePipe, Icon],
   templateUrl: "./panel.html",
   styleUrl: "./panel.css",
 })
 export class Admin implements OnDestroy {
- hasMap=signal(false);
+  communityCount = signal<number | null>(null);
+  hasMap = signal(false);
   readonly dates = new Intl.DateTimeFormat("es-PE", {
     day: "numeric",
     month: "long",
@@ -199,7 +77,11 @@ export class Admin implements OnDestroy {
   readonly regions = ["Todo el Perú", ...departments];
   readonly menu = sections.map((name, i) => ({ name, icon: icons[i] }));
   readonly denied = location.search.includes("denegado");
-  readonly localDemoAvailable = ["127.0.0.1", "localhost"].includes(location.hostname);
+  cat = useCatalog(Catalog);
+  legacy = signal(false);
+  custom = computed(
+    () => !["Resumen", "Historial", "Reportes"].includes(this.section()),
+  );
   section = signal("Resumen");
   search = signal("");
   filter = signal("");
@@ -207,7 +89,7 @@ export class Admin implements OnDestroy {
   busy = signal(false);
   state = signal<Panel>(blank);
   session = signal<Session | null>(null);
-  demo = signal(false);
+
   loading = signal(true);
   mail = "";
   draft = signal<Entry | null>(null);
@@ -219,7 +101,17 @@ export class Admin implements OnDestroy {
     () => this.reports().filter((x) => x.status === "Pendiente").length,
   );
   published = computed(
-    () => this.state().items.filter((x) => x.status === "Publicado").length,
+    () =>
+      this.state().items.filter((x) => x.status === "Publicado").length +
+      this.cat
+        .rows()
+        .filter(
+          (r) =>
+            r.visible &&
+            (!r.data["expires"] ||
+              r.data["expires"] >=
+                new Date(Date.now() - 18000000).toISOString().slice(0, 10)),
+        ).length,
   );
   drafts = computed(
     () => this.state().items.filter((x) => x.status === "Borrador").length,
@@ -259,15 +151,17 @@ export class Admin implements OnDestroy {
       if (!r.ok) throw Error();
       const s: Session = await r.json();
       this.session.set(s);
-      if (
-        !s.enabled &&
-        this.localDemoAvailable &&
-        new URLSearchParams(location.search).get("demo") === "1"
-      ) {
-        this.demo.set(true);
-        this.session.set({ ...s, email: "diego@example.org", admin: true });
-        this.state.set(example());
-      } else if (s.email) { await this.refresh(); if (s.admin) {const cfg=await fetch("/api/incidencias/config").then(x=>x.json());this.hasMap.set(cfg.live);} }
+      if (s.admin) {
+        await this.refresh();
+        if (new URLSearchParams(location.search).get("seccion") === "Alertas")
+          this.go("Alertas");
+        if (s.admin) {
+          const cfg = await fetch("/api/incidencias/config").then((x) =>
+            x.json(),
+          );
+          this.hasMap.set(cfg.live);
+        }
+      }
     } catch {
       this.session.set(null);
       this.msg.set(
@@ -284,6 +178,12 @@ export class Admin implements OnDestroy {
       throw Error();
     }
     this.state.set(await r.json());
+    const feed = await fetch("/api/gestion/comunidad/posts", {
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    this.communityCount.set(Array.isArray(feed) ? feed.length : null);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.lock(), 24 * 60 * 1000);
   }
@@ -294,6 +194,7 @@ export class Admin implements OnDestroy {
     this.msg.set("Vuelve a iniciar sesión para continuar.");
   }
   go(name: string, filter = "") {
+    this.legacy.set(false);
     this.section.set(name);
     this.search.set("");
     this.filter.set(filter);
@@ -322,6 +223,16 @@ export class Admin implements OnDestroy {
     );
     window.scrollTo(0, 0);
   }
+  toggleVisibility(x: Entry) {
+    return this.change({
+      ...x,
+      status: x.status === "Publicado" ? "Archivado" : "Publicado",
+    });
+  }
+  write = (path: string, data: object) => this.post(path, data);
+  hasNotes = computed(() =>
+    this.state().items.some((x) => x.section === this.section()),
+  );
   async post(path: string, data: object) {
     const r = await fetch(path, {
       method: "POST",
@@ -342,72 +253,51 @@ export class Admin implements OnDestroy {
         "Revisa los campos y la fuente HTTPS. No se guardaron los cambios.",
       );
   }
-  async change(item?: Entry, remove = "") {
+  async change(item: Entry) {
     if (this.busy()) return;
-    const mail = (remove || this.mail).trim().toLowerCase();
-    if (
-      !item &&
-      [
-        ...this.state().admins,
-        ...(!remove ? this.state().editors : []),
-      ].includes(mail)
-    ) {
-      this.msg.set("Esta cuenta ya tiene acceso.");
-      return;
-    }
     this.busy.set(true);
     try {
-      if (this.demo()) {
-        const s = this.state(),
-          updated = Date.now();
-        const entry = item
-          ? { ...item, updated, id: item.id || "DEMO-" + updated }
-          : null;
-        const event = entry
-          ? entry.section + " · " + entry.status + " · " + entry.title
-          : (remove ? "Retiro de editor · " : "Alta de editor · ") + mail;
-        this.state.set({
-          ...s,
-          items: entry
-            ? [entry, ...s.items.filter((x) => x.id !== entry.id)]
-            : s.items,
-          editors: entry
-            ? s.editors
-            : remove
-              ? s.editors.filter((x) => x !== mail)
-              : [...s.editors, mail],
-          history: [
-            { actor: "diego@example.org", event, updated },
-            ...s.history,
-          ],
-        });
-      } else {
-        await this.post(
-          "/api/gestion/" + (item ? "guardar" : "permisos"),
-          item || { email: mail, add: !remove },
-        );
-        await this.refresh();
-      }
+      await this.post("/api/gestion/guardar", item);
+      this.cat.announce();
+      await this.refresh();
       this.draft.set(null);
       this.confirmRemoval.set("");
       this.mail = "";
       this.filter.set("");
       this.search.set("");
-      this.msg.set(
-        this.demo()
-          ? "Cambio simulado. Se restablece al recargar."
-          : "Cambios guardados.",
-      );
+      this.msg.set("Cambios guardados.");
     } catch (e) {
       this.msg.set(e instanceof Error ? e.message : "Error de conexión.");
     } finally {
       this.busy.set(false);
     }
   }
+  blocks = [
+    ["atajos", "Accesos rápidos"],
+    ["historias", "Ayuda en las regiones"],
+    ["transparencia", "Transparencia"],
+    ["preparacion", "Preparación en familia"],
+  ];
+  async block(id: string, show: boolean) {
+    this.busy.set(true);
+    try {
+      await this.post("/api/gestion/visibilidad", { id, show });
+      this.cat.announce();
+      await this.refresh();
+      this.msg.set("Portada actualizada.");
+    } catch {
+      this.msg.set("No se pudo actualizar. Revisa tu sesión.");
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  moderate() {
+    location.assign("/admin/comunidad");
+  }
   async logout() {
     try {
-      if (!this.demo()) await this.post("/gestion/salir", {});
-      location.replace("/gestion");
+      await this.post("/gestion/salir", {});
+      location.replace("/admin");
     } catch {
       this.msg.set(
         "No se pudo confirmar el cierre. Recarga y vuelve a intentarlo.",

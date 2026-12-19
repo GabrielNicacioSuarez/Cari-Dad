@@ -51,7 +51,7 @@ async function trimTiles() {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  const url = new URL(req.url); if(/^\/(admin|gestion|oauth2|login|api\/gestion|api\/publicaciones|api\/comunidad\/posts)/.test(url.pathname))return;
 
   // Mapa base de OpenStreetMap: se guardan los cuadros ya vistos.
   if (/^[a-c]\.tile\.openstreetmap\.org$/.test(url.hostname)) {
