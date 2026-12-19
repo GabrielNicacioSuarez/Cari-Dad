@@ -21,11 +21,29 @@ export class Home {
   config = computed(() => this.cat.one("home"));
   cover = computed(() => this.config() || this.previous());
   previous = signal<{ title: string; detail: string } | null>(null);
+  ready = signal(false);
+  canInstall = signal(false);
+  private installEvent: { prompt: () => Promise<void> } | null = null;
   constructor() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready.then(() => this.ready.set(true)).catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      this.installEvent = e as unknown as { prompt: () => Promise<void> };
+      this.canInstall.set(true);
+    });
     effect(() => {
       this.cat.tick();
       this.reload();
     });
+  }
+  install() {
+    const ev = this.installEvent;
+    if (!ev) return;
+    this.installEvent = null;
+    this.canInstall.set(false);
+    void ev.prompt();
   }
   reload() {
     fetch("/api/alertas-emergencia", { cache: "no-store" })

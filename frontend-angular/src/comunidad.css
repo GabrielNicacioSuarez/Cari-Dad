@@ -91,3 +91,8 @@
 .cm-similar { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-alt); border-left: 4px solid var(--signal); }
 .cm-similar p { margin: 4px 0; font-size: 0.9rem; }
 .cm-similar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cd-nosignal{background:var(--surface-alt);border-radius:1rem;padding:1.25rem 1.25rem 1rem}
+.nosignal-steps{display:grid;gap:1rem;padding-left:1.3rem;margin:.5rem 0}
+.nosignal-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}
+.nosignal-status{display:block;margin:.25rem 0}
+.nosignal-note{font-size:.92rem;margin:.5rem 0 0}

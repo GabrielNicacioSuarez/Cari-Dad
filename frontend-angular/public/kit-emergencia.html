@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de emergencia · Cari-Dad</title>
+<style>
+:root{--bg:#fff;--fg:#1d1b19;--mut:#5b554f;--acc:#b7452e;--card:#f6f1ec;--line:#d9cfc6}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--fg:#f3ede7;--mut:#b9afa5;--acc:#ff8a6b;--card:#231f1c;--line:#3a332e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:1rem 1rem 3rem}
+h1{font-size:1.7rem;line-height:1.2;margin:.5rem 0}
+h2{font-size:1.25rem;margin:1.8rem 0 .6rem;border-bottom:2px solid var(--acc);padding-bottom:.25rem}
+.lead{color:var(--mut);margin:0 0 1rem}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;list-style:none;padding:0;margin:0}
+.nums a{display:block;background:#b7452e;color:#fff;text-decoration:none;border-radius:.75rem;padding:.8rem 1rem;min-height:4.2rem}
+.nums b{display:block;font-size:2.2rem;line-height:1}
+.nums span{font-size:.95rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:.8rem 1rem;margin:.75rem 0}
+ol,ul.list{padding-left:1.3rem;margin:.4rem 0}li{margin:.3rem 0}
+label{display:block;margin:.6rem 0 .15rem;font-weight:600}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.55rem .7rem}
+button{font:inherit;background:#b7452e;color:#fff;border:0;border-radius:.6rem;padding:.7rem 1.1rem;min-height:2.75rem;margin:.5rem .5rem 0 0}
+button.sec{background:transparent;color:var(--fg);border:2px solid var(--acc)}
+.foot{color:var(--mut);font-size:.9rem;margin-top:2rem}
+:focus-visible{outline:3px solid #2a5db0;outline-offset:2px}
+@media print{body{font-size:12pt}button,.noprint{display:none}.nums a{background:none;color:#000;border:2px solid #000}input,textarea{border:0;border-bottom:1px solid #000;border-radius:0}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kit de emergencia</h1>
+<p class="lead">Guárdalo en tu celular y compártelo. Se abre sin internet, sin instalar nada. Si estás en un lugar seguro, lee la sección «Antes» ahora.</p>
+
+<h2>Números gratuitos de emergencia</h2>
+<ul class="nums">
+<li><a href="tel:105"><b>105</b><span>Policía Nacional</span></a></li>
+<li><a href="tel:116"><b>116</b><span>Bomberos</span></a></li>
+<li><a href="tel:106"><b>106</b><span>Ambulancia SAMU</span></a></li>
+<li><a href="tel:115"><b>115</b><span>Defensa Civil (INDECI)</span></a></li>
+</ul>
+<p>Si no hay señal para llamar, intenta enviar un mensaje de texto a un familiar: usa menos señal que una llamada.</p>
+
+<h2>Antes: prepárate</h2>
+<ol>
+<li>Elige con tu familia un <strong>punto de encuentro</strong> en una zona alta y segura, y anótalo abajo.</li>
+<li>Recorre a pie el camino hasta ese punto.</li>
+<li>Arma tu <strong>mochila</strong> con lo básico: agua, alimentos que no se malogren, botiquín, linterna, radio a pilas, silbato, manta, copia de documentos y artículos de higiene.</li>
+<li>Guarda los números de arriba y los de tus familiares en papel.</li>
+<li>Carga tu celular y una batería externa cuando haya aviso de lluvias fuertes.</li>
+</ol>
+
+<h2>Durante: inundación o huaico</h2>
+<ul class="list">
+<li>Si te piden evacuar, <strong>sal de inmediato</strong> hacia tu punto de encuentro.</li>
+<li>Sube a un lugar alto. Aléjate de quebradas, ríos y canales.</li>
+<li>No cruces agua que corre, a pie ni en vehículo.</li>
+<li>No toques cables ni aparatos eléctricos mojados. Si es seguro, corta la electricidad.</li>
+<li>Ayuda primero a niños, adultos mayores y personas con discapacidad.</li>
+</ul>
+
+<h2>Después</h2>
+<ul class="list">
+<li>Vuelve solo cuando las autoridades lo indiquen.</li>
+<li>Evita el agua estancada: puede estar contaminada y acumula zancudos del dengue.</li>
+<li>Hierve o desinfecta el agua antes de beberla.</li>
+<li>Con fiebre alta, dolor intenso de cabeza o cuerpo, vómitos persistentes o sangrado, acude de inmediato a un establecimiento de salud. No te automediques.</li>
+</ul>
+
+<h2>Mis datos</h2>
+<p class="noprint">Se guardan solo en este celular.</p>
+<label for="n">Mi nombre</label><input id="n" autocomplete="off">
+<label for="e">Punto de encuentro de mi familia</label><input id="e" autocomplete="off">
+<label for="c">Contactos de mi familia (nombre y número)</label><textarea id="c" rows="4"></textarea>
+<label for="s">Alergias, medicinas o datos médicos importantes</label><textarea id="s" rows="3"></textarea>
+<button type="button" onclick="window.print()">Imprimir o guardar PDF</button>
+
+<p class="foot">Información orientativa. No reemplaza las indicaciones de INDECI, Defensa Civil, tu municipalidad ni la atención de un profesional de la salud. Cari-Dad · proyecto académico del Desafío Legión · versión del 19-12-2026. Cuando tengas internet, abre Cari-Dad para ver los avisos vigentes.</p>
+</main>
+<script>
+(function(){var ids=['n','e','c','s'];
+function get(k){try{return localStorage.getItem('kit_'+k)||''}catch(e){return ''}}
+function set(k,v){try{localStorage.setItem('kit_'+k,v)}catch(e){}}
+ids.forEach(function(i){var el=document.getElementById(i);el.value=get(i);el.addEventListener('input',function(){set(i,el.value)})})})();
+</script>
+</body>
+</html>

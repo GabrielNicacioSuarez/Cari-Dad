@@ -97,7 +97,36 @@
     }
   </div>
 </section>
-}@if(!hidden().includes("transparencia")){
+}
+<section class="cd-section cd-nosignal" aria-labelledby="nosignal-title">
+  <div class="cd-heading">
+    <div>
+      <h2 id="nosignal-title">Llévalo contigo, aunque no haya señal</h2>
+      <p>Si se va la luz o el internet, solo puedes abrir lo que ya guardaste antes. Prepáralo hoy, en tres pasos.</p>
+    </div>
+  </div>
+  <ol class="nosignal-steps">
+    <li>
+      <strong>Descarga el kit de emergencia.</strong> Es un archivo que se abre sin internet y trae los números de emergencia, qué hacer y espacio para tus contactos. Pásalo a tu familia por WhatsApp o Bluetooth.
+      <span class="nosignal-actions">
+        <a class="btn-primary" href="/kit-emergencia.html" download="Kit-emergencia-Cari-Dad.html">Descargar el kit<span class="sr-only"> (archivo sin conexión)</span></a>
+        <a class="btn-secondary" href="/kit-emergencia.html" target="_blank" rel="noopener">Verlo e imprimirlo<span class="sr-only"> (abre una pestaña nueva)</span></a>
+      </span>
+    </li>
+    <li>
+      <strong>Pon tu tarjeta SOS de fondo de pantalla.</strong> Se ve con el celular bloqueado. <a routerLink="/contactos">Crear mi tarjeta SOS</a>.
+    </li>
+    <li>
+      <strong>Guarda la aplicación en tu celular.</strong>
+      <span class="nosignal-status" role="status">{{ ready() ? "Esta página ya quedó guardada: se abrirá sin conexión." : "Estamos guardando la página para usarla sin conexión…" }}</span>
+      @if (canInstall()) {
+        <button type="button" class="btn-secondary" (click)="install()">Instalar Cari-Dad</button>
+      }
+    </li>
+  </ol>
+  <p class="nosignal-note">Sin señal no hay avisos nuevos ni mapa de fondo. Tendrás tus datos guardados y los números de emergencia.</p>
+</section>
+@if(!hidden().includes("transparencia")){
 <section class="cd-trust">
   <div>
     <p class="eyebrow">Una ayuda transparente</p>
