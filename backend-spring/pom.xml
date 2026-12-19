@@ -16,7 +16,7 @@
   <build>
     <resources>
       <resource><directory>src/main/resources</directory></resource>
-      <resource><directory>../data</directory><targetPath>pilot</targetPath><includes><include>*.json</include><include>*.geojson</include></includes></resource>
+      <resource><directory>../data</directory><targetPath>pilot</targetPath><includes><include>*.json</include><include>*.geojson</include><include>limites-distritos-gps.json.gz</include></includes></resource>
       <resource><directory>../database</directory><targetPath>db</targetPath><includes><include>*.sql</include></includes></resource>
       <resource><directory>../frontend-angular/dist/prevencion-web/browser</directory><targetPath>static</targetPath></resource>
     </resources>

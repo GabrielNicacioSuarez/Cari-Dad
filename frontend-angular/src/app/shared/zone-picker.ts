@@ -1,15 +1,18 @@
 import { Component, Input, computed, effect, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Api, ZoneStore, slot } from '../core/api';
 import { Icon, Notice } from './ui';
 
 @Component({
   selector: 'app-zone-picker',
-  imports: [FormsModule, Icon, Notice],
+  imports: [FormsModule, Icon, Notice, NgTemplateOutlet],
   templateUrl: './zone-picker.html'
 })
 export class ZonePicker {
   @Input() forDengue = false;
+  @Input() forAlerts = false;
+  @Input() inline = false;
   @Input() provinceOnly = false;
 
   selectedLabel() {

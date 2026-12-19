@@ -276,3 +276,9 @@
   .prevention-page .alert-summary-grid,
   .prevention-page .territory-province-only { grid-template-columns: minmax(0, 1fr); }
 }
+
+.prevention-page .territory-grid.territory-for-alerts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.prevention-page .territory-for-alerts.territory-inline { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+@media (max-width: 700px) {
+  .prevention-page .territory-for-alerts.territory-inline { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

@@ -74,6 +74,7 @@
     </header>
     @if(session()?.admin && !demo()){
       <div class="notice"><a href="/gestion/prevencion">Editar fichas de Prevención →</a></div>
+      <div class="notice"><a href="/gestion/alertas-emergencia">Publicar o cerrar alertas de emergencia →</a></div>
     }
     @if(session()?.admin && (demo() || hasMap())){<div class="notice"><a href="/gestion/incidencias">Abrir incidencias con mapa, evidencias y revisión →</a> Los indicadores de esta pantalla corresponden al formulario básico.</div>}
     @if(demo()){

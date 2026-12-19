@@ -34,6 +34,11 @@ export const routes: Routes = [
     title: "Avisos oficiales · Cari-Dad",
   },
   {
+    path: "alertas",
+    loadComponent: () => import("./pages/personal-alerts").then((m) => m.PersonalAlerts),
+    title: "Alertas para tu zona · Cari-Dad",
+  },
+  {
     path: "prevencion/mapas",
     loadComponent: () => import("./pages").then((m) => m.Maps),
     title: "Mapas y planos · Cari-Dad",
@@ -105,6 +110,11 @@ export const routes: Routes = [
     path: "gestion/prevencion",
     loadComponent: () => import("./features/admin/prevention-admin").then((m) => m.PreventionAdmin),
     title: "Editar Prevención · Cari-Dad",
+  },
+  {
+    path: "gestion/alertas-emergencia",
+    loadComponent: () => import("./features/admin/emergency-alerts-admin").then((m) => m.EmergencyAlertsAdmin),
+    title: "Gestionar alertas de emergencia · Cari-Dad",
   },
   {
     path: "gestion",

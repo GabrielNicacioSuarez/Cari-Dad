@@ -1,0 +1,55 @@
+<section class="editor">
+  <a routerLink="/gestion">← Volver a Gestión</a>
+  <h1>Alertas de emergencia</h1>
+  @if(error()) { <p class="feedback" role="alert">{{error()}}</p> }
+  @if(message()) { <p class="feedback" role="status">{{message()}}</p> }
+  @if(loading()) { <p role="status">Cargando…</p> }
+  @else if(session()?.admin) {
+    @if(editing()) {
+      <form #form="ngForm" (ngSubmit)="save()">
+        <fieldset [disabled]="busy()">
+          <legend>{{draft.revision ? 'Actualizar alerta' : 'Nueva alerta'}}</legend>
+          <app-zone-picker [forAlerts]="true"/>
+          <small>Distrito seleccionado: {{zone.zone().distName || 'Elige un distrito'}}</small>
+          <label>Fenómeno<select [(ngModel)]="draft.phenomenon" name="phenomenon" required>
+            <option value="">Selecciona</option>@for(value of phenomena; track value) { <option [value]="value">{{value}}</option> }
+          </select></label>
+          <label>Situación<select [(ngModel)]="draft.phase" name="phase" required>
+            <option value="">Selecciona</option>@for(value of phases; track value) { <option [value]="value">{{value}}</option> }
+          </select></label>
+          <label>Nivel de riesgo<select [(ngModel)]="draft.risk" name="risk" required>
+            <option value="">Selecciona</option>@for(value of levels; track value) { <option [value]="value">{{value}}</option> }
+          </select></label>
+          <label>Título<input [(ngModel)]="draft.title" name="title" maxlength="120" required></label>
+          <label>Sector o referencia pública<input [(ngModel)]="draft.sector" name="sector" maxlength="150" required></label>
+          <label>Qué está pasando<textarea [(ngModel)]="draft.detail" name="detail" maxlength="700" required></textarea></label>
+          <label>Qué debe hacer la población<textarea [(ngModel)]="draft.instructions" name="instructions" maxlength="400" required></textarea></label>
+          <label>Horas de vigencia desde la publicación o actualización<input type="number" [(ngModel)]="draft.hours" name="hours" required min="1" max="24"></label>
+          <label><span><input type="checkbox" name="confirmed" [(ngModel)]="confirmed" required> El equipo verificó este evento y el distrito afectado.</span></label>
+        </fieldset>
+        <div class="actions">
+          <button class="primary" type="submit" [disabled]="form.invalid || !zone.zone().dist || busy()">{{draft.revision ? 'Publicar actualización' : 'Publicar alerta'}}</button>
+          <button type="button" [disabled]="busy()" (click)="editing.set(false)">Cancelar</button>
+        </div>
+      </form>
+    } @else {
+      <div class="toolbar"><button class="primary" type="button" [disabled]="busy()" (click)="start()">Nueva alerta</button></div>
+      <ul class="entry-list">
+        @for(alert of rows(); track alert.id) {
+          <li>
+            <div><strong>{{alert.title}}</strong><small>{{alert.distrito}} · {{alert.status}} · Riesgo {{alert.risk.toLowerCase()}}</small></div>
+            @if(alert.status !== 'Cerrada') {
+              <div class="actions">
+                <button type="button" [disabled]="busy()" (click)="start(alert)">Actualizar</button>
+                <button type="button" [disabled]="busy()" (click)="close(alert)">Cerrar alerta</button>
+              </div>
+            }
+          </li>
+        } @empty { <li>Aún no hay alertas registradas.</li> }
+      </ul>
+    }
+  } @else {
+    <p>Inicia sesión en Gestión con una cuenta administradora para publicar o cerrar alertas.</p>
+    <a routerLink="/alertas" [queryParams]="{demo: 1}">Ver simulación pública</a>
+  }
+</section>

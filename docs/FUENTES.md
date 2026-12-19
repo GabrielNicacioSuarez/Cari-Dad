@@ -29,3 +29,7 @@ Consulta del piloto: 11/12/2026. Las fuentes están embebidas en `data/catalogo.
 Bibliotecas actuales: Angular (MIT), Spring Boot (Apache-2.0), PostgreSQL JDBC (BSD-2-Clause), Leaflet (BSD-2-Clause) y Playwright (Apache-2.0). Tipografías Atkinson Hyperlegible Next y Mono: SIL OFL 1.1, distribuidas por Fontsource y servidas localmente. Consulta THIRD_PARTY_NOTICES.md. Las evidencias antiguas de React se conservan como historial; las de Angular/Spring están en docs/evidencia/angular-spring. No se usan fotografías ni tipografías remotas ni cartografía generada como si fuera oficial.
 
 No se interpreta la ausencia de una licencia explícita como dominio público. La entrega es local para revisión académica; el despliegue y la redistribución pública de capas o miniaturas requieren revisar esas condiciones.
+
+## Ubicación en Alertas
+
+La selección por ubicación en Alertas usa los [límites censales referenciales INEI 2024 publicados por SERFOR](https://geo.serfor.gob.pe/geoservicios/rest/services/Visor/Limites_Politicos_Administrativos/MapServer/2). Se incluyen los UBIGEO del selector local. Los límites se simplificaron a una tolerancia de 0,00035° y se cruzan con la precisión del GPS y un margen adicional en el navegador.

@@ -84,4 +84,52 @@ class PreventionAdminTest {
                 .andExpect(jsonPath("$.rows[?(@.ubigeo == '130101')].cases", hasItem(0)))
                 .andExpect(jsonPath("$.rows[?(@.ubigeo == '130103')].cases", hasItem(nullValue())));
     }
+
+
+    @Test
+    void emergencyAlertsAreDistrictSpecificAndCloseOrExpire() throws Exception {
+        var web = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        var administrator = oidcLogin().idToken(token -> token.issuer("https://accounts.google.com")
+                .claim("email", "admin@example.org").claim("email_verified", true));
+        String api = "/api/alertas-emergencia";
+        var id = java.util.UUID.randomUUID();
+        String edit = "/api/gestion/alertas-emergencia/" + id;
+        var draft = obj("ubigeo", "130102", "phenomenon", "Huaico", "title", "Prueba de alerta operativa",
+                "sector", "Sector de prueba", "detail", "Evento ficticio aislado", "instructions", "Indicaciones de prueba",
+                "phase", "Inminente", "risk", "Alto", "hours", 1, "revision", 0);
+        try {
+            web.perform(put(edit).with(csrf()).contentType("application/json").content(encode(draft)))
+                    .andExpect(status().isUnauthorized());
+            web.perform(put(edit).with(administrator).with(csrf()).contentType("application/json").content(encode(draft)))
+                    .andExpect(status().isOk());
+            web.perform(put(edit).with(administrator).with(csrf()).contentType("application/json").content(encode(draft)))
+                    .andExpect(status().isOk());
+            web.perform(get(api).param("ubigeo", "130102")).andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.rows[*].id", hasItem(id.toString())))
+                    .andExpect(jsonPath("$.rows[?(@.id == '" + id + "')].revision", hasItem(1)));
+            web.perform(get(api).param("ubigeo", "130104")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.rows[*].id", not(hasItem(id.toString()))));
+
+            store.database().update("""
+                    UPDATE cd_emergency_alerts SET updated_at=now()-interval '2 hours', expires_at=now()-interval '1 hour'
+                    WHERE id=?
+                    """, id);
+            web.perform(get(api).param("ubigeo", "130102")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.rows[*].id", not(hasItem(id.toString()))));
+
+            draft.put("revision", 1);
+            draft.put("phase", "En curso");
+            web.perform(put(edit).with(administrator).with(csrf()).contentType("application/json").content(encode(draft)))
+                    .andExpect(status().isOk());
+            web.perform(get(api).param("ubigeo", "130102")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.rows[?(@.id == '" + id + "')].phase", hasItem("En curso")));
+            web.perform(post(edit + "/cerrar").with(administrator).with(csrf()).contentType("application/json")
+                    .content(encode(obj("revision", 2)))).andExpect(status().isOk());
+            web.perform(get(api).param("ubigeo", "130102")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.rows[*].id", not(hasItem(id.toString()))));
+        } finally {
+            store.database().update("DELETE FROM cd_emergency_alerts WHERE id=?", id);
+        }
+    }
 }

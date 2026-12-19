@@ -1,0 +1,138 @@
+<header class="cd-page-heading">
+  <p class="eyebrow">Alertas de emergencia</p>
+  <h1>Alertas para <em>tu zona.</em></h1>
+  <p class="lead">Consulta emergencias inminentes o en curso. Elige tu distrito para ver el sector afectado, el nivel de riesgo y qué hacer.</p>
+</header>
+
+<div class="cd-info alert-mode">
+  @if(demo()) {
+    <p><strong>Demostración con eventos ficticios.</strong> Las tarjetas son ejemplos para la presentación.</p>
+    <div class="alert-mode-links">
+      <button type="button" class="link-btn" (click)="showAllExamples()">Ver todos los ejemplos</button>
+      <a routerLink="/alertas">Salir de la demostración</a>
+    </div>
+  } @else {
+    <p>Si necesitas ayuda inmediata, consulta los <a routerLink="/contactos">contactos de emergencia</a>.</p>
+    <a routerLink="/alertas" [queryParams]="{demo: 1}">Ver demostración</a>
+  }
+</div>
+
+<section class="panel alert-filter-panel" aria-label="Filtrar alertas">
+  <div class="alert-location-tools">
+    <button class="btn-secondary" type="button" (click)="useLocation()" [disabled]="locating()" aria-describedby="alert-location-help">
+      <app-icon name="pin"/> {{locating() ? 'Buscando tu distrito…' : 'Usar mi ubicación'}}
+    </button>
+    <p id="alert-location-help">La ubicación solo se usa en tu navegador para elegir el distrito.</p>
+  </div>
+  @if(locationMessage()) { <p class="alert-location-message" role="status">{{locationMessage()}}</p> }
+  <app-zone-picker [forAlerts]="true" [inline]="true"/>
+  <div class="alert-fields">
+    <div>
+      <label for="alert-phase">Situación</label>
+      <select id="alert-phase" [ngModel]="phase()" (ngModelChange)="phase.set($event)">
+        <option value="">Todas las situaciones</option>
+        @for(value of stages; track value) { <option [value]="value">{{value}}</option> }
+      </select>
+    </div>
+    <div>
+      <label for="alert-level">Nivel de riesgo</label>
+      <select id="alert-level" [ngModel]="level()" (ngModelChange)="level.set($event)">
+        <option value="">Todos los niveles</option>
+        @for(value of riskLevels; track value) { <option [value]="value">{{value}}</option> }
+      </select>
+    </div>
+    <div>
+      <label for="alert-event">Fenómeno</label>
+      <select id="alert-event" [ngModel]="event()" (ngModelChange)="event.set($event)">
+        <option value="">Todos los fenómenos</option>
+        @for(value of phenomena; track value) { <option [value]="value">{{value}}</option> }
+      </select>
+    </div>
+  </div>
+  <div class="alert-filter-footer">
+    <div class="alert-filter-actions">
+      @if(phase() || level() || event()) {
+        <button class="link-btn" type="button" (click)="resetFilters()">Restablecer filtros</button>
+      }
+      @if(!demo()) {
+        @if(zone.code() && savedCode() !== zone.code()) {
+          <button class="link-btn" type="button" (click)="saveZone()">Guardar esta zona</button>
+        }
+        @if(saved(); as preference) {
+          @if(zone.code() !== savedCode()) {
+            <button class="link-btn" type="button" (click)="zone.set(preference)">Usar {{preference.label}}</button>
+          }
+          <button class="link-btn" type="button" (click)="clearSavedZone()">Quitar zona guardada</button>
+        }
+        <span class="sr-only" role="status">{{feedback()}}</span>
+      }
+    </div>
+    @if(feed().state === 'ready') {
+      <p class="alert-count" role="status">
+        {{visible().length}} {{demo() ? (visible().length === 1 ? 'ejemplo' : 'ejemplos') : (visible().length === 1 ? 'alerta activa' : 'alertas activas')}}
+      </p>
+    }
+  </div>
+</section>
+
+<section class="alert-results" aria-labelledby="alert-results-title">
+  <div class="alert-location">
+    <div>
+      <h2 id="alert-results-title">{{demo() ? 'Ejemplos de alerta' : 'Alertas activas'}}</h2>
+      <p>{{zone.zone().label}}</p>
+    </div>
+  </div>
+    @if(feed().state === 'loading') {
+      <p class="panel" role="status">Consultando alertas activas…</p>
+    } @else if(feed().state === 'error') {
+      <p class="panel" role="status">No se pudo consultar el estado de las alertas. Si necesitas ayuda, revisa los contactos de emergencia.</p>
+    } @else if(visible().length) {
+      <div class="cd-three alert-feed">
+        @for(alert of visible(); track alert.id) {
+          <article class="panel personal-alert-card" [attr.data-risk]="alert.risk">
+            <div class="alert-card-heading">
+              <span class="card-icon"><app-icon name="bell"/></span>
+              <div>
+                <p class="alert-category">{{alert.phenomenon}}</p>
+                <h3>{{alert.title}}</h3>
+              </div>
+            </div>
+            <div class="alert-tags">
+              <span class="label-pill alert-risk">Riesgo {{alert.risk.toLowerCase()}}</span>
+              @if(demo()) { <span class="label-pill alert-example">Ejemplo ficticio</span> }
+              <span class="label-pill">{{alert.phase}}</span>
+            </div>
+            <p class="alert-sector"><strong>{{alert.sector}}</strong> · {{alert.distrito}}, {{alert.provincia}}, {{alert.departamento}}</p>
+            <p>{{alert.detail}}</p>
+            <div class="alert-guidance">
+              <h4>Qué hacer{{demo() ? ' en este ejemplo' : ''}}</h4>
+              <p>{{alert.instructions}}</p>
+            </div>
+            @if(!demo()) {
+              <dl class="alert-window">
+                <div><dt>Actualizada · hora Perú</dt><dd>{{date(alert.updated_ms)}}</dd></div>
+                <div><dt>Vence · hora Perú</dt><dd>{{date(alert.expires_ms)}}</dd></div>
+              </dl>
+              <p class="alert-source-time">Publicada por el equipo de Cari-Dad.</p>
+            }
+          </article>
+        }
+      </div>
+    } @else if(feed().rows.length) {
+      <div class="panel alert-no-matches" role="status"><h3>No hay resultados para estos filtros</h3><button type="button" class="btn-secondary" (click)="resetFilters()">Ver todos en esta zona</button></div>
+    } @else {
+      <div class="panel alert-no-matches" role="status">
+        @if(demo()) {
+          <h3>No hay ejemplos en esta zona</h3>
+          <button type="button" class="btn-secondary" (click)="showAllExamples()">Ver todos los ejemplos</button>
+        } @else {
+          <h3>Sin alertas activas registradas para esta zona</h3>
+          <p>Cuando el equipo publique una alerta para tu zona, aparecerá aquí.</p>
+        }
+      </div>
+    }
+    <nav class="alert-help" aria-label="Preparación y ayuda">
+      <a routerLink="/prevencion/evacuacion"><app-icon name="map"/> Evacuación y ayuda</a>
+      <a routerLink="/contactos"><app-icon name="phone"/> Contactos de emergencia</a>
+    </nav>
+  </section>

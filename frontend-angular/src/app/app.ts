@@ -10,11 +10,12 @@ import {SolareWidget} from './shared/solare-widget';
 export class App {
   router=inject(Router); currentUrl=signal(this.router.url); menuOpen=signal(false);
   isPrevention=computed(()=>this.currentUrl().startsWith('/prevencion'));
-  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/comunidad',title:'Comunidad'},{path:'/clima',title:'Clima'},{path:'/contactos',title:'Contactos'}];
+  isCitizenAlerts=computed(()=>/^\/alertas\/?(?:[?#]|$)/.test(this.currentUrl()));
+  readonly mainNavigation=[{path:'/',title:'Inicio'},{path:'/prevencion',title:'Prevención'},{path:'/alertas',title:'Alertas'},{path:'/donaciones',title:'Cómo ayudar'},{path:'/actualidad',title:'Ayuda en regiones'},{path:'/comunidad',title:'Comunidad'},{path:'/clima',title:'Clima'},{path:'/contactos',title:'Contactos'}];
   weather=inject(WeatherService);describeWeather=describeWeather;
   api=inject(Api);config=slot();
   theme=signal(this.readTheme());online=signal(navigator.onLine);offlineReady=signal(false);
-  readonly navigation=[{path:'preparacion',title:'Preparación familiar',icon:'home'},{path:'mochila',title:'Mochila de emergencia',icon:'bag'},{path:'avisos',title:'Avisos oficiales',icon:'bell'},{path:'mapas',title:'Inundación y evacuación',icon:'map'},{path:'evacuacion',title:'Evacuación y ayuda',icon:'pin'},{path:'salud',title:'Salud',icon:'heart'}];
+  readonly navigation=[{path:'preparacion',title:'Preparación familiar',icon:'home'},{path:'mochila',title:'Mochila de emergencia',icon:'bag'},{path:'avisos',title:'Avisos oficiales',icon:'bell'},{path:'mapas',title:'Mapas y planos',icon:'map'},{path:'evacuacion',title:'Evacuación y ayuda',icon:'pin'},{path:'salud',title:'Salud',icon:'heart'}];
   constructor(){this.router.events.subscribe(e=>{if(e instanceof NavigationEnd){this.currentUrl.set(e.urlAfterRedirects);this.menuOpen.set(false)}});effect(()=>{document.documentElement.dataset['theme']=this.theme();document.documentElement.style.colorScheme=this.theme()});
     void this.weather.load();
     effect(()=>{const m=this.weather.mood();if(m)document.documentElement.dataset['weather']=m;else delete document.documentElement.dataset['weather']});

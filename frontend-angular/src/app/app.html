@@ -55,7 +55,7 @@
   </nav>
   }
 </header>
-<main id="main" class="page" [class.prevention-page]="isPrevention()" tabindex="-1">
+<main id="main" class="page" [class.prevention-page]="isPrevention() || isCitizenAlerts()" tabindex="-1">
   @if(!online()){<app-notice [warn]="true"
     >Sin conexión. Las fotos y las fuentes externas requieren internet. Los
     avisos guardados no tienen vigencia actual verificada.</app-notice

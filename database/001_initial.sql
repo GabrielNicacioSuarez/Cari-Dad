@@ -18,4 +18,22 @@ CREATE TABLE IF NOT EXISTS prevencion_edicion (
     actualizado timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY(tipo,id)
 );
+CREATE TABLE IF NOT EXISTS cd_emergency_alerts (
+    id uuid PRIMARY KEY,
+    ubigeo char(6) NOT NULL REFERENCES distrito,
+    phenomenon text NOT NULL CHECK (phenomenon IN ('Huaico','Desborde de quebrada','Inundación','Deslizamiento','Otro')),
+    title varchar(120) NOT NULL,
+    sector varchar(150) NOT NULL,
+    detail varchar(700) NOT NULL,
+    instructions varchar(400) NOT NULL,
+    phase text NOT NULL CHECK (phase IN ('Inminente','En curso')),
+    risk text NOT NULL CHECK (risk IN ('Bajo','Moderado','Alto')),
+    updated_at timestamptz NOT NULL,
+    expires_at timestamptz NOT NULL,
+    closed_at timestamptz,
+    updated_by varchar(254) NOT NULL,
+    revision integer NOT NULL DEFAULT 1,
+    CHECK (expires_at > updated_at OR closed_at IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS cd_emergency_alerts_open ON cd_emergency_alerts(ubigeo, expires_at) WHERE closed_at IS NULL;
 COMMIT;

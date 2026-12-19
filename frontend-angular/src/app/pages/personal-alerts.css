@@ -1,0 +1,56 @@
+
+:host { display: block; }
+.alert-mode, .alert-mode-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
+.alert-mode { justify-content: space-between; }
+.alert-mode p { margin: 0; }
+.alert-mode button, .alert-mode a, .alert-filter-actions button { min-height: 44px; display: inline-flex; align-items: center; }
+.alert-filter-panel app-zone-picker { display: block; }
+.alert-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin-top: 18px; }
+.alert-fields select { margin: 0; }
+.alert-filter-footer { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.alert-filter-footer:has(button), .alert-filter-footer:has(.alert-count) { margin-top: 10px; }
+.alert-filter-actions { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
+.alert-count { margin: 0; font-size: .875rem; }
+.alert-location { margin-bottom: 16px; }
+.alert-location h2 { margin: 0 0 4px; }
+.alert-location p { margin: 0; }
+.alert-feed { align-items: stretch; }
+.personal-alert-card { margin: 0; border-block-start: 3px solid var(--line); }
+.personal-alert-card[data-risk="Alto"] { border-block-start-color: var(--alert); }
+.personal-alert-card[data-risk="Moderado"] { border-block-start-color: #b97819; }
+.personal-alert-card[data-risk="Bajo"] { border-block-start-color: var(--ok); }
+:host-context([data-theme="dark"]) .personal-alert-card[data-risk="Moderado"] { border-block-start-color: #f2bd65; }
+.alert-card-heading { display: flex; align-items: flex-start; gap: 10px; }
+.alert-card-heading .card-icon { flex: 0 0 auto; }
+.alert-card-heading h3 { margin: 2px 0 10px; overflow-wrap: anywhere; }
+.alert-category, .alert-source-time { color: var(--ink-soft); margin: 0; font-size: .875rem; }
+.alert-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.alert-example { border: 1px dashed currentColor; }
+.alert-sector { margin-top: 12px; }
+.alert-guidance { margin-block: 14px 8px; padding: 12px 14px; border-radius: 8px; background: var(--surface-alt); }
+.alert-guidance h4 { margin: 0 0 6px; font-size: 1rem; }
+.alert-guidance p, .alert-no-matches p { margin: 0; }
+.alert-window { display: grid; gap: 8px; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.alert-window dt { color: var(--ink-soft); font-size: .875rem; }
+.alert-window dd { margin: 0; font-weight: 700; }
+.alert-help { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; }
+.alert-help a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+@media (max-width: 700px) {
+  .alert-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .alert-mode { gap: 6px 12px; }
+}
+
+
+.alert-location-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 16px; }
+.alert-location-tools .btn-secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.alert-location-tools p, .alert-location-message { margin: 0; font-size: .875rem; }
+.alert-location-message { margin-bottom: 14px; }
+.alert-tags { align-items: center; }
+.alert-risk { padding: 7px 14px; min-height: 36px; display: inline-flex; align-items: center; font-size: .95rem; font-weight: 800; }
+.personal-alert-card[data-risk] { border-block-start-width: 5px; }
+.personal-alert-card[data-risk="Alto"] .alert-risk { color: #fff; background: #a52a25; }
+.personal-alert-card[data-risk="Moderado"] .alert-risk { color: #352003; background: #f1b94d; }
+.personal-alert-card[data-risk="Bajo"] .alert-risk { color: #fff; background: #216747; }
+:host-context([data-theme="dark"]) .personal-alert-card[data-risk="Alto"] .alert-risk { color: #331510; background: #ff9f8e; }
+:host-context([data-theme="dark"]) .personal-alert-card[data-risk="Moderado"] .alert-risk { color: #352003; background: #ffcf7b; }
+:host-context([data-theme="dark"]) .personal-alert-card[data-risk="Bajo"] .alert-risk { color: #102a1b; background: #8bd2a4; }
