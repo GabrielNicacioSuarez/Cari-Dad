@@ -51,7 +51,9 @@ async function trimTiles() {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url); if(/^\/(admin|gestion|oauth2|login|api\/gestion|api\/publicaciones|api\/comunidad\/posts)/.test(url.pathname))return;
+  const url = new URL(req.url); if(/^\/(admin|gestion|oauth2|login|api\/gestion)/.test(url.pathname))return;
+  // Las pantallas de administración siempre piden datos frescos a la red.
+  try{if(/^\/(admin|gestion)/.test(new URL(req.referrer||"/",self.location.origin).pathname))return}catch(e){}
 
   // Mapa base de OpenStreetMap: se guardan los cuadros ya vistos.
   if (/^[a-c]\.tile\.openstreetmap\.org$/.test(url.hostname)) {

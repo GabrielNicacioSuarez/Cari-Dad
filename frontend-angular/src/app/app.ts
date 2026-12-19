@@ -144,6 +144,12 @@ export class App {
           this.api.request(p),
         ),
       );
+      // Datos públicos que se guardan para la próxima vez sin conexión.
+      await Promise.allSettled(
+        ["/api/catalogo", "/api/avisos", "/api/alertas-emergencia", "/api/comunidad/posts"].map((u) =>
+          fetch(u),
+        ),
+      );
       this.offlineReady.set(true);
     } catch {
       this.offlineReady.set(false);
