@@ -19,8 +19,8 @@
 
 <section class="panel alert-filter-panel" aria-label="Filtrar alertas">
   <div class="alert-location-tools">
-    <button class="btn-secondary" type="button" (click)="useLocation()" [disabled]="locating()" aria-describedby="alert-location-help">
-      <app-icon name="pin"/> {{locating() ? 'Buscando tu distrito…' : 'Usar mi ubicación'}}
+    <button class="btn-primary" type="button" (click)="useLocation()" [disabled]="locating()" aria-describedby="alert-location-help">
+      {{locating() ? 'Buscando tu distrito…' : 'Usar mi ubicación'}}
     </button>
     <p id="alert-location-help">La ubicación solo se usa en tu navegador para elegir el distrito.</p>
   </div>

@@ -42,7 +42,6 @@
 
 
 .alert-location-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 16px; }
-.alert-location-tools .btn-secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .alert-location-tools p, .alert-location-message { margin: 0; font-size: .875rem; }
 .alert-location-message { margin-bottom: 14px; }
 .alert-tags { align-items: center; }
