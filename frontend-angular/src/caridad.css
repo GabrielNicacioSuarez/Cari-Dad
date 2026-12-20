@@ -1360,9 +1360,16 @@ app-emergency-contacts .cd-info {
 }
 
 .solare-msg-user .solare-bubble {
-  background: var(--cd-green);
-  color: #fffefb;
+  background: #0e4356;
+  color: #ffffff;
+  border: 1px solid #0b3443;
   border-bottom-right-radius: 4px;
+}
+
+:root[data-theme="dark"] .solare-msg-user .solare-bubble {
+  background: #1c7b96;
+  color: #ffffff;
+  border-color: #369db8;
 }
 
 .solare-msg-bot .solare-bubble {
@@ -1374,8 +1381,17 @@ app-emergency-contacts .cd-info {
 
 .solare-text {
   margin: 0;
+  color: inherit;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.solare-msg-user .solare-text {
+  color: #ffffff;
+}
+
+.solare-msg-bot .solare-text {
+  color: var(--ink);
 }
 
 .solare-actions {
@@ -1536,7 +1552,7 @@ app-emergency-contacts .cd-info {
 }
 .solare-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 14px;
 }
 .solare-topic-card {
@@ -1555,18 +1571,22 @@ app-emergency-contacts .cd-info {
   flex: 1;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .solare-drawer {
-    bottom: 10px;
-    right: 10px;
-    left: 10px;
-    width: auto;
-    max-height: 82vh;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(88dvh, 720px);
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
   }
   .solare-toast {
     left: 12px;
     right: 12px;
-    bottom: 78px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+  .solare-form input {
+    font-size: 16px;
   }
   .solare-form-full {
     flex-wrap: wrap;
@@ -1574,5 +1594,6 @@ app-emergency-contacts .cd-info {
   .solare-form-full input {
     width: 100%;
     flex-basis: 100%;
+    font-size: 16px;
   }
 }

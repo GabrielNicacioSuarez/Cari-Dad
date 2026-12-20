@@ -25,16 +25,22 @@ const LARGE_TEXT_KEY = "caridad.solare.largeText";
 
 const KNOWN_ROUTES: Record<string, string> = {
   "/": "Ir al Inicio",
+  "/alertas": "Ver Alertas por Distrito",
   "/contactos": "Ir a Contactos de Emergencia",
   "/donaciones": "Ir a Donaciones y Yape",
   "/comunidad": "Ir a Comunidad (Reportes en el mapa)",
+  "/incidencia": "Reportar Incidencia con Mapa",
+  "/seguimiento": "Consultar Seguimiento de Reporte",
+  "/reportes/basico": "Formulario Básico de Reporte",
   "/prevencion/preparacion": "Ver Plan Familiar",
   "/prevencion/avisos": "Ver Avisos Oficiales",
   "/prevencion/mapas": "Ver Mapas de Inundación",
+  "/prevencion/evacuacion": "Ver Evacuación y Puntos de Ayuda",
   "/prevencion/mochila": "Ver Mochila de Emergencia",
   "/prevencion/salud": "Ver Salud y Dengue",
   "/clima": "Ver Clima y Sensación Térmica",
   "/actualidad": "Ver Ayuda en Regiones",
+  "/asistente": "Abrir Asistente Solare",
   "/transparencia": "Ver Fuentes y Transparencia",
 };
 
@@ -196,7 +202,8 @@ export class SolareService {
       if (this.autoVoice()) {
         this.speakMessage(botMsg);
       }
-    } catch {
+    } catch (err) {
+      console.error("[Solare] Error al conectar con n8n:", err);
       const fallback = this.buildOfflineFallback(text);
       const botMsg: SolareMessage = {
         id: "b-" + Date.now(),
@@ -303,7 +310,7 @@ export class SolareService {
 
   private async callN8nWebhook(chatInput: string): Promise<string> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 22000);
+    const timer = setTimeout(() => controller.abort(), 45000);
 
     try {
       const res = await fetch(N8N_CHAT_WEBHOOK_URL, {

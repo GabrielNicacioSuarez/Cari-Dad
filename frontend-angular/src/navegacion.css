@@ -225,3 +225,274 @@ body
     backdrop-filter: none;
   }
 }
+
+/* ============================================================================
+   RESPONSIVE GLOBAL (100%) + SOLARE ALTO CONTRASTE Y COMODIDAD MÓVIL
+   ============================================================================ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+main,
+.page,
+.shell,
+.panel,
+.hero,
+.table-responsive,
+.two-col,
+.map-detail,
+.bag-grid,
+.territory-grid {
+  min-width: 0;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Contraste garantizado en mensajes de usuario y asistente en Solare (claro y oscuro) */
+.solare-drawer .solare-msg-user .solare-bubble,
+.solare-full .solare-msg-user .solare-bubble {
+  background: #0e4356;
+  color: #ffffff;
+  border: 1px solid #0b3443;
+}
+
+:root[data-theme="dark"] .solare-drawer .solare-msg-user .solare-bubble,
+:root[data-theme="dark"] .solare-full .solare-msg-user .solare-bubble {
+  background: #1c7b96;
+  color: #ffffff;
+  border-color: #369db8;
+}
+
+.solare-drawer .solare-msg-user .solare-text,
+.solare-full .solare-msg-user .solare-text,
+.solare-msg-user .solare-bubble p {
+  color: #ffffff;
+}
+
+.solare-drawer .solare-msg-bot .solare-text,
+.solare-full .solare-msg-bot .solare-text,
+.solare-msg-bot .solare-bubble p {
+  color: var(--ink);
+}
+
+.solare-header p {
+  color: #e8f5f8;
+}
+
+.solare-form input {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.solare-form input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.9;
+}
+
+/* Estructura cómoda y adaptable del chat flotante Solare */
+.solare-drawer {
+  width: min(440px, calc(100vw - 24px));
+  height: min(680px, calc(100dvh - 36px));
+  max-height: calc(100dvh - 24px);
+}
+
+.solare-header,
+.solare-quick-bar,
+.solare-form,
+.solare-disclaimer {
+  flex-shrink: 0;
+}
+
+.solare-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.solare-messages-full {
+  height: clamp(300px, 54dvh, 520px);
+  max-height: none;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.solare-quick-bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  gap: 8px;
+}
+
+.solare-quick-bar .solare-chip {
+  flex: none;
+  white-space: nowrap;
+  min-height: 36px;
+}
+
+.solare-form {
+  align-items: center;
+}
+
+.solare-launcher {
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  right: max(14px, env(safe-area-inset-right, 14px));
+}
+
+/* Móviles y pantallas pequeñas */
+@media (max-width: 640px) {
+  .solare-drawer {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(90dvh, 740px);
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .solare-header {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .solare-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .solare-tools {
+    margin-left: auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .solare-tool-btn,
+  .solare-close-btn {
+    min-height: 38px;
+    min-width: 38px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+
+  .solare-bubble {
+    max-width: 92%;
+    padding: 11px 14px;
+    font-size: 15.5px;
+  }
+
+  .solare-form {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .solare-form input,
+  .solare-form-full input {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .solare-mic-btn,
+  .solare-send-btn {
+    min-height: 46px;
+  }
+
+  .solare-disclaimer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  }
+
+  .solare-form-full {
+    flex-wrap: wrap;
+  }
+
+  .solare-form-full input {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .solare-form-full .solare-mic-btn,
+  .solare-form-full .solare-send-btn {
+    flex: 1 1 auto;
+  }
+
+  .page {
+    padding-bottom: max(76px, calc(60px + env(safe-area-inset-bottom, 16px)));
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+    min-width: min(100%, 160px);
+  }
+}
+
+/* Teléfonos muy angostos (320px - 400px) */
+@media (max-width: 400px) {
+  .solare-drawer {
+    inset: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .solare-header h2 {
+    font-size: 18px;
+  }
+
+  .solare-header p {
+    font-size: 11.5px;
+  }
+
+  .solare-send-btn {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .solare-mic-btn {
+    min-width: 42px;
+    padding: 0 8px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}
+
+/* Celular en modo horizontal (poca altura) */
+@media (max-height: 520px) and (max-width: 960px) {
+  .solare-drawer {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .solare-header {
+    padding: 8px 12px;
+  }
+
+  .solare-quick-bar {
+    padding: 6px 12px;
+  }
+
+  .solare-disclaimer {
+    display: none;
+  }
+}
