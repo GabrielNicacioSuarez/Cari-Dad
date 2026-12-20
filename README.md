@@ -1,8 +1,10 @@
-# Cari-Dad v6.3
+# Cari-Dad v6.4
 
-[Guía del panel](docs/PANEL-V6.md) · [Cambios de esta versión](docs/ACTUALIZACION-6.3.md)
+[Guía del panel](docs/PANEL-V6.md) · [Edición de fichas originales](docs/ADMINISTRACION.md#editar-las-fichas-de-prevención)
 
 Cari-Dad es una aplicación web de prevención y respuesta comunitaria ante el fenómeno El Niño en el Perú, desarrollada para el Desafío Legión de Cibertec Trujillo. Reúne orientación familiar, avisos oficiales, alertas de emergencia por distrito, información de salud, contactos y reportes ciudadanos. La cobertura se indica en cada módulo según su fuente y nivel de detalle territorial.
+
+En la demo, entra en **Administración → Prevención → Editar fichas originales**. Las ediciones se guardan en la base local del panel y se reflejan en la web de esa copia.
 
 ## Ejecutar en Windows
 
@@ -24,7 +26,7 @@ powershell -ExecutionPolicy Bypass -File .\INICIAR-CARIDAD.ps1
 El script instala las dependencias de Angular cuando corresponde, compila la interfaz, la empaqueta con Spring Boot y levanta ambos en el mismo puerto. Cuando aparezca `Tomcat started`, abre [Cari-Dad](http://localhost:3000/). Este modo usa el catálogo incluido en el repositorio y funciona sin PostgreSQL ni credenciales de Google.
 
 - [Alertas de demostración](http://localhost:3000/alertas?demo=1) muestra tres casos ficticios y permite probar los filtros por territorio, fenómeno, fase y nivel de riesgo.
-- [Panel local](http://localhost:3000/admin) con admin y 12345 en la demo local. La demo empaquetada usa 3021. Los datos de cada copia se guardan en su carpeta datos.
+- [Panel local](http://localhost:3000/admin) con admin y 12345 en la demo local. La demo empaquetada usa 3024. Los datos de cada copia se guardan en su carpeta datos.
 
 Si el puerto 3000 está ocupado, agrega `-WebPort 3001` al comando y usa el puerto elegido en los enlaces. Pulsa **Ctrl+C** para detener el servidor web.
 

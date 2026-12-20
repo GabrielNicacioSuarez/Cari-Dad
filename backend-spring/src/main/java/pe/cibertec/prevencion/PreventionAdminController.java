@@ -19,18 +19,33 @@ class PreventionAdminController {
     private final PreventionStore store;
     private final GestionSecurity security;
 
-    PreventionAdminController(PreventionStore store, GestionSecurity security) {
+    private final org.springframework.jdbc.core.JdbcTemplate local;
+
+    PreventionAdminController(PreventionStore store, GestionSecurity security, GestionStore panel) {
         this.store = store;
         this.security = security;
+        local = security.local && "snapshot".equals(store.mode()) ? panel.db : null;
+        if (local != null) {
+            local.execute("""
+                    CREATE TABLE IF NOT EXISTS cd_prevention_local (
+                        tipo varchar(20), id varchar(200), revision integer NOT NULL,
+                        datos clob NOT NULL, PRIMARY KEY(tipo,id))
+                    """);
+            local.query("SELECT tipo,datos FROM cd_prevention_local ORDER BY tipo,id", rs -> {
+                store.publishLocal(rs.getString(1), parse(rs.getString(2)));
+            });
+        }
     }
 
     record Draft(String id, Integer revision, Map<String, String> fields, Map<String, String> source) {}
 
     @GetMapping("/{type}")
-    Map<String,Object> list(Authentication auth, @PathVariable String type) {
+    synchronized Map<String,Object> list(Authentication auth, @PathVariable String type) {
         requireAdmin(auth, type);
         var revisions = new HashMap<String,Integer>();
-        store.database().query("SELECT id,revision FROM prevencion_edicion WHERE tipo=?", rs -> {
+        var db = local != null ? local : store.database();
+        String table = local != null ? "cd_prevention_local" : "prevencion_edicion";
+        db.query("SELECT id,revision FROM " + table + " WHERE tipo=?", rs -> {
             revisions.put(rs.getString(1), rs.getInt(2));
         }, type);
         return obj("rows", records(type).stream().map(item -> {
@@ -42,11 +57,11 @@ class PreventionAdminController {
     }
 
     @PostMapping("/{type}")
-    Map<String,Object> save(Authentication auth, @PathVariable String type, @RequestBody Draft draft) {
+    synchronized Map<String,Object> save(Authentication auth, @PathVariable String type, @RequestBody Draft draft) {
         String editor = requireAdmin(auth, type);
         var result = new AtomicReference<Map<String,Object>>();
         store.transaction(() -> {
-            store.lockCatalog();
+            if (local == null) store.lockCatalog();
             boolean creating = draft.id() == null || draft.id().isBlank();
             String id = creating ? "m2-" + UUID.randomUUID() : draft.id();
             var item = new LinkedHashMap<String,Object>();
@@ -57,13 +72,22 @@ class PreventionAdminController {
                     throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Edita este aviso en su fuente oficial.");
                 }
             }
-            int revision = store.database().query("SELECT revision FROM prevencion_edicion WHERE tipo=? AND id=?",
+            var db = local != null ? local : store.database();
+            String table = local != null ? "cd_prevention_local" : "prevencion_edicion";
+            int revision = db.query("SELECT revision FROM " + table + " WHERE tipo=? AND id=?",
                     (rs, index) -> rs.getInt(1), type, id).stream().findFirst().orElse(0);
             if (!creating && !Objects.equals(revision, draft.revision())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "La ficha cambió. Vuelve a abrirla antes de guardar.");
             }
             item.put("id", id);
             apply(type, item, draft);
+            if (local != null) {
+                local.update("MERGE INTO cd_prevention_local(tipo,id,revision,datos) KEY(tipo,id) VALUES(?,?,?,?)",
+                        type, id, revision + 1, encode(item));
+                store.publishLocal(type, item);
+                result.set(obj("id", id, "revision", revision + 1));
+                return;
+            }
             store.saveCatalogItem(type, item, true);
             store.database().update("""
                     INSERT INTO prevencion_edicion(tipo,id,revision,editor) VALUES(?,?,?,?)
@@ -88,7 +112,7 @@ class PreventionAdminController {
         if (!TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sección desconocida.");
         }
-        if (!"postgres".equals(store.mode())) {
+        if (local == null && !"postgres".equals(store.mode())) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Inicia Cari-Dad con PostgreSQL para editar Prevención.");
         }
         return email;

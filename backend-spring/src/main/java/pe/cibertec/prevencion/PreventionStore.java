@@ -18,7 +18,7 @@ public class PreventionStore implements ApplicationRunner {
     final JdbcTemplate jdbc;
     final String mode;
     final boolean seed;
-    final Map<String,Object> snapshot=parse(resource("pilot/catalogo.json"));
+    volatile Map<String,Object> snapshot=parse(resource("pilot/catalogo.json"));
     private final Map<String, Object> demoNotices = parse(resource("pilot/avisos-demo.json"));
     final List<Map<String,Object>> territories=readTerritories();
     @SuppressWarnings("unchecked") private static List<Map<String,Object>> readTerritories(){return MAPPER.readValue(resource("pilot/territorios.json"),List.class);}
@@ -49,6 +49,18 @@ public class PreventionStore implements ApplicationRunner {
             }
         });
     }
+    // El catálogo incluido en el JAR queda intacto. Cada lectura ve una versión completa.
+    void publishLocal(String type, Map<String,Object> item) {
+        var next = new LinkedHashMap<>(snapshot);
+        var entries = new ArrayList<>(rows(next.get(type)));
+        int index = 0;
+        while (index < entries.size() && !Objects.equals(entries.get(index).get("id"), item.get("id"))) index++;
+        if (index == entries.size()) entries.add(item);
+        else entries.set(index, item);
+        next.put(type, entries);
+        snapshot = next;
+    }
+
     void lockCatalog() {
         jdbc.execute("SELECT pg_advisory_xact_lock(32881461)");
     }

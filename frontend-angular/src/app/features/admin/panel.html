@@ -105,9 +105,9 @@
     </header>
     @if(summary()){
     <div class="acciones-admin">
-      <a href="/admin/comunidad">Moderar Comunidad ↗</a>@if(!session()?.local){<a href="/gestion/prevencion"
+      <a href="/admin/comunidad">Moderar Comunidad ↗</a><a href="/gestion/prevencion"
         >Fichas de prevención ↗</a
-      >}<a href="/" target="_blank">Ver portada ↗</a>
+      ><a href="/" target="_blank">Ver portada ↗</a>
     </div>
     } @if(session()?.local){
     <p class="aviso-local">
