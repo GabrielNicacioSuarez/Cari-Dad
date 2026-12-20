@@ -496,3 +496,8 @@ main,
     display: none;
   }
 }
+
+.solare-quick-bar .solare-chip { max-width: 90%; white-space: normal; overflow-wrap: anywhere; }
+.solare-drawer .solare-messages { overflow-y: auto; }
+.solare-drawer .solare-form input { min-width: 0; }
+.solare-drawer .solare-bubble { overflow-wrap:anywhere; }

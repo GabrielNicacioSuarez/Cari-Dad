@@ -47,7 +47,7 @@ class GestionApi {
         var admin=access.admins.contains(actor);
         boolean report="Reportes".equals(item.section());
         var section=field(item.section(),30);
-        check(Set.of("Portada","Comunidad","Clima","Reportes","Donaciones","Prevención","Alertas","Noticias","Contactos","Chatbot").contains(section));
+        check(Set.of("Portada","Comunidad","Clima","Donaciones","Prevención","Alertas","Noticias","Contactos","Chatbot").contains(section));
         var status=field(item.status(),20); if(section.equals("Portada"))check(item.title().length()<=65&&item.detail().length()<=210);
         check((report?Set.of("Pendiente","En revisión","Aprobado","Rechazado"):Set.of("Borrador","Publicado","Archivado")).contains(status));
         if(!admin && (status.equals("Publicado")||status.equals("Aprobado")||status.equals("Rechazado")))
@@ -65,11 +65,4 @@ class GestionApi {
             report?"":url,status,item.revision());
         return obj("id",store.save(safe,actor,admin,false));
     }
-    @PostMapping("/api/v1/reports")
-    Map<String,Object> submit(@RequestBody Item it){
-        if(!access.enabled) throw new ResponseStatusException(SERVICE_UNAVAILABLE);
-        var report=new Item(null,"Reportes",field(it.title(),120),field(it.region(),100),field(it.detail(),1200),"","Pendiente",0);
-        return obj("id",store.save(report,"Formulario público",false,true));
-    }
 }
-

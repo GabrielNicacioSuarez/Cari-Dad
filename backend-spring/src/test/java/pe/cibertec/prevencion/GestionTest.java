@@ -20,37 +20,12 @@ import static org.hamcrest.Matchers.*;
 @SpringBootTest(properties={"app.data-mode=snapshot","app.seed=false","app.senamhi-sync=false",
 "GOOGLE_CLIENT_ID=test","GOOGLE_CLIENT_SECRET=ficticio","CARIDAD_ADMINS=admin@example.org"})
 class GestionTest {
-    private static com.sun.net.httpserver.HttpServer stub;
-    @org.springframework.test.context.DynamicPropertySource
-    static void incidents(org.springframework.test.context.DynamicPropertyRegistry props) throws Exception {
-        stub=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
-        stub.createContext("/api/v1/",x->{
-            boolean admin=x.getRequestURI().getPath().startsWith("/api/v1/admin/");
-            String key=x.getRequestHeaders().getFirst("X-Admin-Key");
-            byte[] body=x.getRequestBody().readAllBytes();
-            boolean allowed=admin?"solo-pruebas".equals(key):key==null;
-            String json=Json.encode(Json.obj("route",x.getRequestURI().getPath(),"size",body.length,"method",x.getRequestMethod()));
-            byte[] bytes=json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            x.getResponseHeaders().add("Content-Type","application/json");
-            x.sendResponseHeaders(allowed?200:403,bytes.length);
-            try(var out=x.getResponseBody()){out.write(bytes);}
-        });
-        stub.start();
-        props.add("INCIDENCIAS_PORT",()->stub.getAddress().getPort());
-        props.add("INCIDENCIAS_KEY",()->"solo-pruebas");
-    }
-    @AfterAll static void stopStub(){if(stub!=null)stub.stop(0);}
-    @Test void integrationBridge()throws Exception{
+    @Test void retiredIncidentRoutes()throws Exception{
         var admin=google("admin@example.org",true);
-        String panel="/api/gestion/incidencias/reports";
-        web.perform(get(panel)).andExpect(status().isUnauthorized());
-        web.perform(get(panel+"/map").with(admin)).andExpect(status().isOk()).andExpect(content().string(containsString("/api/v1/admin/reports/map")));
-        web.perform(get("/api/incidencias/public/reports/PRUEBA234567")).andExpect(status().isOk());
-        web.perform(post("/api/incidencias/reports").contentType("application/json").content("{}")).andExpect(status().isForbidden());
-        web.perform(post("/api/incidencias/reports").with(csrf()).contentType("application/json").content("{}")).andExpect(status().isOk());
-        String id=java.util.UUID.randomUUID().toString();
-        web.perform(multipart("/api/incidencias/reports/"+id+"/evidence").file(new org.springframework.mock.web.MockMultipartFile("file","prueba.png","image/png",new byte[]{1,2})).with(csrf())).andExpect(status().isOk());
-        web.perform(patch(panel+"/"+id+"/review").with(csrf()).with(admin).contentType("application/json").content("{}")).andExpect(status().isOk()).andExpect(content().string(containsString("PATCH")));
+        web.perform(get("/api/gestion/incidencias/reports")).andExpect(status().isUnauthorized());
+        web.perform(get("/api/gestion/incidencias/reports").with(admin)).andExpect(status().isGone());
+        web.perform(get("/api/incidencias/public/reports/PRUEBA234567")).andExpect(status().isGone());
+        web.perform(post("/api/incidencias/reports").with(csrf()).contentType("application/json").content("{}")).andExpect(status().isGone());
     }
 
     @TestConfiguration static class TestData{
@@ -92,10 +67,10 @@ class GestionTest {
         String save="/api/gestion/guardar";
         web.perform(post(save).with(editor).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isForbidden());
         web.perform(post(save).with(admin).with(csrf()).contentType("application/json").content(Json.encode(item))).andExpect(status().isOk());
-        web.perform(post("/api/v1/reports").with(csrf()).contentType("application/json").content(Json.encode(item).replace("Ejemplo","Reservado"))).andExpect(status().isOk());
+        web.perform(post("/api/v1/reports").with(csrf()).contentType("application/json").content(Json.encode(item).replace("Ejemplo","Reservado"))).andExpect(status().isGone());
         web.perform(get("/api/publicaciones")).andExpect(content().string(containsString("Ejemplo"))).andExpect(content().string(not(containsString("Reservado"))));
         web.perform(get("/api/gestion/incidencias/reports").with(editor)).andExpect(status().isForbidden());
-        web.perform(get("/api/gestion/panel").with(admin)).andExpect(status().isOk()).andExpect(content().string(containsString("Reservado")));
+        web.perform(get("/api/gestion/panel").with(admin)).andExpect(status().isOk()).andExpect(content().string(not(containsString("Reservado"))));
         web.perform(get("/api/gestion/incidencias/reports").with(editor)).andExpect(status().isForbidden());
         web.perform(get("/api/gestion/panel").with(editor)).andExpect(status().isForbidden());
     }

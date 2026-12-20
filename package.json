@@ -1,6 +1,6 @@
 {
   "name":"cari-dad",
-  "version":"4.0.0",
+  "version":"6.3.0",
   "private":true,
   "description":"Cari-Dad: Angular y Spring Boot",
   "scripts":{

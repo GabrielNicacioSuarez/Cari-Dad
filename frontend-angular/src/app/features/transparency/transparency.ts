@@ -80,11 +80,7 @@ import { stories, CARITAS_URL } from "../../content/editorial";
           ofensas. Si la IA no responde, se usan reglas automáticas. Un
           reporte dudoso queda a la espera de revisión de una persona.
         </li>
-        <li>
-          <strong>Reportes de incidencias.</strong> Qwen3 y bge-m3 (Ollama)
-          clasifican el caso y buscan reportes parecidos. Una persona revisa
-          antes de publicar o actuar.
-        </li>
+
         <li>
           <strong>Asistente Solare.</strong> Responde preguntas y guía la
           navegación mediante un flujo en n8n. No lo uses para emergencias ni
@@ -130,4 +126,3 @@ export class Transparency {
   sources = stories;
   caritas = CARITAS_URL;
 }
-

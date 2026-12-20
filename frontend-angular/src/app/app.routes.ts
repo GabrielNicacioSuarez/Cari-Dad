@@ -8,7 +8,6 @@ async function adminOnly() {
   } catch {}
   return router.parseUrl("/admin");
 }
-import { resolveConnection } from "./incidencias/core/connection";
 import { Routes } from "@angular/router";
 // Entradas independientes para que cada integrante conserve su módulo.
 export const routes: Routes = [
@@ -94,12 +93,6 @@ export const routes: Routes = [
     title: "Ayuda en regiones · Cari-Dad",
   },
   {
-    path: "reportes/basico",
-    loadComponent: () =>
-      import("./features/reports/reports").then((m) => m.Reports),
-    title: "Reportes · Cari-Dad",
-  },
-  {
     path: "asistente",
     loadComponent: () =>
       import("./features/assistant/assistant").then((m) => m.Assistant),
@@ -159,42 +152,11 @@ export const routes: Routes = [
     redirectTo: "comunidad",
     pathMatch: "full",
   },
-  {
-    path: "incidencia",
-    title: "Reportar incidencia · Cari-Dad",
-    canActivate: [() => resolveConnection(false)],
-    loadComponent: () =>
-      import("./incidencias/features/citizen-report/report-page").then(
-        (m) => m.ReportPage,
-      ),
-  },
-  {
-    path: "seguimiento",
-    title: "Seguir reporte · Cari-Dad",
-    canActivate: [() => resolveConnection(false)],
-    loadComponent: () =>
-      import("./incidencias/features/tracking/tracking-page").then(
-        (m) => m.TrackingPage,
-      ),
-  },
-  {
-    path: "seguimiento/:code",
-    title: "Seguir reporte · Cari-Dad",
-    canActivate: [() => resolveConnection(false)],
-    loadComponent: () =>
-      import("./incidencias/features/tracking/tracking-page").then(
-        (m) => m.TrackingPage,
-      ),
-  },
-  {
-    path: "gestion/incidencias",
-    title: "Revisar incidencias · Cari-Dad",
-    canActivate: [adminOnly, () => resolveConnection(true)],
-    loadComponent: () =>
-      import("./incidencias/features/admin/admin-page").then(
-        (m) => m.AdminPage,
-      ),
-  },
-  { path: "panel", redirectTo: "gestion/incidencias", pathMatch: "full" },
+  { path: "reportes/basico", redirectTo: "comunidad", pathMatch: "full" },
+  { path: "incidencia", redirectTo: "comunidad", pathMatch: "full" },
+  { path: "seguimiento", redirectTo: "comunidad", pathMatch: "full" },
+  { path: "seguimiento/:code", redirectTo: "comunidad", pathMatch: "full" },
+  { path: "gestion/incidencias", redirectTo: "admin", pathMatch: "full" },
+  { path: "panel", redirectTo: "admin", pathMatch: "full" },
   { path: "**", redirectTo: "" },
 ];

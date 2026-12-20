@@ -1,3 +1,5 @@
+> Documento histórico. Las instrucciones vigentes están en [la guía de la v6.3](PANEL-V6.md). Se retiraron el registro privado y la consulta por código.
+
 # Cari-Dad v4 · Reportes ciudadanos
 
 ## Ensayo de cinco minutos

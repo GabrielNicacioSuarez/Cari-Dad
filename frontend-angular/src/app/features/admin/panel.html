@@ -67,7 +67,7 @@
     >
       @for(m of menu;track m.name){
       <option [value]="m.name">
-        {{m.name==="Reportes"?"Casos básicos":m.name}}
+        {{m.name}}
       </option>
       }
     </select>
@@ -79,8 +79,7 @@
         (click)="go(m.name)"
         [disabled]="busy()"
       >
-        <app-icon [name]="m.icon" />{{m.name==='Reportes'?'Casos
-        básicos':m.name}}@if(i===1&&pending()){<span>{{pending()}}</span>}
+        <app-icon [name]="m.icon" />{{m.name}}
       </button>
       }}
     </nav>
@@ -106,9 +105,7 @@
     </header>
     @if(summary()){
     <div class="acciones-admin">
-      <a href="/admin/comunidad">Moderar Comunidad ↗</a>@if(session()?.local ||
-      hasMap()){<a href="/gestion/incidencias">Incidencias privadas ↗</a
-      >}@if(!session()?.local){<a href="/gestion/prevencion"
+      <a href="/admin/comunidad">Moderar Comunidad ↗</a>@if(!session()?.local){<a href="/gestion/prevencion"
         >Fichas de prevención ↗</a
       >}<a href="/" target="_blank">Ver portada ↗</a>
     </div>
@@ -120,22 +117,16 @@
     <p class="notice" role="status">{{msg()}}</p>
     } @if(summary()){
     <div class="metrics">
-      @for(k of ['Comunidad','Pendientes','Publicaciones','Borradores'];track
-      k;let i=$index){
-      <button
-        (click)="i===0?moderate():go('Reportes','Pendiente')"
-        [disabled]="i>1"
-      >
-        <app-icon [name]="['pin','bell','copy','bag'][i]" /><span>{{k}}</span
-        ><strong
-          >{{[communityCount()??'—',pending(),published(),drafts()][i]}}</strong
-        >
-        <small
-          >{{['Últimos 300 casos','Formulario básico','Fichas visibles','En
-          preparación'][i]}}</small
-        ></button
-      >}
+      <button (click)="moderate()"><app-icon name="pin"/><span>Comunidad</span><strong>{{communityCount()??'—'}}</strong><small>Últimos 300 aportes</small></button>
+      <button disabled><app-icon name="copy"/><span>Publicaciones</span><strong>{{published()}}</strong><small>Fichas visibles</small></button>
+      <button disabled><app-icon name="bag"/><span>Borradores</span><strong>{{drafts()}}</strong><small>Notas en preparación</small></button>
     </div>
+    <section class="box">
+      <div class="row"><h2>Actividad reciente</h2><button (click)="go('Historial')">Ver historial →</button></div>
+      @for(h of state().history.slice(0,5);track $index){
+        <div class="line"><div>{{h.event}}<small>{{h.actor}}</small></div>{{h.updated|date:'dd/MM/yyyy HH:mm'}}</div>
+      }@empty{<p>Aún no hay cambios registrados.</p>}
+    </section>
     } @if(custom()){<cd-studio
       [section]="section()"
       [post]="write"
@@ -156,15 +147,10 @@
     </section>
     } @if(hasNotes()){<button (click)="legacy.set(!legacy())">
       Notas anteriores · {{legacy()?"Cerrar":"Ver"}}</button
-    >}} @if(!custom()||legacy()){@if(draft();as x){
+    >}} @if(!summary()&&(!custom()||legacy())){@if(draft();as x){
     <form class="box form" #entry="ngForm" (ngSubmit)="entry.valid&&change(x)">
       <h2>{{x.id?'Revisar registro':'Crear contenido'}}</h2>
-      @if(section()==='Reportes'){
-      <p>
-        Uso interno. Aprobar el reporte no publica su contenido. Si corresponde,
-        crea una noticia con información contrastada y sin datos personales.
-      </p>
-      }
+
       <label
         >Título<input
           name="title"
@@ -172,18 +158,16 @@
           minlength="2"
           [attr.maxlength]="section()==='Portada'?65:120"
           [(ngModel)]="x.title"
-          [readonly]="section()==='Reportes'"
+
       /></label>
-      @if(section()==='Reportes'){
-      <p>{{x.region}} · {{x.id}}</p>
-      }@else{
+
       <label
         >Departamento<select name="region" [(ngModel)]="x.region">
           @for(r of regions;track r){
           <option>{{r}}</option>
           }
         </select></label
-      >}
+      >
       <label
         >Descripción<textarea
           name="detail"
@@ -191,7 +175,7 @@
           [attr.maxlength]="section()==='Portada'?210:1200"
           required
           [(ngModel)]="x.detail"
-          [readonly]="section()==='Reportes'"
+
         ></textarea>
       </label>
       @if(section()==='Portada'){
@@ -199,7 +183,7 @@
         La última portada publicada define el título y la descripción de Inicio.
         Al ocultarla se recupera la anterior.
       </p>
-      }@else if(section()!=='Reportes'){
+      }@else{
       <label
         >Fuente oficial (obligatoria al publicar)<input
           name="source"
@@ -219,7 +203,7 @@
       <label
         >Estado<select name="status" [(ngModel)]="x.status">
           @for(st of statusList();track
-          st){@if(session()?.admin||!['Publicado','Aprobado','Rechazado'].includes(st)){
+          st){@if(session()?.admin||!['Publicado'].includes(st)){
           <option>{{st==="Archivado"?"Oculto":st}}</option>
           }}
         </select></label
@@ -246,20 +230,14 @@
       }
     </section>
     }@else{
-    <div [class.columns]="summary()">
+    <div>
       <section class="box">
-        <div class="row">
-          <h2>
-            {{summary()?'Reportes básicos':section()==='Reportes'?'Bandeja de
-            revisión':'Contenido del equipo'}}
-          </h2>
-          @if(summary()){<button (click)="go('Reportes')">Ver todos →</button
-          >}@else if(section()!=='Reportes'){<button
+        <div class="row"><h2>Contenido del equipo</h2><button
             class="primary"
             (click)="edit()"
           >
             ＋ Crear contenido</button
-          >}
+          >
         </div>
         @if(!summary()){
         <div class="row filters">
@@ -305,9 +283,9 @@
                   >
                 </td>
                 <td>
-                  @if(!session()?.admin&&['Publicado','Aprobado','Rechazado'].includes(x.status)){Solo
+                  @if(!session()?.admin&&['Publicado'].includes(x.status)){Solo
                   lectura}@else{<button (click)="edit(x)">
-                    {{x.section==='Reportes'?'Revisar':'Editar'}} →</button
+                    Editar →</button
                   >@if(x.status==='Publicado'||x.status==='Archivado'){<button
                     [disabled]="busy()"
                     (click)="toggleVisibility(x)"
@@ -324,22 +302,6 @@
         <p>Sin registros para esta selección.</p>
         }
       </section>
-      @if(summary()){
-      <section class="box">
-        <h2>Casos básicos por región</h2>
-        <p>Hasta cinco zonas con más registros</p>
-        @for(g of grouped();track g[0]){
-        <div class="bars">
-          <div class="row">{{g[0]}}<strong>{{g[1]}}</strong></div>
-          <div class="track">
-            <div [style.width.%]="100*g[1]/grouped()[0][1]"></div>
-          </div>
-        </div>
-        }@empty{
-        <p>Sin reportes.</p>
-        }
-      </section>
-      }
     </div>
     } }
   </div>

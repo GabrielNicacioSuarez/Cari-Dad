@@ -25,13 +25,11 @@ const LARGE_TEXT_KEY = "caridad.solare.largeText";
 
 const KNOWN_ROUTES: Record<string, string> = {
   "/": "Ir al Inicio",
+  "/prevencion": "Ver prevención",
   "/alertas": "Ver Alertas por Distrito",
   "/contactos": "Ir a Contactos de Emergencia",
   "/donaciones": "Ir a Donaciones y Yape",
   "/comunidad": "Ir a Comunidad (Reportes en el mapa)",
-  "/incidencia": "Reportar Incidencia con Mapa",
-  "/seguimiento": "Consultar Seguimiento de Reporte",
-  "/reportes/basico": "Formulario Básico de Reporte",
   "/prevencion/preparacion": "Ver Plan Familiar",
   "/prevencion/avisos": "Ver Avisos Oficiales",
   "/prevencion/mapas": "Ver Mapas de Inundación",
@@ -64,7 +62,8 @@ export class SolareService {
       text: "¡Hola! Soy Solare, tu asistente en Cari-Dad. Estoy aquí para ayudarte paso a paso, aunque sea tu primera vez usando esta página.\n\nPuedes escribirme, tocar el micrófono para hablarme o elegir una de las opciones de abajo.",
       actions: [
         { path: "/contactos", label: "Ver teléfonos de emergencia" },
-        { path: "/comunidad", label: "Ver reportes en el mapa (Comunidad)" },
+        { path: "/comunidad", label: "Ver avisos de Comunidad" },
+        { path: "/alertas", label: "Alertas por distrito" },
       ],
       timestamp: new Date(),
     },
@@ -129,8 +128,14 @@ export class SolareService {
     ]);
   }
 
+  private publicPath(value: string): string | null {
+    const path = "/" + value.trim().replace(/^\//, "").replace(/\/$/, "");
+    return Object.hasOwn(KNOWN_ROUTES, path) ? path : null;
+  }
+
   navigateTo(path: string, closeDrawerOnMobile = false): void {
-    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    const cleanPath = this.publicPath(path);
+    if (!cleanPath) return;
     void this.router.navigateByUrl(cleanPath).then(() => {
       const main = document.getElementById("main");
       main?.focus({ preventScroll: true });
@@ -145,7 +150,13 @@ export class SolareService {
       }
     }, 3500);
 
-    if (closeDrawerOnMobile && window.innerWidth < 680) {
+    if (
+      this.isOpen() &&
+      closeDrawerOnMobile &&
+      window.matchMedia(
+        "(max-width: 640px), (max-width: 960px) and (max-height: 520px)",
+      ).matches
+    ) {
       this.isOpen.set(false);
     }
   }
@@ -196,14 +207,17 @@ export class SolareService {
       this.messages.update((list) => [...list, botMsg]);
 
       if (parsed.autoNavPath) {
-        this.navigateTo(parsed.autoNavPath, false);
+        this.navigateTo(parsed.autoNavPath, true);
       }
 
       if (this.autoVoice()) {
         this.speakMessage(botMsg);
       }
     } catch (err) {
-      console.error("[Solare] Error al conectar con n8n:", err);
+      console.warn(
+        "[Solare] Conexión no disponible.",
+        err instanceof Error ? err.name : "Error",
+      );
       const fallback = this.buildOfflineFallback(text);
       const botMsg: SolareMessage = {
         id: "b-" + Date.now(),
@@ -216,7 +230,7 @@ export class SolareService {
       this.messages.update((list) => [...list, botMsg]);
 
       if (fallback.autoNavPath) {
-        this.navigateTo(fallback.autoNavPath, false);
+        this.navigateTo(fallback.autoNavPath, true);
       }
 
       if (this.autoVoice()) {
@@ -366,12 +380,18 @@ export class SolareService {
     const actions: SolareNavAction[] = [];
     let autoNavPath: string | null = null;
 
+    let retired = false;
+    const destination = (value: string) => {
+      if (
+        /^\/?(?:incidencia|seguimiento|reportes)(?:[/?#]|$)/.test(value.trim())
+      )
+        retired = true;
+      return this.publicPath(value);
+    };
     const autoRegex = /\[\[AUTO_NAV:([^\]]+)\]\]/g;
     let cleanText = raw.replace(autoRegex, (_, path: string) => {
-      const trimmed = path.trim();
-      if (trimmed.startsWith("/")) {
-        autoNavPath = trimmed;
-      }
+      const target = destination(path);
+      if (target) autoNavPath = target;
       return "";
     });
 
@@ -379,9 +399,8 @@ export class SolareService {
     cleanText = cleanText.replace(
       navRegex,
       (_, rawPath: string, rawLabel?: string) => {
-        const path = rawPath.trim().startsWith("/")
-          ? rawPath.trim()
-          : `/${rawPath.trim()}`;
+        const path = destination(rawPath);
+        if (!path || actions.length >= 3) return "";
         const label = rawLabel?.trim() || KNOWN_ROUTES[path] || "Abrir sección";
         if (!actions.some((a) => a.path === path)) {
           actions.push({ path, label });
@@ -392,6 +411,21 @@ export class SolareService {
 
     cleanText = cleanText.replace(/\n{3,}/g, "\n\n").trim();
 
+    if (
+      retired ||
+      /\/(incidencia|seguimiento|reportes)(?:[/?#\s.]|$)/.test(cleanText)
+    ) {
+      return {
+        cleanText:
+          "La consulta por código y el registro privado ya no están disponibles. En Comunidad puedes consultar y compartir avisos vecinales públicos.",
+        actions: [{ path: "/comunidad", label: "Ver Comunidad" }],
+        autoNavPath: null,
+      };
+    }
+    if (!cleanText)
+      cleanText = actions.length
+        ? "Elige una sección para continuar."
+        : "¿Qué sección deseas consultar?";
     return { cleanText, actions, autoNavPath };
   }
 
@@ -432,6 +466,15 @@ export class SolareService {
       };
     }
 
+    if (q.includes("alerta") || q.includes("evacua")) {
+      const path = q.includes("evacua") ? "/prevencion/evacuacion" : "/alertas";
+      return {
+        cleanText:
+          "No pude consultar datos en vivo. Abre la sección para revisar la información disponible.",
+        actions: [{ path, label: KNOWN_ROUTES[path] }],
+        autoNavPath: wantsAutoNav ? path : null,
+      };
+    }
     if (
       q.includes("donar") ||
       q.includes("donación") ||
@@ -451,6 +494,7 @@ export class SolareService {
     }
 
     if (
+      q.includes("incidencia") ||
       q.includes("comunidad") ||
       q.includes("report") ||
       q.includes("inund") ||

@@ -16,6 +16,7 @@ interface QuickOption {
 
 @Component({
   selector: "app-solare-widget",
+  host: { "(window:resize)": "onResize()" },
   imports: [FormsModule],
   template: `
     @if (solare.navigationNotice(); as notice) {
@@ -101,19 +102,36 @@ interface QuickOption {
         </div>
 
         <div class="solare-quick-bar" aria-label="Opciones rápidas">
-          @for (opt of quickOptions; track opt.label) {
+          @for (q of solare.cat.list("faq"); track q.id) {
             <button
               type="button"
               class="solare-chip"
-              (click)="sendQuick(opt.prompt)"
+              (click)="sendQuick(q.question)"
               [disabled]="solare.loading()"
             >
-              {{ opt.label }}
+              {{ q.question }}
             </button>
+          }
+          @if (solare.cat.one("chat")?.mode !== "Solo preguntas frecuentes") {
+            @for (opt of quickOptions; track opt.label) {
+              <button
+                type="button"
+                class="solare-chip"
+                (click)="sendQuick(opt.prompt)"
+                [disabled]="solare.loading()"
+              >
+                {{ opt.label }}
+              </button>
+            }
           }
         </div>
 
-        <div class="solare-messages" #scrollBox aria-live="polite">
+        <div
+          class="solare-messages"
+          #scrollBox
+          (scroll)="trackPosition(scrollBox)"
+          aria-live="polite"
+        >
           @for (msg of solare.messages(); track msg.id) {
             <article
               class="solare-msg"
@@ -176,7 +194,7 @@ interface QuickOption {
             name="solareInput"
             [(ngModel)]="draft"
             [disabled]="solare.loading()"
-            placeholder="Escribe aquí o toca el micrófono…"
+            placeholder="Tu consulta…"
             autocomplete="off"
           />
           <button
@@ -229,11 +247,28 @@ export class SolareWidget {
 
   readonly quickOptions: QuickOption[] = [
     { label: "🚨 Emergencia", prompt: "Tengo una emergencia, ¿a quién llamo?" },
-    { label: "💜 Donar / Yape", prompt: "¿Cómo puedo donar por Yape de forma segura?" },
-    { label: "🗺️ Reportes en mapa", prompt: "Quiero ver o avisar un problema en el mapa de Comunidad" },
-    { label: "🎒 Mochila", prompt: "¿Qué debe llevar la mochila de emergencia?" },
-    { label: "🌧️ Lluvias y dengue", prompt: "¿Cómo prevenir el dengue y actuar ante lluvias?" },
-    { label: "🧭 Ayuda para navegar", prompt: "Soy nuevo y no sé usar esta página, guíame" },
+    { label: "Alertas", prompt: "Quiero ver alertas por distrito" },
+    { label: "Evacuación", prompt: "Quiero consultar el mapa de evacuación" },
+    {
+      label: "💜 Donar / Yape",
+      prompt: "¿Cómo puedo donar por Yape de forma segura?",
+    },
+    {
+      label: "🗺️ Reportes en mapa",
+      prompt: "Quiero ver o avisar un problema en el mapa de Comunidad",
+    },
+    {
+      label: "🎒 Mochila",
+      prompt: "¿Qué debe llevar la mochila de emergencia?",
+    },
+    {
+      label: "🌧️ Lluvias y dengue",
+      prompt: "¿Cómo prevenir el dengue y actuar ante lluvias?",
+    },
+    {
+      label: "🧭 Ayuda para navegar",
+      prompt: "Soy nuevo y no sé usar esta página, guíame",
+    },
   ];
 
   constructor() {
@@ -243,9 +278,22 @@ export class SolareWidget {
       this.solare.isOpen();
       setTimeout(() => {
         const el = this.scrollBox?.nativeElement;
-        if (el) el.scrollTop = el.scrollHeight;
+        if (el) {
+          this.followLatest = true;
+          el.scrollTop = el.scrollHeight;
+        }
       }, 40);
     });
+  }
+
+  onResize(): void {
+    const box = this.scrollBox?.nativeElement;
+    if (box && this.followLatest) box.scrollTop = box.scrollHeight;
+  }
+  followLatest = true;
+  trackPosition(box: HTMLElement): void {
+    this.followLatest =
+      box.scrollHeight - box.scrollTop - box.clientHeight < 24;
   }
 
   submit(): void {

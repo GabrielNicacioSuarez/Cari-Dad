@@ -1,3 +1,5 @@
+> Documento histórico. Las instrucciones vigentes están en [la guía de la v6.3](PANEL-V6.md). Se retiraron el registro privado y la consulta por código.
+
 # Cari-Dad v4
 Consulta [INCIDENCIAS.md](INCIDENCIAS.md) para la integración de reportes con mapa y las verificaciones de la v4. Las notas siguientes corresponden a la versión anterior y a su formulario básico.
 

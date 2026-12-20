@@ -38,7 +38,8 @@ import { SolareWidget } from "./shared/solare-widget";
 export class App {
   cat = inject(Catalog);
   router = inject(Router);
-  currentUrl = signal(this.router.url);
+  // Selecciona la vista correcta antes de que Angular active la primera ruta.
+  currentUrl = signal(location.pathname + location.search + location.hash);
   menuOpen = signal(false);
   isPrevention = computed(() => this.currentUrl().startsWith("/prevencion"));
   isCitizenAlerts = computed(

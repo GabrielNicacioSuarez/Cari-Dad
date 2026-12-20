@@ -35,7 +35,6 @@ interface Session {
 const blank: Panel = { items: [], editors: [], admins: [], history: [] };
 const sections = [
   "Resumen",
-  "Reportes",
   "Donaciones",
   "Prevención",
   "Alertas",
@@ -49,7 +48,6 @@ const sections = [
 ];
 const icons = [
   "home",
-  "pin",
   "heart",
   "shield",
   "bell",
@@ -68,7 +66,7 @@ const icons = [
 })
 export class Admin implements OnDestroy {
   communityCount = signal<number | null>(null);
-  hasMap = signal(false);
+
   readonly dates = new Intl.DateTimeFormat("es-PE", {
     day: "numeric",
     month: "long",
@@ -80,7 +78,7 @@ export class Admin implements OnDestroy {
   cat = useCatalog(Catalog);
   legacy = signal(false);
   custom = computed(
-    () => !["Resumen", "Historial", "Reportes"].includes(this.section()),
+    () => !["Resumen", "Historial"].includes(this.section()),
   );
   section = signal("Resumen");
   search = signal("");
@@ -94,12 +92,6 @@ export class Admin implements OnDestroy {
   mail = "";
   draft = signal<Entry | null>(null);
   confirmRemoval = signal("");
-  reports = computed(() =>
-    this.state().items.filter((x) => x.section === "Reportes"),
-  );
-  pending = computed(
-    () => this.reports().filter((x) => x.status === "Pendiente").length,
-  );
   published = computed(
     () =>
       this.state().items.filter((x) => x.status === "Publicado").length +
@@ -116,20 +108,9 @@ export class Admin implements OnDestroy {
   drafts = computed(
     () => this.state().items.filter((x) => x.status === "Borrador").length,
   );
-  grouped = computed(() => {
-    const counts = new Map<string, number>();
-    for (const x of this.reports())
-      counts.set(x.region, (counts.get(x.region) || 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  });
   summary = computed(() => this.section() === "Resumen");
-  statusList = computed(() =>
-    this.section() === "Reportes"
-      ? ["Pendiente", "En revisión", "Aprobado", "Rechazado"]
-      : ["Borrador", "Publicado", "Archivado"],
-  );
+  statusList = computed(() => ["Borrador", "Publicado", "Archivado"]);
   visible = computed(() => {
-    if (this.summary()) return this.reports().slice(0, 5);
     const q = this.search().trim().toLowerCase();
     return this.state().items.filter(
       (x) =>
@@ -155,12 +136,6 @@ export class Admin implements OnDestroy {
         await this.refresh();
         if (new URLSearchParams(location.search).get("seccion") === "Alertas")
           this.go("Alertas");
-        if (s.admin) {
-          const cfg = await fetch("/api/incidencias/config").then((x) =>
-            x.json(),
-          );
-          this.hasMap.set(cfg.live);
-        }
       }
     } catch {
       this.session.set(null);
@@ -204,7 +179,6 @@ export class Admin implements OnDestroy {
     window.scrollTo(0, 0);
   }
   edit(x?: Entry) {
-    if (x && this.summary()) this.go("Reportes");
     this.msg.set("");
     this.draft.set(
       x
