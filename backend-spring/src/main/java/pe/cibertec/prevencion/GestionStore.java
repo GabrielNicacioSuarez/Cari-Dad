@@ -36,10 +36,10 @@ class GestionStore {
     }
     List<String> editors(){return db.queryForList("SELECT email FROM cd_editors ORDER BY email",String.class);}
     List<Map<String,Object>> history(){
-        return db.queryForList("SELECT actor,event,updated FROM cd_history ORDER BY updated DESC LIMIT 100");
+        return db.queryForList("SELECT actor,event,updated FROM cd_history WHERE event NOT LIKE 'Reportes · %' ORDER BY updated DESC LIMIT 100");
     }
     List<Map<String,Object>> items(){
-        return db.queryForList("SELECT * FROM cd_items ORDER BY updated DESC");
+        return db.queryForList("SELECT * FROM cd_items WHERE section<>'Reportes' ORDER BY updated DESC");
     }
     List<Map<String,Object>> published(){
         return db.queryForList("SELECT section,title,region,detail,source,updated FROM cd_items WHERE status='Publicado' AND section<>'Reportes' ORDER BY updated DESC");

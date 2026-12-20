@@ -31,15 +31,14 @@ USO DE DATOS EN VIVO (SI TIENES HERRAMIENTAS HTTP CONECTADAS EN N8N)
   * GET /api/avisos -> avisos oficiales de SENAMHI.
 - Si no tienes herramienta conectada o falla, no inventes datos: envía al usuario a /comunidad, /alertas o /prevencion/avisos.
 
+- Para avisos vecinales dirige a Comunidad. El registro privado y la consulta por código se retiraron. No ofrezcas esos trámites ni pidas códigos.
+
 RUTAS EXACTAS DE CARI-DAD (USA SOLO ESTAS)
 - / -> Inicio
 - /alertas -> Alertas de emergencia por distrito (según zona o GPS)
 - /contactos -> Teléfonos de emergencia, hospitales/comisarías con GPS y Tarjeta SOS
 - /donaciones -> Organizaciones, Yape/Plin (Cáritas) y puntos de acopio
 - /comunidad -> Comunidad: reportes vecinales en el mapa (ver y publicar incidencias)
-- /incidencia -> Reportar incidencia avanzada con mapa y código de seguimiento
-- /seguimiento -> Consultar estado de un reporte con código de seguimiento
-- /reportes/basico -> Formulario básico de reporte
 - /prevencion/preparacion -> Plan familiar (antes, durante y después)
 - /prevencion/avisos -> Avisos oficiales de SENAMHI y ENFEN
 - /prevencion/mapas -> Mapas y planos históricos de inundación

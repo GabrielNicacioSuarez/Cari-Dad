@@ -1,4 +1,6 @@
-# Cari-Dad
+# Cari-Dad v6.3
+
+[Guía del panel](docs/PANEL-V6.md) · [Cambios de esta versión](docs/ACTUALIZACION-6.3.md)
 
 Cari-Dad es una aplicación web de prevención y respuesta comunitaria ante el fenómeno El Niño en el Perú, desarrollada para el Desafío Legión de Cibertec Trujillo. Reúne orientación familiar, avisos oficiales, alertas de emergencia por distrito, información de salud, contactos y reportes ciudadanos. La cobertura se indica en cada módulo según su fuente y nivel de detalle territorial.
 
@@ -22,8 +24,7 @@ powershell -ExecutionPolicy Bypass -File .\INICIAR-CARIDAD.ps1
 El script instala las dependencias de Angular cuando corresponde, compila la interfaz, la empaqueta con Spring Boot y levanta ambos en el mismo puerto. Cuando aparezca `Tomcat started`, abre [Cari-Dad](http://localhost:3000/). Este modo usa el catálogo incluido en el repositorio y funciona sin PostgreSQL ni credenciales de Google.
 
 - [Alertas de demostración](http://localhost:3000/alertas?demo=1) muestra tres casos ficticios y permite probar los filtros por territorio, fenómeno, fase y nivel de riesgo.
-- [Gestión de demostración](http://localhost:3000/gestion?demo=1) muestra los flujos simulados disponibles en localhost con la autenticación real desactivada. Los datos de la simulación se conservan en el navegador.
-- [Reportes de demostración](http://localhost:3000/reportes) permite generar un código y consultarlo en [Seguimiento](http://localhost:3000/seguimiento) desde la misma pestaña. Las fotos se previsualizan.
+- [Panel local](http://localhost:3000/admin) con admin y 12345 en la demo local. La demo empaquetada usa 3021. Los datos de cada copia se guardan en su carpeta datos.
 
 Si el puerto 3000 está ocupado, agrega `-WebPort 3001` al comando y usa el puerto elegido en los enlaces. Pulsa **Ctrl+C** para detener el servidor web.
 
@@ -94,10 +95,10 @@ El script pide los datos de Google, los correos autorizados y la conexión a Pos
 | `/alertas` | Alertas publicadas por el equipo para un distrito y sector específicos. Incluye qué hacer, vigencia, prioridad por nivel de riesgo y selección manual o mediante ubicación. |
 | `/contactos` | Directorio de emergencia y salud con búsqueda, mapa y orden por cercanía. Incluye tarjeta SOS, con cuenta ciudadana opcional para guardar tarjetas. |
 | `/comunidad` y `/clima` | Reportes y conversación comunitaria, avisos por concentración de reportes y consulta meteorológica de Open-Meteo. |
-| `/reportes`, `/seguimiento` y `/reportes/basico` | Reporte con mapa y código de seguimiento. El formulario básico usa una bandeja independiente. |
+
 | `/donaciones` y `/actualidad` | Enlaces de ayuda y publicaciones regionales con fuentes. Las donaciones se gestionan en los canales de las organizaciones enlazadas. |
 | `/asistente` y `/transparencia` | Asistente Solare con voz y navegación guiada cuando su integración n8n está disponible. Transparencia documenta el uso de IA y las fuentes. |
-| `/gestion`, `/gestion/prevencion`, `/gestion/alertas-emergencia` y `/gestion/incidencias` | Panel de revisión, edición de fichas de Prevención, publicación y cierre de alertas distritales y revisión de incidencias, según el modo y los permisos. |
+| /admin, /admin/comunidad, /gestion/prevencion y /gestion/alertas-emergencia | Administración, moderación, fichas de prevención y alertas distritales. |
 
 El portal de **Avisos oficiales** consulta fuentes institucionales. **Alertas** muestra incidentes inminentes o en curso publicados desde Gestión. El servidor devuelve las alertas vigentes del ámbito seleccionado y la vista consulta el listado cada 30 segundos. La selección por GPS identifica el distrito en el navegador y usa su UBIGEO para consultar las alertas. Los ejemplos de `/alertas?demo=1` son ficticios y se generan en la interfaz.
 
@@ -110,12 +111,11 @@ El corte acumulado de **dengue** incluido para 2026 llega a la semana epidemiol�
 | `frontend-angular/` | Angular 22.3, TypeScript 6, Leaflet y la caché de la aplicación instalable. |
 | `backend-spring/` | Servicios REST en Spring Boot 4.2 y Java 25, autorización y tareas de sincronización. |
 | `database/` y `data/` | Esquemas SQL y catálogo inicial con fuentes, UBIGEO, cortes y geometrías. |
-| `servicio-incidencias/` | Servicio opcional de reportes avanzados con PostgreSQL, PostGIS y análisis local mediante Ollama. |
+
 | `docs/` y `tests/fixtures/` | Documentación técnica, evidencias y datos de prueba. |
 
 ### Persistencia
 
-- **Servicios separados.** Las incidencias avanzadas se guardan en su propia base PostGIS si el servicio está configurado. La base principal y la clave privada de enlace se configuran por separado.
 - **Navegador.** Los acuerdos del plan familiar, el progreso de la mochila y la zona guardada para Alertas se conservan en el almacenamiento del navegador. La caché de la PWA permite abrir guías y mochila tras una primera carga. Los mapas dependen de los recursos descargados. Las sesiones, las operaciones de Gestión y el listado de alertas activas requieren conexión.
 - **Cuentas.** El panel usa Google OAuth. Contactos usa registro e inicio de sesión por correo y contraseña, con hash BCrypt en la base. La sesión ciudadana se mantiene mediante una cookie HTTP-only.
 
@@ -138,8 +138,9 @@ Estas son las tablas de la aplicación en el esquema `public` de `prevencion`. L
 | `dengue_semanal` | Prevención → Salud → Mapa y tabla de dengue → Detalle distrital | Casos por distrito, corte, año y semana epidemiológica. Incluye el motivo cuando el valor está ausente. |
 | `prevencion_edicion` | Gestión → Prevención → Editor de fichas | Identificador, tipo, revisión, editor y fecha de las fichas editadas. El contenido se guarda en el catálogo y, según el tipo, en la tabla del apartado. |
 | `cd_emergency_alerts` | Alertas → Alertas distritales y Gestión → Alertas de emergencia | Distrito, sector, fenómeno, fase, riesgo, instrucciones de qué hacer, vencimiento, cierre y datos de edición de cada alerta. |
-| `cd_editors` | Gestión → Equipo | Correos autorizados para el rol de editor. |
-| `cd_items` | Gestión → Bandejas de contenidos y Reportes → Formulario básico | Ítems por sección, como noticias y donaciones, y envíos del formulario básico. Guarda título, región, descripción, fuente, estado y revisión. |
+| cd_editors | Tabla histórica | El acceso al panel depende de CARIDAD_ADMINS. |
+| cd_items | Notas del equipo | Título, detalle, fuente, estado y revisión. |
+| cd_catalog | Panel | Fichas personalizadas y configuración pública. |
 | `cd_history` | Gestión → Historial | Acción administrativa registrada, cuenta que la realizó y fecha. |
 | `cd_posts` | Comunidad → Publicaciones y mapa de reportes | Publicación, categoría, alias, ubicación aproximada, fecha, estado y señales de moderación. |
 | `cd_replies` | Comunidad → Respuestas a publicaciones | Texto, alias, fecha, estado y señales de moderación de cada respuesta, asociada a su publicación. |
@@ -148,19 +149,6 @@ Estas son las tablas de la aplicación en el esquema `public` de `prevencion`. L
 | `cd_sos_cards` | Contactos → Mis tarjetas SOS | Tarjetas SOS que la persona guarda vinculadas a su cuenta ciudadana. |
 
 [Esquema de Prevención y Alertas](database/001_initial.sql) · [Esquema de Gestión y Comunidad](database/002_gestion_comunidad.sql) · [Esquema de Ciudadanía y Contactos](database/003_ciudadanos_contactos.sql)
-
-### Tablas de la base del servicio de incidencias
-
-El flujo avanzado de `/reportes`, `/seguimiento` y `/gestion/incidencias` usa la base PostgreSQL con PostGIS del servicio opcional. El nombre predeterminado es `meteoro_ia`.
-
-| Tabla | Apartado | Qué guarda |
-| --- | --- | --- |
-| `incident_reports` | Reporte con mapa, Seguimiento y Gestión → Incidencias | Descripción, ubicación, código de seguimiento, categorías, prioridad, estado, mensaje público y datos de revisión. |
-| `incident_evidence` | Reporte con mapa → Fotos adjuntas | Identificador del reporte, nombre y tipo del archivo, fecha y referencia al archivo en almacenamiento. |
-| `incident_ai_analyses` | Gestión → Incidencias → Análisis asistido | Modelo, categoría y prioridad sugeridas, resumen, confianza y referencias a reportes relacionados. |
-| `incident_status_history` | Gestión → Incidencias → Historial de estados | Transiciones, notas, responsable y fecha de cada cambio de estado. |
-| `incident_report_embeddings` | Gestión → Incidencias → Búsqueda de reportes similares | Vectores semánticos de los reportes, modelo y número de dimensiones. |
-| `incident_ai_jobs` | Procesamiento de incidencias → Cola de análisis | Trabajo asociado a cada reporte, estado, intentos, fechas de ejecución y último error. |
 
 ### API principal
 
@@ -173,8 +161,6 @@ El flujo avanzado de `/reportes`, `/seguimiento` y `/gestion/incidencias` usa la
 | `/api/ciudadano` | Registro, sesión y tarjetas SOS de la cuenta. |
 
 ### Integraciones opcionales
-
-Para conectar el servicio de incidencias, prepara una segunda base con PostGIS y aplica su [esquema](servicio-incidencias/database/schema.sql) y la [migración de la cola de análisis](servicio-incidencias/database/migrations/004_persistent_ai_jobs.sql) al configurar la base por primera vez. Inicia `INICIAR-INCIDENCIAS.ps1` en una terminal y `INICIAR-GESTION.ps1 -ConIncidencias` en otra. Ambos procesos necesitan la misma `INCIDENCIAS_KEY`. El puerto predeterminado del servicio es 8080.
 
 Para Comunidad, `OLLAMA_URL` habilita el análisis local y `OLLAMA_MODEL` selecciona el modelo, con `qwen3:1.7b` por defecto. En ausencia de Ollama se aplican reglas automáticas. El asistente Solare usa un flujo n8n independiente.
 
@@ -194,7 +180,7 @@ Pop-Location
 Las pruebas Java que requieren PostgreSQL se habilitan con `M2_TEST_DB_URL`. Usa una base de pruebas separada, ya que estas pruebas crean tablas y modifican registros. Para configurar manualmente el backend, usa las variables de [.env.example](.env.example) como referencia.
 
 - [Administración, cuentas y permisos](docs/ADMINISTRACION.md)
-- [Servicio de incidencias, PostGIS y Ollama](docs/INCIDENCIAS.md)
+
 - [Fuentes y cobertura](docs/FUENTES.md)
 - [Integración de Solare con n8n](READMECHAT.md)
 - [Pruebas y evidencias](docs/PRUEBAS.md)
