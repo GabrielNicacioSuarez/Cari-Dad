@@ -3,7 +3,7 @@
     <h1 id="alerts-title">Avisos <span>oficiales.</span></h1>
     <p class="lead">Revisa los avisos meteorológicos de SENAMHI para todo el Perú o filtra por departamento y provincia.</p>
     <div class="hero-actions">
-      <a class="btn-primary" href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener noreferrer">
+      <a class="btn-primary" href="https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos" target="_blank" rel="noopener noreferrer">
         Ver todos los avisos en SENAMHI <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span>
       </a>
     </div>
@@ -16,20 +16,43 @@
 </section>
 
 <section id="avisos-de-tu-zona" aria-labelledby="alerts-location-title">
-  <h2 id="alerts-location-title">Vigentes y próximos</h2>
+  <h2 id="alerts-location-title">{{demoNotices() ? 'Avisos de la copia guardada' : 'Vigentes y próximos'}}</h2>
   <app-zone-picker [provinceOnly]="true"/>
-  <p class="map-caption">
-    Última consulta exitosa a SENAMHI:
-    {{data()['sync']?.lastSuccess ? date(data()['sync'].lastSuccess) + ' (hora Perú)' : 'Aún sin registro'}}
-  </p>
-  @if(!data().loading && (data().cached || data()['sync']?.state !== 'success')){
+  <details class="panel alert-level-guide">
+    <summary>¿Qué significan los niveles de SENAMHI?</summary>
+    <dl class="alert-level-list">
+      @for (level of levels; track level.color) {
+        <div>
+          <dt><span [class]="'level level-' + level.color.toLowerCase()">{{level.color}} · {{level.name}}</span></dt>
+          <dd>{{level.meaning}}</dd>
+        </div>
+      }
+    </dl>
+    <p class="map-caption">El nivel indica el peligro previsto. Las fechas del aviso indican cuándo se espera el fenómeno.</p>
+    <a href="https://www.senamhi.gob.pe/load/file/00701SENA-1752.pdf#page=13" target="_blank" rel="noopener noreferrer">
+      Guía oficial de niveles de peligro <app-icon name="external"/><span class="sr-only"> (abre una pestaña nueva)</span>
+    </a>
+  </details>
+  @if (demoNotices()) {
+    <p class="map-caption"><strong>Copia de demostración de SENAMHI</strong> · Consulta del {{date(data()['sync'].lastSuccess)}} (hora Perú).</p>
+    <p class="map-caption">La lista conserva los avisos de esa consulta y muestra su vigencia según las fechas oficiales.</p>
+  } @else {
+    <p class="map-caption">
+      Última consulta exitosa a SENAMHI:
+      {{data()['sync']?.lastSuccess ? date(data()['sync'].lastSuccess) + ' (hora Perú)' : 'Aún sin registro'}}
+    </p>
+  }
+  @if (!demoNotices() && !data().loading && (data().cached || data()['sync']?.state !== 'success')) {
     <app-notice [warn]="true">No se pudo confirmar el estado actual. Si hay avisos guardados, verás la última copia. Consulta el portal oficial para confirmar la vigencia.</app-notice>
   }
   <app-data-state [data]="data()"/>
-  @if(!data().loading && !data().error && !current().length && data()['sync']?.state === 'success' && !data().cached){
+  @if(!data().loading && !data().error && !current().length && demoNotices()){
+    <p class="panel" role="status">La copia guardada no contiene avisos para la zona seleccionada.</p>
+  } @else if(!data().loading && !data().error && !current().length && data()['sync']?.state === 'success' && !data().cached){
     <p class="panel" role="status">La última consulta no encontró avisos vigentes ni próximos en la zona seleccionada.</p>
   }
   @if(current().length){
+    <p class="map-caption">Las cifras corresponden a las zonas que SENAMHI nombra en el pronóstico.</p>
     <div class="alert-summary-grid">
       @for(announcement of current(); track announcement.id){
         <ng-container *ngTemplateOutlet="card; context: {$implicit: announcement}"/>
@@ -38,28 +61,37 @@
   }
 </section>
 
-<section aria-labelledby="enfen-title">
+<section class="enfen-followup" aria-labelledby="enfen-title">
   <h2 id="enfen-title">Seguimiento de El Niño Costero</h2>
-  <article class="panel">
-    @if(enfen().rows[0]; as notice) {
-      <h3>{{notice.title}}</h3>
-      <p class="map-caption">Comisión ENFEN · <time [attr.datetime]="notice['issued']">{{notice['issued'] | date:'d MMMM y':undefined:'es-PE'}}</time></p>
-      @if(notice['abstract']) {
-        <p>{{notice['abstract']}}</p>
-        <p class="map-caption">Resumen oficial del repositorio del IMARPE · <a [href]="notice['license']">CC BY 4.0</a></p>
-      }
-      @if(enfenUnverified()) {
-        <p role="status">Se muestra el último comunicado guardado. Consulta el portal del ENFEN para confirmar si hay uno más reciente.</p>
-      }
-      <p><a [href]="notice['url']" target="_blank" rel="noopener noreferrer">Leer comunicado oficial <app-icon name="external"/></a></p>
-    } @else if(enfen().loading) {
-      <p role="status">Consultando el comunicado del ENFEN…</p>
-    } @else {
-      <p role="status">El comunicado todavía no está disponible aquí. Puedes consultar la publicación más reciente en el portal del ENFEN.</p>
+  @if (enfen().rows.length) {
+    <p>Últimos comunicados oficiales de la Comisión ENFEN.</p>
+    @if (enfenDemo()) {
+      <p class="map-caption"><strong>Copia de demostración de ENFEN</strong> · Consulta del {{date(enfen()['lastSuccess'])}} (hora Perú).</p>
+    } @else if (enfenUnverified()) {
+      <p role="status">Se muestran los comunicados guardados. Consulta el portal del ENFEN para confirmar si hay publicaciones más recientes.</p>
     }
-    <p>Para saber cuándo y dónde se esperan lluvias intensas, revisa los avisos de SENAMHI para tu zona.</p>
-    <a href="https://enfen.imarpe.gob.pe/comunicados/" target="_blank" rel="noopener noreferrer">Consultar comunicados del ENFEN <app-icon name="external"/></a>
-  </article>
+    <div class="alert-summary-grid">
+      @for (notice of enfen().rows; track notice.id) {
+        <article class="panel">
+          <h3>{{notice.title}}</h3>
+          <p class="map-caption"><time [attr.datetime]="notice['issued']">{{notice['issued'] | date:'d MMMM y':undefined:'es-PE'}}</time></p>
+          @if (notice['abstract']) {
+            <details class="alert-scope">
+              <summary>Leer resumen</summary>
+              <p>{{notice['abstract']}}</p>
+              <p class="map-caption">Resumen oficial del IMARPE · <a [href]="notice['license']">CC BY 4.0</a></p>
+            </details>
+          }
+          <a [href]="notice['url']" target="_blank" rel="noopener noreferrer">Leer comunicado oficial <app-icon name="external"/></a>
+        </article>
+      }
+    </div>
+  } @else if (enfen().loading) {
+    <p role="status">Consultando los comunicados del ENFEN…</p>
+  } @else {
+    <p role="status">Los comunicados todavía no están disponibles aquí. Puedes consultarlos en el portal del ENFEN.</p>
+  }
+  <a href="https://enfen.imarpe.gob.pe/comunicados/" target="_blank" rel="noopener noreferrer">Consultar todos los comunicados del ENFEN <app-icon name="external"/></a>
 </section>
 
 <section aria-labelledby="alert-actions-title">
@@ -90,17 +122,79 @@
     <div class="badges">
       <span class="card-icon"><app-icon [name]="eventIcon(a)"/></span>
       <span class="label-pill">{{a['status']}}</span>
-      <span [class]="'level level-' + a['level'].toLowerCase()">{{a['level'] === 'Sin nivel' ? 'Sin nivel informado' : 'Nivel ' + a['level']}}</span>
+      <span [class]="'level level-' + a['level'].toLowerCase()">{{a['level'] === 'Sin nivel' ? 'Sin nivel informado' : 'Nivel ' + a['level']}}@if (levelName(a['level']); as intensity) { · {{intensity}}}</span>
     </div>
     <h3>{{a.title}}</h3>
+    @if (forecasts().get(a.id); as forecast) {
+      @if (forecast.highlights.length) {
+        <div class="alert-forecast-line">
+          @for (highlight of forecast.highlights; track highlight.place; let first = $first) {
+            <div>
+              @if (first || highlight.label !== forecast.highlights[0].label) { {{highlight.label}} · }
+              <strong>{{highlight.value}}</strong> en {{highlight.place}}
+              @if (first && forecast.featured; as day) {
+                <span class="alert-forecast-date"> · <time [attr.datetime]="day.date">{{day.date | date:'d MMM':undefined:'es-PE'}}</time></span>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if (forecast.days.length || a['forecastOverview']) {
+        <details class="alert-scope">
+          <summary>Ver pronóstico@if (forecast.additionalPlaces) { · {{forecast.additionalPlaces}} {{forecast.additionalPlaces === 1 ? 'zona más' : 'zonas más'}}}</summary>
+          @if (a['forecastOverview']) {
+            <p>{{a['forecastOverview']}}</p>
+          }
+          @if (forecast.days.length) {
+            <ul class="alert-forecast-days">
+              @for (day of forecast.days; track $index) {
+                <li>
+                  @if (day.label) {
+                    <strong><time [attr.datetime]="day.date || null">{{day.label}}</time></strong>
+                  }
+                  <p>{{day.description}}</p>
+                </li>
+              }
+            </ul>
+          }
+        </details>
+      }
+    }
     <p>{{scopeSummary(a)}}</p>
     <dl class="alert-period">
       <div><dt>Inicio</dt><dd>{{date(a['start'])}}</dd></div>
       <div><dt>Fin</dt><dd>{{date(a['end'])}}</dd></div>
     </dl>
     <details class="alert-scope">
-      <summary>Ver ámbito completo</summary>
-      <p>{{a['scope']}}</p>
+      <summary>Ver zonas incluidas</summary>
+      @if (a['coverage']?.length) {
+        <ul class="alert-scope-departments">
+          @for (department of a['coverage']; track department.code) {
+            <li>
+              <strong>Departamento · {{department.name | titlecase}}</strong>
+              @if (department.withoutProvince) {
+                <p>El aviso indica el departamento sin identificar provincias.</p>
+              } @else {
+                <ul class="alert-scope-provinces" aria-label="Provincias">
+                  @for (province of department.provinces; track province.code) {
+                    <li>
+                      {{province.name | titlecase}}
+                      @if (province.districts.length) {
+                        <small>Distritos · {{province.districts.join(', ') | titlecase}}</small>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+        <p class="map-caption">La cobertura corresponde a sectores de las zonas indicadas. Consulta el mapa oficial para ver el área exacta.</p>
+      } @else if (zone.zone().dep) {
+        <p>El aviso no incluye un desglose para la zona elegida. Consulta su ficha oficial.</p>
+      } @else {
+        <p>{{a['scope'] || 'Consulta la ficha oficial para conocer el ámbito.'}}</p>
+      }
     </details>
     <app-source [source]="a.source"/>
   </article>

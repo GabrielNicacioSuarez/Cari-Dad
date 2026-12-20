@@ -17,9 +17,9 @@ class EnfenSyncTest {
         var future = item("Comunicado Oficial ENFEN N° 02-2027", "2027-01-31", true);
         var date = LocalDate.parse("2027-01-06");
 
-        var before = EnfenSync.findLatest(feed(future, original, report), date);
+        var before = EnfenSync.findRecent(feed(future, original, report), date).getFirst();
         assertEquals("Resumen oficial", before.get("abstract"));
-        var after = EnfenSync.findLatest(feed(original, report, replacement, future), date);
+        var after = EnfenSync.findRecent(feed(original, report, replacement, future), date).getFirst();
         var entry = map(map(replacement.get("_embedded")).get("indexableObject"));
         assertEquals(entry.get("name"), after.get("title"));
         assertEquals("https://repositorio.imarpe.gob.pe/items/" + entry.get("uuid"), after.get("url"));
@@ -28,11 +28,22 @@ class EnfenSyncTest {
     }
 
     @Test
+    void returnsThreeNewestUniqueOfficialNoticesInDateOrder() {
+        var newest = item("Comunicado Oficial ENFEN N° 22-2026", "2026-12-14", true);
+        var second = item("Comunicado Oficial ENFEN N° 21-2026", "2026-11-30", true);
+        var third = item("Comunicado Oficial ENFEN N° 20-2026", "2026-11-16", true);
+        var older = item("Comunicado Oficial ENFEN N° 19-2026", "2026-11-02", true);
+        var results = EnfenSync.findRecent(feed(third, newest, older, newest, second), LocalDate.parse("2026-12-20"));
+        assertEquals(List.of("2026-12-14", "2026-11-30", "2026-11-16"),
+                results.stream().map(row -> text(row, "issued")).toList());
+    }
+
+    @Test
     void rejectsResponseWithoutAVerifiableOfficialNotice() {
         var report = item("Informe técnico ENFEN", "2026-12-12", true);
         var incomplete = item("Comunicado Oficial ENFEN N° 22-2026", "2026", true);
         assertThrows(IllegalArgumentException.class,
-                () -> EnfenSync.findLatest(feed(report, incomplete), LocalDate.parse("2026-12-17")));
+                () -> EnfenSync.findRecent(feed(report, incomplete), LocalDate.parse("2026-12-17")));
     }
 
     private static Map<String, Object> item(String title, String date, boolean reusable) {

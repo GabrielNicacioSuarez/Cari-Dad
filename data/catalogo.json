@@ -635,6 +635,7 @@
       "year": 2026,
       "week": 47,
       "date": "2026-11-28",
+      "periodStart": "2026-11-22",
       "classification": "Casos reportados (confirmados y probables)",
       "test": false,
       "scopes": [

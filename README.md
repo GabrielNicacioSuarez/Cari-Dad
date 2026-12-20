@@ -27,6 +27,14 @@ El script instala las dependencias de Angular cuando corresponde, compila la int
 
 Si el puerto 3000 está ocupado, agrega `-WebPort 3001` al comando y usa el puerto elegido en los enlaces. Pulsa **Ctrl+C** para detener el servidor web.
 
+La pantalla **Prevención → Avisos oficiales** incluye una copia de los avisos de SENAMHI y de los tres comunicados de ENFEN, con la fecha de cada consulta. La demo calcula la vigencia de los avisos a partir de las fechas de cada ficha.
+
+Para renovar esa copia, mantén abierta una instancia con PostgreSQL y espera a que ambas consultas oficiales terminen correctamente. Desde otra terminal en la raíz, ejecuta el siguiente comando con el puerto de esa instancia. Después reinicia la demo con el iniciador para empaquetar el archivo actualizado.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\EXPORTAR-AVISOS-DEMO.ps1 -Puerto 3022
+```
+
 ### Modo con PostgreSQL local
 
 Instala PostgreSQL 18 o 19 en la ruta estándar de Windows. Ejecuta este comando desde la raíz.

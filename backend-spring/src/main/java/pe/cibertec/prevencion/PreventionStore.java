@@ -19,6 +19,7 @@ public class PreventionStore implements ApplicationRunner {
     final String mode;
     final boolean seed;
     final Map<String,Object> snapshot=parse(resource("pilot/catalogo.json"));
+    private final Map<String, Object> demoNotices = parse(resource("pilot/avisos-demo.json"));
     final List<Map<String,Object>> territories=readTerritories();
     @SuppressWarnings("unchecked") private static List<Map<String,Object>> readTerritories(){return MAPPER.readValue(resource("pilot/territorios.json"),List.class);}
     public PreventionStore(ObjectProvider<JdbcTemplate> provider,@Value("${app.data-mode}") String mode,@Value("${app.seed}") boolean seed) {
@@ -97,6 +98,7 @@ public class PreventionStore implements ApplicationRunner {
     }
 
     public void transaction(Runnable action){if(jdbc==null){action.run();return;}new TransactionTemplate(new DataSourceTransactionManager(Objects.requireNonNull(jdbc.getDataSource()))).executeWithoutResult(s->action.run());}
+    List<Map<String, Object>> catalogTerritories() { return territories; }
     public List<Map<String,Object>> territories(){return jdbc==null?territories:jdbc.query("SELECT ubigeo,departamento,provincia,nombre FROM distrito ORDER BY ubigeo",(r,n)->obj("ubigeo",r.getString(1).strip(),"department",r.getString(2),"province",r.getString(3),"district",r.getString(4)));}
     public Map<String,Object> catalog(){if(jdbc==null)return snapshot;var result=new LinkedHashMap<String,Object>();jdbc.query("SELECT tipo,datos FROM contenido ORDER BY id",r->{String type=r.getString(1);@SuppressWarnings("unchecked") var list=(List<Map<String,Object>>)result.computeIfAbsent(type,k->new ArrayList<Map<String,Object>>());list.add(parse(r.getString(2)));});return result;}
     public List<Map<String,Object>> mapLayers() {
@@ -104,16 +106,24 @@ public class PreventionStore implements ApplicationRunner {
         return jdbc.query("SELECT datos FROM capa_mapa ORDER BY id", (row, index) -> parse(row.getString(1)));
     }
 
-    public List<Map<String,Object>> alerts(){return jdbc==null?rows(snapshot.get("avisos")):jdbc.query("SELECT datos FROM aviso ORDER BY id DESC",(r,n)->parse(r.getString(1)));}
+    public List<Map<String, Object>> alerts() {
+        if (jdbc != null) return jdbc.query("SELECT datos FROM aviso ORDER BY id DESC", (r, n) -> parse(r.getString(1)));
+        var notices = new ArrayList<>(rows(snapshot.get("avisos")));
+        notices.addAll(rows(savedSync("senamhi").get("rows")));
+        return notices;
+    }
     public void upsertAlert(Map<String,Object> a){if(jdbc!=null)jdbc.update("INSERT INTO aviso(id,datos) VALUES(?,?::jsonb) ON CONFLICT(id) DO UPDATE SET datos=excluded.datos,updated_at=now()",a.get("id"),encode(a));}
     public Map<String,Object> syncState(){
-        if(jdbc==null)return obj("state","pending","lastSuccess",null,"message","Modo copia de demostración. No se ha realizado una consulta en vivo.");
+        if (jdbc == null) {
+            var copy = savedSync("senamhi");
+            return obj("state", copy.isEmpty() ? "pending" : "demo", "lastSuccess", copy.get("lastSuccess"));
+        }
         var saved = savedSync("senamhi");
         return saved.isEmpty() ? obj("state","pending","lastSuccess",null,"message","Consulta en vivo pendiente. Se muestran referencias históricas.") : saved;
     }
 
     Map<String, Object> savedSync(String id) {
-        if (jdbc == null) return Map.of();
+        if (jdbc == null) return "snapshot".equals(mode) ? map(demoNotices.get(id)) : Map.of();
         var records = jdbc.query("SELECT datos FROM sincronizacion WHERE id=?", (row, index) -> parse(row.getString(1)), id);
         return records.isEmpty() ? Map.of() : records.getFirst();
     }

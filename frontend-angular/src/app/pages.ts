@@ -2,9 +2,10 @@ import {Component,computed,effect,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {exhaustMap, timer} from 'rxjs';
+import {takeUntilDestroyed,toObservable} from '@angular/core/rxjs-interop';
+import {exhaustMap, startWith, switchMap, timer} from 'rxjs';
 import {Api,Item,Marks,ZoneStore,limaDate,slot} from './core/api';
+import {forecastHighlights} from './core/alert-forecast';
 import {DataState,Empty,Icon,Notice,SourceBlock} from './shared/ui';
 import {DENGUE_CASE_BANDS, GeoMap} from './shared/geo-map';
 import {ZonePicker} from './shared/zone-picker';
@@ -22,6 +23,8 @@ export class Preparation {
   constructor(){this.api.load(this.guides,'guias');this.api.load(this.context,'contexto')}
   goPlan(){const plan=document.getElementById('family-plan');plan?.focus({preventScroll:true});plan?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
+interface AlertForecastDay { date: string; label: string; description: string }
+
 @Component({selector:'app-alerts',imports:[...UI,ZonePicker],templateUrl:'./pages/alerts.html'})
 export class Alerts {
   readonly api = inject(Api);
@@ -29,16 +32,40 @@ export class Alerts {
   readonly data = slot();
   readonly date = limaDate;
   readonly enfen = slot();
+  readonly demoNotices = computed(() => this.data()['sync']?.state === 'demo');
+  readonly enfenDemo = computed(() => this.enfen()['state'] === 'demo');
   readonly enfenUnverified = computed(() => this.enfen().cached || this.enfen()['state'] !== 'success');
   private readonly areaCode = computed(() => this.zone.zone().prov || this.zone.zone().dep);
   readonly current = computed(() => this.data().rows.filter(a => !a['historical'] &&
-    ['Vigente', 'Próximo'].includes(a['status']))
+    (this.demoNotices() || ['Vigente', 'Próximo'].includes(a['status'])))
     .sort((a, b) => String(b['issued'] ?? '').localeCompare(String(a['issued'] ?? '')) ||
       Number(b['number'] ?? 0) - Number(a['number'] ?? 0))
     .slice(0, 6));
+  private readonly forecastDate = new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Lima'});
+  readonly forecasts = computed(() => {
+    const today = this.forecastDate.format(new Date());
+    return new Map(this.current().map(alert => {
+      const days: AlertForecastDay[] = alert['forecastDays'] ?? [];
+      const featured = days.filter(day => day.date && day.date >= today)
+        .sort((first, second) => first.date.localeCompare(second.date))[0];
+      const text = featured?.description ?? (alert['forecastOverview'] || '');
+      return [alert.id, {featured, days, ...forecastHighlights(text)}] as const;
+    }));
+  });
 
   constructor() {
-    effect(() => this.api.load(this.data, 'avisos?' + new URLSearchParams({ubigeo: this.areaCode()})));
+    toObservable(this.areaCode).pipe(
+      switchMap(ubigeo => {
+        const path = 'avisos?' + new URLSearchParams({ubigeo});
+        return timer(0, 60_000).pipe(
+          exhaustMap(() => this.api.request(path).catch(() => ({
+            ...this.data(), loading: false, error: 'No se pudo consultar la API. Revisa tu conexión.'
+          }))),
+          startWith({rows: [], loading: true})
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(data => this.data.set(data));
     timer(0, 60_000).pipe(
       exhaustMap(() => this.api.request('enfen').catch(() => ({...this.enfen(), loading: false, state: 'error'}))),
       takeUntilDestroyed()
@@ -56,6 +83,16 @@ export class Alerts {
     if (provinces.size) return provinces.size === 1 ? 'Incluye sectores de una provincia.'
       : 'Incluye sectores de ' + provinces.size + ' provincias.';
     return 'Consulta el ámbito para saber qué zonas incluye.';
+  }
+
+  readonly levels = [
+    {color: 'Amarillo', name: 'Moderado', meaning: 'Se esperan condiciones que pueden ser peligrosas. Mantente informado y ten cuidado con las actividades al aire libre.'},
+    {color: 'Naranja', name: 'Fuerte', meaning: 'Se esperan condiciones peligrosas de consideración. Toma las precauciones indicadas y sigue las instrucciones de las autoridades.'},
+    {color: 'Rojo', name: 'Extremo', meaning: 'Se esperan fenómenos de gran magnitud. Extrema las precauciones y sigue de cerca las indicaciones oficiales.'},
+  ];
+
+  levelName(color: string) {
+    return this.levels.find(level => level.color === color)?.name;
   }
 
   eventIcon(alert: Item) {

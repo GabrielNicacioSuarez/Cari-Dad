@@ -13,10 +13,27 @@
 @if(cut(); as period){
   <div class="panel">
     <label for="cut">Corte oficial disponible</label>
-    <select id="cut" [ngModel]="period.id" (ngModelChange)="cutId.set($event)">
+    <select id="cut" aria-describedby="dengue-week-help" [ngModel]="period.id" (ngModelChange)="cutId.set($event)">
       @for(option of officialCuts(); track option.id){<option [value]="option.id">{{option.title}}</option>}
     </select>
-    <p><strong>{{period['classification']}}</strong> · Corte al {{period['date']?.split('-').reverse().join('/')}}.</p>
+    <p>
+      @if (period['national']) {
+        <strong>Acumulado de {{period['year']}}</strong> · Casos de la semana 1 a la {{period['week']}}, con corte al
+        <time [attr.datetime]="period['date']">{{period['date'] | date:'longDate':undefined:'es-PE'}}</time>.
+      } @else {
+        <strong>Casos de una sola semana</strong> · Semana {{period['week']}} de {{period['year']}}.
+        @if (period['periodStart']) {
+          Del <time [attr.datetime]="period['periodStart']">{{period['periodStart'] | date:"d 'de' MMMM":undefined:'es-PE'}}</time> al
+          <time [attr.datetime]="period['date']">{{period['date'] | date:'longDate':undefined:'es-PE'}}</time>.
+        } @else {
+          Fecha de corte <time [attr.datetime]="period['date']">{{period['date'] | date:'longDate':undefined:'es-PE'}}</time>.
+        }
+      }
+    </p>
+    <p id="dengue-week-help" class="map-caption"><strong>SE significa semana epidemiológica.</strong> El CDC organiza los registros en semanas de domingo a sábado.</p>
+    <p>{{period['classification']}}.@if (period['updated']) {
+      Actualización de la fuente <time [attr.datetime]="period['updated']">{{period['updated'] | date:'longDate':undefined:'es-PE'}}</time>.
+    }</p>
     @if(period['national']){
       <p>Cobertura departamental para todo el Perú. Detalle provincial de La Libertad y Piura (provincia de Piura), y distrital de las provincias de Trujillo y Piura.</p>
     } @else {
@@ -38,7 +55,7 @@
     }
     <div class="map-detail">
       <article class="panel map-panel">
-        <h3>{{isNationalCut() ? 'Casos acumulados' : 'Casos de la semana'}}</h3>
+        <h3>{{isNationalCut() ? 'Casos acumulados de ' + period['year'] : 'Casos de la semana ' + period['week'] + ' de ' + period['year']}}</h3>
         @if(mapGeometry().features.length){
           <app-geo-map [geometry]="mapGeometry()" [rows]="$any(mapRows())" [colored]="true"
             [nationalBoundaries]="isNationalCut()" [caseBands]="legend()" (districtSelect)="selected.set($event)"/>
@@ -56,8 +73,16 @@
         @if(selected()){<button type="button" class="link-btn" (click)="selected.set('')">Ver todas las zonas de la selección</button>}
         <div class="table-responsive">
           <table>
-            <caption>{{isNationalCut() ? 'Acumulados hasta la SE' : 'Casos durante la SE'}} {{period['week']}} de {{period['year']}} · CDC Perú.</caption>
-            <thead><tr><th scope="col">{{level() === 'departamentos' ? 'Departamento' : level() === 'provincias' ? 'Provincia' : 'Distrito'}}</th><th scope="col">Casos</th></tr></thead>
+            <caption class="dengue-table-period">
+              @if (isNationalCut()) {
+                Casos acumulados de {{period['year']}} hasta el {{period['date'] | date:"d 'de' MMMM":undefined:'es-PE'}} (semana {{period['week']}}).
+              } @else if (period['periodStart']) {
+                Casos del {{period['periodStart'] | date:"d 'de' MMMM":undefined:'es-PE'}} al {{period['date'] | date:'longDate':undefined:'es-PE'}}.
+              } @else {
+                Casos de la semana {{period['week']}} de {{period['year']}}. Corte al {{period['date'] | date:'longDate':undefined:'es-PE'}}.
+              }
+            </caption>
+            <thead><tr><th scope="col">{{level() === 'departamentos' ? 'Departamento' : level() === 'provincias' ? 'Provincia' : 'Distrito'}}</th><th scope="col">{{isNationalCut() ? 'Casos acumulados' : 'Casos de la semana'}}</th></tr></thead>
             <tbody>
               @for(row of filtered(); track row['ubigeo']){
                 <tr><th scope="row">{{areaName(row['ubigeo'])}}</th><td>{{row['cases'] == null ? 'Sin dato' : (row['cases'] | number:'1.0-0')}}</td></tr>

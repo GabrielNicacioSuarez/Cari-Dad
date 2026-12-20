@@ -257,8 +257,41 @@
   margin-block: 16px 24px;
 }
 .prevention-page .alert-summary-grid .panel { margin: 0; padding: 20px; }
+.prevention-page .dengue-table-period { caption-side: top; padding-top: 0; }
+.prevention-page .enfen-followup { margin-block-end: 28px; }
+.prevention-page .alert-level-guide { padding: 12px 18px; margin-block: 12px; }
+.alert-level-guide summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  color: var(--river);
+}
+.alert-level-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 14px 20px;
+  margin-block: 12px;
+}
+.alert-level-list dd { margin: 6px 0 0; }
+.alert-scope-departments { padding-inline-start: 0; list-style: none; margin-block: 4px 12px; }
+.alert-scope-departments > li { padding-block: 8px; border-bottom: 1px solid var(--line); }
+.alert-scope-departments > li > p { margin-block: 4px 0; }
+.alert-scope-provinces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 4px 16px;
+  padding-inline-start: 1rem;
+  margin-block: 6px 0;
+}
+.alert-scope-provinces small { display: block; color: var(--ink-soft); }
+
 .alert-summary-card .badges { align-items: center; }
 .alert-summary-card h3 { overflow-wrap: anywhere; }
+.alert-forecast-line { margin-block: 8px 2px; }
+.alert-forecast-date { color: var(--ink-soft); white-space: nowrap; }
+.alert-forecast-days { margin: 8px 0 0; padding-inline-start: 1rem; }
+.alert-forecast-days > li + li { margin-top: 10px; }
 .alert-period { display: grid; gap: 8px; margin-block: 12px; }
 .alert-period dt { font-size: .875rem; color: var(--ink-soft); }
 .alert-period dd { margin: 0; font-weight: 700; }

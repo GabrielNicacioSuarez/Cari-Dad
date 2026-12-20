@@ -16,7 +16,6 @@ class PreventionRulesTest {
     @Test void p11MissingSourceRejectedMultipleSourcesAllowed(){assertFalse(PreventionRules.publishable(obj()));var a=rows(catalog.get("guias")).getFirst();assertTrue(PreventionRules.publishable(a));assertTrue(PreventionRules.publishable(obj("source",List.of(a.get("source"),a.get("source")))));}
     @Test void p12TerritorialScope(){assertTrue(PreventionRules.applies(obj("scopes",List.of("13")),"130102"));assertFalse(PreventionRules.applies(obj("scopes",List.of("13")),"150101"));assertTrue(PreventionRules.applies(obj("scopes",List.of("1301")),"13"));}
     @Test void p14UnknownHoursNotInvented(){var a=rows(catalog.get("centros")).getFirst();assertNull(a.get("hours"));assertNull(a.get("confirmedAt"));}
-    @Test void senamhiStructuredHtmlValidated(){var list=SenamhiSync.parseIndex(resource("fixtures/senamhi-index.html"));var row=list.stream().filter(r->str(r.get(1)).equals("19881")).findFirst().orElseThrow();var a=SenamhiSync.parseDetail(resource("fixtures/senamhi-detail.html"),row);assertEquals("2025-01-07T12:00:00-05:00",a.get("start"));assertTrue(((List<?>)a.get("scopes")).contains("1301"));assertThrows(IllegalArgumentException.class,()->SenamhiSync.parseIndex("<html>Error</html>"));assertEquals(List.of(),SenamhiSync.parseIndex("var AVMET_FILAS = [];"));}
     private List<Map<String,Object>> cutRows(String id) {
         return rows(rows(catalog.get("cortes")).stream().filter(cut -> id.equals(cut.get("id")))
             .findFirst().orElseThrow().get("rows"));
@@ -33,12 +32,53 @@ class PreventionRulesTest {
             .mapToInt(row -> num(row.get("cases"))).sum());
     }
 
-    @Test void parsesIndexIncludingPublicationState() {
-        var rows = SenamhiSync.parseIndex("""
-                var AVMET_FILAS = [["e","123",2026,"Aviso de ejemplo",10,
-                "2026-12-16","2026-12-18","2026-12-20",72,2,"Emitido"]];
-                """);
-        assertEquals("Emitido", rows.getFirst().get(10));
-        assertEquals("123", rows.getFirst().get(1));
+    private static final String WEATHER_INDEX = """
+            {"status":true,"data":[{"id":29472,"year":2026,"number":529,"title":"PRECIPITACIONES",
+            "cancelled":false,"emissionDate":"19/12/2026 16:18 horas","startDate":"21/12/2026 00:00 horas",
+            "endDate":"23/12/2026 23:59 horas","level":{"code":3}}]}
+            """;
+    private static final String WEATHER_DETAIL = """
+            {"status":true,"data":{"weatherWarning":{"id":29472,"year":2026,"number":529,
+            "title":"PRECIPITACIONES","cancelled":false,"description":"Se esperan ráfagas cercanas a 45 km/h.","maps":[
+              {"date":"lunes, 21 de diciembre de 2026","description":"Entre 10 y 40 mm/día en la costa norte.",
+               "departments":[{"id":"13","provinces":[{"id":"01","name":"TRUJILLO"}]}]},
+              {"departments":[{"id":"13","provinces":[{"id":"01","name":"TRUJILLO"}]},
+                              {"id":"20","provinces":[{"id":"01","name":"PIURA"}]}]}
+            ]}}}
+            """;
+
+    @Test void senamhiObservatoryKeepsUpcomingTimesAndAllProvincialScopes() {
+        var notice = SenamhiSync.parseIndex(WEATHER_INDEX).getFirst();
+        var alert = SenamhiSync.parseDetail(WEATHER_DETAIL, notice);
+        assertEquals("senamhi-2026-529", alert.get("id"));
+        assertEquals(Instant.parse("2026-12-21T05:00:00Z"),
+                java.time.OffsetDateTime.parse(text(alert, "start")).toInstant());
+        assertEquals("Próximo", PreventionRules.status(alert, Instant.parse("2026-12-20T18:00:00Z")));
+        assertEquals(List.of("1301", "2001"), alert.get("scopes"));
+        assertEquals("Naranja", alert.get("level"));
+        assertEquals("Se esperan ráfagas cercanas a 45 km/h.", alert.get("forecastOverview"));
+        var forecasts = rows(alert.get("forecastDays"));
+        assertEquals(1, forecasts.size());
+        assertEquals("2026-12-21", forecasts.getFirst().get("date"));
+        assertEquals("lunes, 21 de diciembre de 2026", forecasts.getFirst().get("label"));
+        assertEquals("Entre 10 y 40 mm/día en la costa norte.", forecasts.getFirst().get("description"));
+        var withoutForecast = SenamhiSync.parseDetail(WEATHER_DETAIL.replace("\"description\"", "\"unavailable\""), notice);
+        assertEquals("", withoutForecast.get("forecastOverview"));
+        assertEquals(List.of(), withoutForecast.get("forecastDays"));
+        assertEquals(SenamhiSync.CHANNEL + "/29472", text(map(alert.get("source")), "url"));
+        assertThrows(IllegalArgumentException.class,
+                () -> SenamhiSync.parseDetail(WEATHER_DETAIL.replace("29472", "29473"), notice));
+        assertThrows(IllegalArgumentException.class,
+                () -> SenamhiSync.parseDetail(WEATHER_DETAIL.replace("provinces", "orphaned"), notice));
+    }
+
+    @Test void senamhiDistinguishesAnEmptyListingFromAnUnavailableFeed() {
+        assertEquals(List.of(), SenamhiSync.parseIndex("{\"status\":true,\"data\":[]}"));
+        assertEquals(List.of(), SenamhiSync.parseIndex(WEATHER_INDEX.replace("\"cancelled\":false", "\"cancelled\":true")));
+        assertThrows(IllegalArgumentException.class,
+                () -> SenamhiSync.parseIndex("{\"status\":false,\"data\":[]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> SenamhiSync.parseIndex("{\"status\":true,\"data\":null}"));
+        assertThrows(IllegalArgumentException.class, () -> SenamhiSync.parseIndex("<html>Error</html>"));
     }
 }

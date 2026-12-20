@@ -11,6 +11,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.Locale;
@@ -42,7 +44,8 @@ public class EnfenSync {
         var value = current;
         if (value != null) return value;
         var saved = store.savedSync(SYNC_ID);
-        return obj("rows", rows(saved.get("rows")), "state", "pending", "lastSuccess", saved.get("lastSuccess"));
+        String state = "snapshot".equals(store.mode()) && !saved.isEmpty() ? "demo" : "pending";
+        return obj("rows", rows(saved.get("rows")), "state", state, "lastSuccess", saved.get("lastSuccess"));
     }
 
     @Scheduled(initialDelayString = "${app.sync-initial-delay-ms}", fixedDelayString = "${app.sync-interval-ms}")
@@ -50,12 +53,12 @@ public class EnfenSync {
         if (store.database() == null) return;
         var previous = latest();
         try {
-            var notice = findLatest(fetchPublicFeed(), LocalDate.now(LIMA));
+            var notices = findRecent(fetchPublicFeed(), LocalDate.now(LIMA));
             var previousRows = rows(previous.get("rows"));
-            if (!previousRows.isEmpty() && text(notice, "issued").compareTo(text(previousRows.getFirst(), "issued")) < 0) {
+            if (!previousRows.isEmpty() && text(notices.getFirst(), "issued").compareTo(text(previousRows.getFirst(), "issued")) < 0) {
                 throw new IllegalStateException("El repositorio devolvió un comunicado anterior al guardado");
             }
-            var updated = obj("rows", List.of(notice), "state", "success", "lastSuccess", Instant.now().toString());
+            var updated = obj("rows", notices, "state", "success", "lastSuccess", Instant.now().toString());
             store.saveSync(SYNC_ID, updated);
             current = updated;
         } catch (InterruptedException ex) {
@@ -92,10 +95,10 @@ public class EnfenSync {
         }
     }
 
-    static Map<String, Object> findLatest(String json, LocalDate today) {
+    static List<Map<String, Object>> findRecent(String json, LocalDate today) {
         var result = map(map(parse(json).get("_embedded")).get("searchResult"));
         var hits = rows(map(result.get("_embedded")).get("objects"));
-        Map<String, Object> latest = Map.of();
+        var entries = new HashMap<String, Map<String, Object>>();
         for (var hit : hits) {
             var item = map(map(hit.get("_embedded")).get("indexableObject"));
             String title = text(item, "name").strip();
@@ -111,16 +114,17 @@ public class EnfenSync {
             } catch (java.time.format.DateTimeParseException | IllegalArgumentException ex) {
                 continue;
             }
-            if (!latest.isEmpty() && issued.compareTo(text(latest, "issued")) <= 0) continue;
-
             String license = metadata(fields, "dc.rights.uri");
             boolean reusable = license.equals("https://creativecommons.org/licenses/by/4.0/");
-            latest = obj("id", id, "title", title, "issued", issued, "url", REPOSITORY + "/items/" + id,
+            entries.putIfAbsent(id, obj("id", id, "title", title, "issued", issued, "url", REPOSITORY + "/items/" + id,
                     "abstract", reusable ? metadata(fields, "dc.description.abstract").replaceAll("\\s+", " ") : "",
-                    "license", reusable ? license : null);
+                    "license", reusable ? license : null));
         }
-        if (latest.isEmpty()) throw new IllegalArgumentException("No se encontró un comunicado oficial con fecha completa");
-        return latest;
+        if (entries.isEmpty()) throw new IllegalArgumentException("No se encontró un comunicado oficial con fecha completa");
+        return entries.values().stream()
+                .sorted(Comparator.comparing((Map<String, Object> row) -> text(row, "issued"))
+                        .thenComparing(row -> text(row, "title")).reversed())
+                .limit(3).toList();
     }
 
     private static String metadata(Map<String, Object> fields, String key) {
