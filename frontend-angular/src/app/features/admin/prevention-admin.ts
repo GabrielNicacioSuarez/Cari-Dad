@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 interface Session {
+  local: boolean;
   enabled: boolean;
   email: string;
   admin: boolean;
@@ -105,6 +106,13 @@ export class PreventionAdmin {
   fields: Record<string, string> = {};
   source: Source = this.emptySource();
 
+  publicPath() {
+    const type = this.section().id;
+    if (type === 'contexto') return 'preparacion';
+    if (type === 'guias') return ['salud','dengue'].includes(this.fields['topic']) ? 'salud' : 'preparacion';
+    return type === 'cortes' ? 'salud' : type;
+  }
+
   constructor() {
     void this.initialize();
   }
@@ -182,6 +190,8 @@ export class PreventionAdmin {
       }, { headers: { 'X-CSRF-TOKEN': token } }));
       this.editing.set(false);
       this.message.set('Ficha publicada.');
+      try { localStorage.setItem('caridad.prevencion', this.section().id + ':' + Date.now()); }
+      catch { /* La ficha ya está publicada, aunque el navegador bloquee el almacenamiento. */ }
       await this.load();
     } catch (error) {
       this.showError(error);

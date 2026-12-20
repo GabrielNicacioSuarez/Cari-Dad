@@ -1,8 +1,11 @@
 <main class="editor">
-  <a routerLink="/gestion">← Volver a Gestión</a>
-  <h1>Editar Prevención</h1>
+  <a routerLink="/admin">← Volver a Gestión</a>
+  <h1>Fichas originales de Prevención</h1>
+  @if (session()?.local) {
+    <p class="demo">Prueba local · Los cambios se muestran en esta copia de Cari-Dad. Los avisos sincronizados son de solo lectura.</p>
+  }
   @if (error()) { <p class="feedback" role="alert">{{ error() }}</p> }
-  @if (message()) { <p class="feedback" role="status">{{ message() }}</p> }
+  @if (message()) { <p class="feedback" role="status">{{ message() }} <a [href]="'/prevencion/' + publicPath()" target="_blank" rel="noopener">Ver en la página ↗</a></p> }
   @if (loading()) { <p role="status">Cargando…</p> }
   @if (session()?.admin) {
     <div class="toolbar">

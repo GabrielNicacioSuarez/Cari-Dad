@@ -3,12 +3,20 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {takeUntilDestroyed,toObservable} from '@angular/core/rxjs-interop';
-import {exhaustMap, startWith, switchMap, timer} from 'rxjs';
+import {filter, fromEvent, merge, exhaustMap, startWith, switchMap, timer} from 'rxjs';
 import {Api,Item,Marks,ZoneStore,limaDate,slot} from './core/api';
 import {forecastHighlights} from './core/alert-forecast';
 import {DataState,Empty,Icon,Notice,SourceBlock} from './shared/ui';
 import {DENGUE_CASE_BANDS, GeoMap} from './shared/geo-map';
 import {ZonePicker} from './shared/zone-picker';
+function published(section: string) {
+  return fromEvent<StorageEvent>(window, 'storage').pipe(
+    filter(e => e.key === 'caridad.prevencion' && !!e.newValue?.startsWith(section + ':'))
+  );
+}
+function watchSheet(api: Api, target: ReturnType<typeof slot>, section: string) {
+  published(section).pipe(startWith(null), takeUntilDestroyed()).subscribe(() => api.load(target, section));
+}
 const UI=[CommonModule,FormsModule,RouterLink,DataState,Empty,Icon,Notice,SourceBlock];
 
 @Component({selector:'app-preparation',imports:UI,templateUrl:'./pages/preparation.html'})
@@ -20,7 +28,7 @@ export class Preparation {
   extraGuides=computed(()=>this.guides().rows.filter(row=>row['topic']==='preparacion' &&
     !['antes','durante','despues','plan'].includes(row.id)));
   count=computed(()=>[0,1,2].filter(i=>this.marks.plan()['agreement-'+i]).length);
-  constructor(){this.api.load(this.guides,'guias');this.api.load(this.context,'contexto')}
+  constructor(){watchSheet(this.api,this.guides,'guias');watchSheet(this.api,this.context,'contexto')}
   goPlan(){const plan=document.getElementById('family-plan');plan?.focus({preventScroll:true});plan?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
 interface AlertForecastDay { date: string; label: string; description: string }
@@ -57,7 +65,7 @@ export class Alerts {
     toObservable(this.areaCode).pipe(
       switchMap(ubigeo => {
         const path = 'avisos?' + new URLSearchParams({ubigeo});
-        return timer(0, 60_000).pipe(
+        return merge(timer(0, 60_000), published('avisos')).pipe(
           exhaustMap(() => this.api.request(path).catch(() => ({
             ...this.data(), loading: false, error: 'No se pudo consultar la API. Revisa tu conexión.'
           }))),
@@ -115,6 +123,8 @@ export class Maps {
   private readonly zoneCode = computed(() => this.zone.code());
 
   constructor() {
+    published('mapas').pipe(takeUntilDestroyed()).subscribe(() =>
+      this.api.load(this.data, 'mapas?' + new URLSearchParams({ ubigeo: this.zoneCode() })));
     this.api.load(this.geo, 'geometria');
     effect(() => {
       this.selected.set('');
@@ -142,7 +152,7 @@ export class Backpack {
   count=computed(()=>this.data().rows.filter(a=>this.marks.bag()[a.id]).length);
   filtered=computed(()=>this.data().rows.filter(a=>(!this.category()||a['category']===this.category())&&(!this.pending()||!this.marks.bag()[a.id])));
   readonly photoIds = new Set(["agua", "alimentos", "botiquin", "higiene", "linterna", "radio", "silbato", "manta", "documentos", "necesidades"]);
-  constructor(){this.api.load(this.data,'mochila')}
+  constructor(){watchSheet(this.api,this.data,'mochila')}
   icon(a:Item){return ({Droplets:'water',Utensils:'food',Cross:'cross',Bath:'water',Flashlight:'light',Radio:'radio',Volume2:'bell',Shirt:'shirt',Files:'file',Accessibility:'heart'} as Record<string,string>)[a['icon']]||'bag'}
 }
 @Component({selector:'app-centers',imports:UI,templateUrl:'./pages/centers.html'})
@@ -150,7 +160,7 @@ export class Centers {
   readonly guidePhotos = new Set(['salud-consulta', 'salud-directorio', 'salud-orientacion']);
   api=inject(Api);guides=slot();
   healthGuides=computed(()=>this.guides().rows.filter(row=>row['topic']==='salud'));
-  constructor(){this.api.load(this.guides,'guias')}
+  constructor(){watchSheet(this.api,this.guides,'guias')}
 }
 @Component({selector:'app-dengue',imports:[...UI,GeoMap,ZonePicker],templateUrl:'./pages/dengue.html'})
 export class Dengue {
@@ -217,8 +227,8 @@ export class Dengue {
   });
 
   constructor() {
-    this.api.load(this.guides, 'guias');
-    this.api.load(this.cuts, 'cortes');
+    watchSheet(this.api,this.guides,'guias');
+    watchSheet(this.api,this.cuts,'cortes');
     effect(() => this.api.load(this.geo, 'geometria?nivel=' + this.geometryLevel()));
     effect(() => {
       const cut = this.cut();

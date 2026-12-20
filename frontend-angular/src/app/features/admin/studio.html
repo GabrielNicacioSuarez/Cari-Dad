@@ -6,6 +6,7 @@
       <p>{{area()[1]}}</p>
     </div>
     <div class="s-tools">
+      @if(section()==='Prevención'){<a class="primary" href="/gestion/prevencion">Editar fichas originales →</a>}
       @if(kind()==='alert'){<a
         class="primary"
         href="/gestion/alertas-emergencia"

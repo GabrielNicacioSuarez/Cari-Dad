@@ -11,7 +11,7 @@ input, select, textarea, button, fieldset, .entry-list li, .feedback {
 }
 input, select, textarea, button { background: var(--surface, Canvas); color: inherit; }
 textarea { resize: vertical; }
-.primary { background: #124f88; border-color: #124f88; color: white; font-weight: 700; }
+.primary { background: var(--teal, #096471); border-color: transparent; color: white; font-weight: 700; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { opacity: .65; }
 fieldset { min-inline-size: 0; display: grid; gap: .85rem; padding: 1rem; margin: 0 0 1rem; }
@@ -20,3 +20,10 @@ small { display: block; }
 .entry-list { list-style: none; display: grid; gap: .6rem; padding: 0; }
 .entry-list li { padding: .65rem .9rem; justify-content: space-between; align-items: center; }
 .feedback { padding: .8rem 1rem; }
+
+.demo, .feedback, .entry-list li, fieldset { background: var(--surface, #ffffffba); border-radius: 1rem; }
+.demo { padding: 1rem; border-inline-start: 4px solid #0b7b81; }
+.editor { overflow-wrap: anywhere; }
+label, input, select, textarea, .entry-list li div { min-width: 0; max-width: 100%; }
+.entry-list li div { flex: 1 1 16rem; }
+.feedback a { font-weight: bold; color: inherit; }
