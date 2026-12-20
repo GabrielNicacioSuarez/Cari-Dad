@@ -63,6 +63,7 @@ export class Community implements OnInit, OnDestroy {
     const key = this.summaryKey();
     const names = CATEGORIES.filter((c) => this.active().has(c.id)).length < CATEGORIES.length;
     this.summarizing.set(true);
+    this.message.set("");
     try {
       const r = await this.service.summarize(names ? "vista filtrada" : "todo el país", this.visible());
       if (r.source === "ia") this.aiSummary.set({ key, text: r.text });

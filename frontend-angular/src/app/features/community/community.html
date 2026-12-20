@@ -66,6 +66,9 @@
       <button type="button" class="btn-secondary btn-sm" (click)="askSummary()" [disabled]="summarizing()">
         {{ summarizing() ? "Resumiendo…" : summary().ai ? "Volver a resumir" : "Resumir con IA" }}
       </button>
+      @if (summarizing()) {
+        <span role="status">La IA está trabajando; la primera vez puede tardar hasta un minuto.</span>
+      }
     }
   </p>
 </section>
